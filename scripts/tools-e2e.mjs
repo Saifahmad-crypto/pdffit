@@ -6,6 +6,7 @@ import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
+const fixtures = path.join(root, 'test-fixtures');
 const chrome = process.env.CHROME_PATH ?? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
 const mime = {
@@ -13,6 +14,9 @@ const mime = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.mjs': 'text/javascript',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webmanifest': 'application/manifest+json',
 };
 
 const server = http.createServer((req, res) => {
@@ -31,8 +35,6 @@ const browser = await chromium.launch({ executablePath: chrome, headless: true }
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
 
 const consoleErrors = [];
-const requestedOrigins = new Set();
-page.on('request', (request) => requestedOrigins.add(new URL(request.url()).origin));
 page.on('console', (message) => {
   if (message.type() === 'error') consoleErrors.push(message.text());
 });
@@ -46,13 +48,66 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check(await page.locator('.tool-panel').count() === 6, 'six tool panels visible');
-  check(consoleErrors.length === 0, `no console errors (${consoleErrors.join('; ')})`);
+  check((await page.locator('.tool-panel').count()) === 6, 'six tool panels visible');
+
+  // 1. Merge PDFs
+  await page.setInputFiles('#merge-input', [
+    path.join(fixtures, 'batch-a.pdf'),
+    path.join(fixtures, 'batch-b.pdf'),
+  ]);
+  await page.locator('#merge-btn').click();
+  await page.locator('#merge-result:not(.hidden)').waitFor({ timeout: 20000 });
+  const mergeInfo = (await page.locator('#merge-result-info').textContent()) ?? '';
+  check(mergeInfo.length > 0, `merge produced output (${mergeInfo})`);
+
+  // 2. Split PDF
+  await page.locator('#tab-split').click();
+  await page.setInputFiles('#split-input', path.join(fixtures, 'sample.pdf'));
+  await page.fill('#split-ranges', '1-2');
+  await page.locator('#split-btn').click();
+  await page.locator('#split-results:not(.hidden)').waitFor({ timeout: 20000 });
+  check((await page.locator('#split-list li').count()) >= 1, 'split produced output files');
+
+  // 3. Page Manager
+  await page.locator('#tab-pages').click();
+  await page.setInputFiles('#pages-input', path.join(fixtures, 'sample.pdf'));
+  await page.locator('#page-grid .page-card').first().waitFor({ timeout: 20000 });
+  check((await page.locator('#page-grid .page-card').count()) >= 1, 'page manager rendered thumbnails');
+  await page.locator('#pages-save').click();
+  await page.locator('#pages-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#pages-download').isVisible(), 'page manager saved edited PDF');
+
+  // 4. Images to PDF
+  await page.locator('#tab-img2pdf').click();
+  await page.setInputFiles('#imgpdf-input', path.join(fixtures, 'noise.png'));
+  await page.locator('#imgpdf-btn').click();
+  await page.locator('#imgpdf-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#imgpdf-download').isVisible(), 'images to PDF created PDF');
+
+  // 5. PDF to Images
+  await page.locator('#tab-pdf2img').click();
+  await page.setInputFiles('#pdf2img-input', path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#pdf2img-btn').click();
+  await page.locator('#pdf2img-results:not(.hidden)').waitFor({ timeout: 20000 });
+  check((await page.locator('#pdf2img-list img').count()) >= 1, 'PDF to images exported page');
+
+  // 6. Dropdown + hash navigation + Image Compressor (JPG transparency warning -> WebP)
   await page.locator('.nav-dropdown-trigger').click();
   check(await page.locator('.nav-dropdown-menu.show').isVisible(), 'tools dropdown opens');
   await page.locator('.nav-dropdown-item[href="./tools.html#imgcompress"]').click();
   check(await page.locator('#tool-imgcompress').isVisible(), 'hash navigation switches to image compressor');
+
+  await page.setInputFiles('#imgc-input', path.join(fixtures, 'noise.png'));
+  check(await page.locator('#imgc-transparency-note').isVisible(), 'transparency note shows for PNG with JPG output');
+  await page.locator('input[name="imgc-format"][value="webp"]').check();
+  check(!(await page.locator('#imgc-transparency-note').isVisible()), 'transparency note hides for WebP output');
+
+  await page.locator('#imgc-btn').click();
+  await page.locator('#imgc-preview:not(.hidden)').waitFor({ timeout: 30000 });
+  check(await page.locator('#imgc-compressed').isVisible(), 'image compressor produced preview');
+
   await page.screenshot({ path: path.join(root, 'scripts', 'screenshots', '07-tools.png'), fullPage: true });
+  check(consoleErrors.length === 0, `no console errors (${consoleErrors.join('; ')})`);
 } finally {
   await browser.close();
   server.close();

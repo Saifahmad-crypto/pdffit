@@ -94,8 +94,8 @@
           <p class="eyebrow"><span class="dot"></span> <span data-i18n="tools.eyebrow">PDF tools</span></p>
           <h1 class="page-title" data-i18n="tools.heading">Merge, split and rearrange PDFs.</h1>
           <p class="tools-lede" data-i18n="tools.lede">
-            Three tools, one page. Everything runs in your browser and your files never leave your
-            device.
+            All your PDF tools in one place. Merge, split, compress, convert, and more — all
+            client-side and private.
           </p>
 
           <div class="tool-tabs" role="tablist" aria-label="PDF tools">
@@ -110,8 +110,8 @@
           <div class="tool-panel" id="tool-merge" role="tabpanel" aria-labelledby="tab-merge">
             <div class="panel tool-card">
               <div class="tool-head">
-                <h2>Merge PDFs</h2>
-                <p>Add two or more PDFs, drag to reorder, then merge them into one file.</p>
+                <h2 data-i18n="tools.merge.title">Merge PDFs</h2>
+                <p data-i18n="tools.merge.desc">Add two or more PDFs, drag to reorder, then merge them into one file.</p>
               </div>
               <div class="tool-drop" id="merge-drop" tabindex="0" role="button" aria-label="Add PDFs">
                 <input id="merge-input" type="file" accept="application/pdf,.pdf" multiple hidden />
@@ -119,17 +119,17 @@
                   <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                   <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
                 </svg>
-                <span>Drop PDFs here or <span class="link">browse files</span></span>
+                <span data-i18n-html="tools.drop.pdfs">Drop PDFs here or <span class="link">browse files</span></span>
               </div>
               <ul class="merge-list" id="merge-list" aria-label="PDFs to merge"></ul>
               <div class="tool-actions">
-                <button class="btn primary" id="merge-btn" type="button" disabled>Merge PDFs</button>
+                <button class="btn primary" id="merge-btn" type="button" disabled data-i18n="tools.merge.btn">Merge PDFs</button>
                 <span class="tool-status" id="merge-status" role="status"></span>
               </div>
               <div class="error hidden" id="merge-error" role="alert"></div>
               <div class="tool-result hidden" id="merge-result">
                 <span id="merge-result-info"></span>
-                <button class="btn ghost small" id="merge-download" type="button">Download merged PDF</button>
+                <button class="btn ghost small" id="merge-download" type="button" data-i18n="tools.merge.download">Download merged PDF</button>
               </div>
             </div>
           </div>
@@ -137,8 +137,8 @@
           <div class="tool-panel hidden" id="tool-split" role="tabpanel" aria-labelledby="tab-split">
             <div class="panel tool-card">
               <div class="tool-head">
-                <h2>Split PDF</h2>
-                <p>Split by page ranges or into a file every N pages.</p>
+                <h2 data-i18n="tools.split.title">Split PDF</h2>
+                <p data-i18n="tools.split.desc">Split by page ranges or into a file every N pages.</p>
               </div>
               <div class="tool-drop" id="split-drop" tabindex="0" role="button" aria-label="Add a PDF">
                 <input id="split-input" type="file" accept="application/pdf,.pdf" hidden />
@@ -146,7 +146,7 @@
                   <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                   <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
                 </svg>
-                <span>Drop a PDF here or <span class="link">browse files</span></span>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
               </div>
               <div class="split-file hidden" id="split-file">
                 <span class="file-icon tiny" aria-hidden="true">PDF</span>
@@ -159,24 +159,24 @@
               <div class="split-options">
                 <label class="tool-radio">
                   <input type="radio" name="split-mode" value="ranges" checked />
-                  <span>By page range</span>
+                  <span data-i18n="tools.split.ranges">By page range</span>
                 </label>
                 <input class="tool-input" id="split-ranges" placeholder="e.g. 1-3, 5, 8-10" aria-label="Page ranges" />
                 <label class="tool-radio">
                   <input type="radio" name="split-mode" value="every" />
-                  <span>Every N pages</span>
+                  <span data-i18n="tools.split.every">Every N pages</span>
                 </label>
                 <input class="tool-input" id="split-every" type="number" min="1" value="1" inputmode="numeric" aria-label="Pages per file" />
               </div>
               <div class="tool-actions">
-                <button class="btn primary" id="split-btn" type="button" disabled>Split PDF</button>
+                <button class="btn primary" id="split-btn" type="button" disabled data-i18n="tools.split.btn">Split PDF</button>
                 <span class="tool-status" id="split-status" role="status"></span>
               </div>
               <div class="error hidden" id="split-error" role="alert"></div>
               <div class="split-results hidden" id="split-results">
                 <div class="split-results-head">
                   <span id="split-results-info"></span>
-                  <button class="btn ghost small" id="split-zip" type="button">Download all as ZIP</button>
+                  <button class="btn ghost small" id="split-zip" type="button" data-i18n="tools.zip">Download all as ZIP</button>
                 </div>
                 <ul class="merge-list" id="split-list"></ul>
               </div>
@@ -186,8 +186,8 @@
           <div class="tool-panel hidden" id="tool-img2pdf" role="tabpanel" aria-labelledby="tab-img2pdf">
             <div class="panel tool-card">
               <div class="tool-head">
-                <h2>Images to PDF</h2>
-                <p>Turn JPG and PNG images into one PDF. Reorder them, choose a page size and add margins.</p>
+                <h2 data-i18n="tools.img2pdf.title">Images to PDF</h2>
+                <p data-i18n="tools.img2pdf.desc">Turn JPG and PNG images into one PDF. Reorder them, choose a page size and add margins.</p>
               </div>
               <div class="tool-drop" id="imgpdf-drop" tabindex="0" role="button" aria-label="Add images">
                 <input id="imgpdf-input" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple hidden />
@@ -196,34 +196,34 @@
                   <circle cx="9" cy="9.5" r="1.6" stroke="currentColor" stroke-width="1.7" />
                   <path d="m5 17 4.5-4.5 3 3 2.5-2.5L19 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span>Drop images here or <span class="link">browse files</span></span>
+                <span data-i18n-html="tools.drop.images">Drop images here or <span class="link">browse files</span></span>
               </div>
               <ul class="merge-list" id="imgpdf-list" aria-label="Images to convert"></ul>
               <div class="option-grid">
                 <label class="tool-field">
-                  <span>Page size</span>
+                  <span data-i18n="tools.img2pdf.pageSize">Page size</span>
                   <select class="tool-input" id="imgpdf-page-size">
-                    <option value="fit">Fit to image</option>
+                    <option value="fit" data-i18n="tools.img2pdf.fit">Fit to image</option>
                     <option value="a4">A4</option>
                   </select>
                 </label>
                 <label class="tool-field">
-                  <span>Margin (mm)</span>
+                  <span data-i18n="tools.img2pdf.margin">Margin (mm)</span>
                   <input class="tool-input" id="imgpdf-margin" type="number" min="0" max="50" step="1" value="0" inputmode="numeric" />
                 </label>
               </div>
               <div class="tool-actions">
-                <button class="btn primary" id="imgpdf-btn" type="button" disabled>Create PDF</button>
+                <button class="btn primary" id="imgpdf-btn" type="button" disabled data-i18n="tools.img2pdf.btn">Create PDF</button>
                 <span class="tool-status" id="imgpdf-status" role="status"></span>
               </div>
               <div class="error hidden" id="imgpdf-error" role="alert"></div>
               <div class="tool-result hidden" id="imgpdf-result">
                 <span id="imgpdf-result-info"></span>
-                <button class="btn ghost small" id="imgpdf-download" type="button">Download PDF</button>
+                <button class="btn ghost small" id="imgpdf-download" type="button" data-i18n="btn.download">Download PDF</button>
               </div>
               <div class="compress-box hidden" id="imgpdf-compress">
                 <div class="compress-head">
-                  <span>Compress the result</span>
+                  <span data-i18n="tools.img2pdf.compressHead">Compress the result</span>
                   <span class="tool-status" id="imgpdf-compress-status" role="status"></span>
                 </div>
                 <div class="compress-controls">
@@ -243,8 +243,8 @@
           <div class="tool-panel hidden" id="tool-pdf2img" role="tabpanel" aria-labelledby="tab-pdf2img">
             <div class="panel tool-card">
               <div class="tool-head">
-                <h2>PDF to Images</h2>
-                <p>Export every page as a JPG or PNG at the resolution you choose.</p>
+                <h2 data-i18n="tools.pdf2img.title">PDF to Images</h2>
+                <p data-i18n="tools.pdf2img.desc">Export every page as a JPG or PNG at the resolution you choose.</p>
               </div>
               <div class="tool-drop" id="pdf2img-drop" tabindex="0" role="button" aria-label="Add a PDF">
                 <input id="pdf2img-input" type="file" accept="application/pdf,.pdf" hidden />
@@ -252,7 +252,7 @@
                   <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                   <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
                 </svg>
-                <span>Drop a PDF here or <span class="link">browse files</span></span>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
               </div>
               <div class="split-file hidden" id="pdf2img-file">
                 <span class="file-icon tiny" aria-hidden="true">PDF</span>
@@ -264,14 +264,14 @@
               </div>
               <div class="option-grid">
                 <label class="tool-field">
-                  <span>Format</span>
+                  <span data-i18n="tools.pdf2img.format">Format</span>
                   <select class="tool-input" id="pdf2img-format">
                     <option value="jpg">JPG</option>
                     <option value="png">PNG</option>
                   </select>
                 </label>
                 <label class="tool-field">
-                  <span>Resolution</span>
+                  <span data-i18n="tools.pdf2img.dpi">Resolution</span>
                   <select class="tool-input" id="pdf2img-dpi">
                     <option value="72">72 DPI</option>
                     <option value="150" selected>150 DPI</option>
@@ -280,14 +280,14 @@
                 </label>
               </div>
               <div class="tool-actions">
-                <button class="btn primary" id="pdf2img-btn" type="button" disabled>Export images</button>
+                <button class="btn primary" id="pdf2img-btn" type="button" disabled data-i18n="tools.pdf2img.btn">Export images</button>
                 <span class="tool-status" id="pdf2img-status" role="status"></span>
               </div>
               <div class="error hidden" id="pdf2img-error" role="alert"></div>
               <div class="split-results hidden" id="pdf2img-results">
                 <div class="split-results-head">
                   <span id="pdf2img-results-info"></span>
-                  <button class="btn ghost small" id="pdf2img-zip" type="button">Download all as ZIP</button>
+                  <button class="btn ghost small" id="pdf2img-zip" type="button" data-i18n="tools.zip">Download all as ZIP</button>
                 </div>
                 <div class="image-grid" id="pdf2img-list"></div>
               </div>
@@ -297,8 +297,8 @@
           <div class="tool-panel hidden" id="tool-imgcompress" role="tabpanel" aria-labelledby="tab-imgcompress">
             <div class="panel tool-card">
               <div class="tool-head">
-                <h2>Image Compressor</h2>
-                <p>Shrink JPG, PNG and WebP images to a target size.</p>
+                <h2 data-i18n="tools.imgc.title">Image Compressor</h2>
+                <p data-i18n="tools.imgc.desc">Shrink JPG, PNG and WebP images to a target size.</p>
               </div>
               <div class="tool-drop" id="imgc-drop" tabindex="0" role="button" aria-label="Add images">
                 <input id="imgc-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden />
@@ -307,7 +307,7 @@
                   <circle cx="9" cy="9.5" r="1.6" stroke="currentColor" stroke-width="1.7" />
                   <path d="m5 17 4.5-4.5 3 3 2.5-2.5L19 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span>Drop images here or <span class="link">browse files</span></span>
+                <span data-i18n-html="tools.drop.images">Drop images here or <span class="link">browse files</span></span>
               </div>
               <div class="imgc-target">
                 <span class="tool-field-label" data-i18n="controls.format">Output format</span>
@@ -328,13 +328,13 @@
                 <p class="compress-note hidden" id="imgc-transparency-note" data-i18n="info.transparency">JPG removes transparency. Use PNG/WebP for logos and signatures.</p>
               </div>
               <div class="imgc-target">
-                <span class="tool-field-label">Target size</span>
+                <span class="tool-field-label" data-i18n="target.label">Target size</span>
                 <div class="chips" id="imgc-chips">
                   <button class="chip" type="button" data-target="20480">20 KB</button>
                   <button class="chip" type="button" data-target="51200">50 KB</button>
                   <button class="chip active" type="button" data-target="102400">100 KB</button>
                   <button class="chip" type="button" data-target="204800">200 KB</button>
-                  <button class="chip" type="button" data-target="custom">Custom</button>
+                  <button class="chip" type="button" data-target="custom" data-i18n="target.custom">Custom</button>
                 </div>
                 <div class="custom-target hidden" id="imgc-custom">
                   <input id="imgc-custom-size" type="number" min="5" step="5" value="150" inputmode="numeric" aria-label="Custom target size in KB" />
@@ -342,19 +342,19 @@
                 </div>
               </div>
               <div class="tool-actions">
-                <button class="btn primary" id="imgc-btn" type="button" disabled>Compress images</button>
+                <button class="btn primary" id="imgc-btn" type="button" disabled data-i18n="tools.imgc.btn">Compress images</button>
                 <span class="tool-status" id="imgc-status" role="status"></span>
               </div>
               <div class="error hidden" id="imgc-error" role="alert"></div>
 
               <div class="image-preview hidden" id="imgc-preview">
                 <div class="image-preview-side">
-                  <span class="image-preview-label">Original</span>
+                  <span class="image-preview-label" data-i18n="tools.imgc.original">Original</span>
                   <img id="imgc-original" alt="Original image preview" />
                   <span class="image-preview-meta" id="imgc-original-meta"></span>
                 </div>
                 <div class="image-preview-side">
-                  <span class="image-preview-label">Compressed</span>
+                  <span class="image-preview-label" data-i18n="tools.imgc.compressed">Compressed</span>
                   <img id="imgc-compressed" alt="Compressed image preview" />
                   <span class="image-preview-meta" id="imgc-compressed-meta"></span>
                 </div>
@@ -363,7 +363,7 @@
               <div class="split-results hidden" id="imgc-results">
                 <div class="split-results-head">
                   <span id="imgc-results-info"></span>
-                  <button class="btn ghost small" id="imgc-zip" type="button" disabled>Download all as ZIP</button>
+                  <button class="btn ghost small" id="imgc-zip" type="button" disabled data-i18n="tools.zip">Download all as ZIP</button>
                 </div>
                 <ul class="merge-list" id="imgc-list"></ul>
               </div>
@@ -373,8 +373,8 @@
           <div class="tool-panel hidden" id="tool-pages" role="tabpanel" aria-labelledby="tab-pages">
             <div class="panel tool-card">
               <div class="tool-head">
-                <h2>Page Manager</h2>
-                <p>Delete, rotate or reorder pages. Drag thumbnails to move them.</p>
+                <h2 data-i18n="tools.pages.title">Page Manager</h2>
+                <p data-i18n="tools.pages.desc">Delete, rotate or reorder pages. Drag thumbnails to move them.</p>
               </div>
               <div class="tool-drop" id="pages-drop" tabindex="0" role="button" aria-label="Add a PDF">
                 <input id="pages-input" type="file" accept="application/pdf,.pdf" hidden />
@@ -382,16 +382,16 @@
                   <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                   <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
                 </svg>
-                <span>Drop a PDF here or <span class="link">browse files</span></span>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
               </div>
               <div class="pages-toolbar hidden" id="pages-toolbar">
                 <span class="tool-status" id="pages-info" role="status"></span>
                 <label class="toggle-row compact">
                   <input id="pages-advanced-toggle" type="checkbox" />
-                  <span>Advanced</span>
+                  <span data-i18n="tools.pages.advanced">Advanced</span>
                 </label>
-                <button class="btn ghost small" id="pages-reset" type="button">Clear</button>
-                <button class="btn primary small" id="pages-save" type="button">Save PDF</button>
+                <button class="btn ghost small" id="pages-reset" type="button" data-i18n="tools.pages.clear">Clear</button>
+                <button class="btn primary small" id="pages-save" type="button" data-i18n="tools.pages.save">Save PDF</button>
               </div>
               <div class="advanced-bar hidden" id="pages-advanced">
                 <div class="advanced-row">
@@ -424,7 +424,7 @@
               <div class="error hidden" id="pages-error" role="alert"></div>
               <div class="tool-result hidden" id="pages-result">
                 <span id="pages-result-info"></span>
-                <button class="btn ghost small" id="pages-download" type="button">Download edited PDF</button>
+                <button class="btn ghost small" id="pages-download" type="button" data-i18n="tools.pages.download">Download edited PDF</button>
               </div>
             </div>
           </div>

@@ -101,9 +101,20 @@ function updateTitle(): void {
   document.title = t(`meta.${page}.title`);
 }
 
+function registerServiceWorker(): void {
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      void navigator.serviceWorker.register('./sw.js').catch(() => {
+        // Registration can fail in restricted contexts; ignore silently.
+      });
+    });
+  }
+}
+
 initI18n();
 updateTitle();
 setupTheme();
 setupLanguage();
 setupDropdowns();
+registerServiceWorker();
 onLanguageChange(updateTitle);
