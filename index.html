@@ -271,10 +271,18 @@
                 </label>
               </div>
 
-              <label class="toggle-row">
-                <input id="grayscale" type="checkbox" />
-                <span data-i18n="controls.grayscale">Grayscale pages (smaller)</span>
-              </label>
+              <div class="color-mode">
+                <div class="chips" id="color-chips" role="group" aria-label="Color mode">
+                  <button class="chip active" type="button" data-mode="color" data-i18n="controls.color">Color</button>
+                  <button class="chip" type="button" data-mode="gray" data-i18n="controls.grayscale">Grayscale</button>
+                  <button class="chip" type="button" data-mode="bw" data-i18n="controls.bw">Black &amp; white</button>
+                </div>
+                <div class="threshold hidden" id="threshold-row">
+                  <span class="hint" data-i18n="controls.threshold">Threshold</span>
+                  <input id="bw-threshold" type="range" min="32" max="224" value="128" />
+                  <span class="threshold-value" id="threshold-value">128</span>
+                </div>
+              </div>
 
               <p class="mode-note" id="mode-note">
                 Smart mode searches resolution and quality until your PDF fits 200 KB.

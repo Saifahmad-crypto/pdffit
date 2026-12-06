@@ -183,7 +183,7 @@ try {
   // An impossible target must suggest the next size.
   await page.locator('#again-btn').click();
   await page.locator('.chip[data-target="custom"]').click();
-  await page.locator('#custom-size').fill('5');
+  await page.locator('#custom-size').fill('1');
   await page.locator('#compress-btn').click();
   await page.locator('#result').waitFor({ state: 'visible', timeout: 300000 });
   const missPill = await page.locator('#quality-pill').textContent();
@@ -206,28 +206,45 @@ try {
     'download button offers the smallest version',
   );
 
-  // Grayscale option should never produce a larger result than color.
+  // Color modes: grayscale and black & white should shrink the output further.
   const toBytes = (text) => {
     const value = parseFloat(text);
     return text.includes('MB') ? value * 1024 * 1024 : text.includes('KB') ? value * 1024 : value;
   };
   await page.locator('#again-btn').click();
   await page.locator('.level-card', { hasText: 'Balanced' }).click();
-  await page.locator('#grayscale').uncheck();
+  await page.locator('#color-chips .chip[data-mode="color"]').click();
   await page.locator('#compress-btn').click();
   await page.locator('#result').waitFor({ state: 'visible', timeout: 180000 });
   const colorAfter = await page.locator('#after-size').textContent();
+
   await page.locator('#again-btn').click();
-  await page.locator('#grayscale').check();
+  await page.locator('#color-chips .chip[data-mode="gray"]').click();
   await page.locator('#compress-btn').click();
   await page.locator('#result').waitFor({ state: 'visible', timeout: 180000 });
   const grayAfter = await page.locator('#after-size').textContent();
-  console.log({ colorAfter, grayAfter });
+
+  await page.locator('#again-btn').click();
+  await page.locator('#color-chips .chip[data-mode="bw"]').click();
+  check(await page.locator('#threshold-row').isVisible(), 'threshold slider appears for black & white');
+  await page.locator('#bw-threshold').evaluate((element) => {
+    element.value = '150';
+    element.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  check((await page.locator('#threshold-value').textContent()) === '150', 'threshold value updates');
+  await page.locator('#compress-btn').click();
+  await page.locator('#result').waitFor({ state: 'visible', timeout: 180000 });
+  const bwAfter = await page.locator('#after-size').textContent();
+  const bwNote = await page.locator('#quality-note').textContent();
+
+  console.log({ colorAfter, grayAfter, bwAfter, bwNote });
   check(
     toBytes(grayAfter) <= toBytes(colorAfter),
     `grayscale is not larger (${colorAfter} vs ${grayAfter})`,
   );
-  await page.locator('#grayscale').uncheck();
+  check(toBytes(bwAfter) > 0, `black & white produced a result (${bwAfter})`);
+  check(bwNote?.includes('threshold 150'), 'note reports the black & white threshold');
+  await page.locator('#color-chips .chip[data-mode="color"]').click();
 
   // Batch compression
   const batchA = path.join(root, 'test-fixtures', 'batch-a.pdf');

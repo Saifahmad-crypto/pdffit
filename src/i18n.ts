@@ -140,7 +140,7 @@ const en: Dict = {
   'suggest.strongerLevel': 'the {level} level',
   'suggest.grayscale': 'grayscale',
   'btn.downloadSmallest': 'Download smallest version',
-  'controls.grayscale': 'Grayscale pages (smaller)',
+  'controls.grayscale': 'Grayscale',
   'quality.targetFits': 'Fits your {size} target. {note}',
   'quality.targetMiss': 'Could not reach {size}. The smallest version is {actual}. {note}',
 
@@ -250,6 +250,11 @@ const en: Dict = {
   'tools.tab.img2pdf': 'Images to PDF',
   'tools.tab.pdf2img': 'PDF to Images',
   'tools.tab.imgcompress': 'Image Compressor',
+  'controls.color': 'Color',
+  'controls.bw': 'Black & white',
+  'controls.threshold': 'Threshold',
+  'quality.grayscaleApplied': 'Grayscale conversion was applied.',
+  'quality.bwApplied': 'Black & white conversion was applied (threshold {threshold}).',
 };
 
 const hi: Dict = {
@@ -376,7 +381,7 @@ const hi: Dict = {
   'suggest.strongerLevel': '{level} लेवल',
   'suggest.grayscale': 'ग्रेस्केल',
   'btn.downloadSmallest': 'सबसे छोटा वर्ज़न डाउनलोड करें',
-  'controls.grayscale': 'ग्रेस्केल पेज (छोटा)',
+  'controls.grayscale': 'ग्रेस्केल',
   'quality.targetFits': 'आपके {size} लक्ष्य में फ़िट। {note}',
   'quality.targetMiss': '{size} तक नहीं पहुँच सके। सबसे छोटा वर्ज़न {actual} है। {note}',
 
@@ -479,6 +484,11 @@ const hi: Dict = {
   'tools.tab.img2pdf': 'इमेज से PDF',
   'tools.tab.pdf2img': 'PDF से इमेज',
   'tools.tab.imgcompress': 'इमेज कम्प्रेसर',
+  'controls.color': 'रंग',
+  'controls.bw': 'ब्लैक एंड व्हाइट',
+  'controls.threshold': 'थ्रेशोल्ड',
+  'quality.grayscaleApplied': 'ग्रेस्केल कन्वर्ज़न लागू किया गया।',
+  'quality.bwApplied': 'ब्लैक एंड व्हाइट कन्वर्ज़न लागू किया गया (थ्रेशोल्ड {threshold})।',
 };
 
 const es: Dict = {
@@ -605,7 +615,7 @@ const es: Dict = {
   'suggest.strongerLevel': 'el nivel {level}',
   'suggest.grayscale': 'escala de grises',
   'btn.downloadSmallest': 'Descargar la versión más pequeña',
-  'controls.grayscale': 'Páginas en escala de grises (más pequeño)',
+  'controls.grayscale': 'Escala de grises',
   'quality.targetFits': 'Cabe en tu objetivo de {size}. {note}',
   'quality.targetMiss': 'No se pudo alcanzar {size}. La versión más pequeña es {actual}. {note}',
 
@@ -712,6 +722,11 @@ const es: Dict = {
   'tools.tab.img2pdf': 'Imágenes a PDF',
   'tools.tab.pdf2img': 'PDF a imágenes',
   'tools.tab.imgcompress': 'Compresor de imágenes',
+  'controls.color': 'Color',
+  'controls.bw': 'Blanco y negro',
+  'controls.threshold': 'Umbral',
+  'quality.grayscaleApplied': 'Se aplicó conversión a escala de grises.',
+  'quality.bwApplied': 'Se aplicó conversión a blanco y negro (umbral {threshold}).',
 };
 
 const fr: Dict = {
@@ -838,7 +853,7 @@ const fr: Dict = {
   'suggest.strongerLevel': 'le niveau {level}',
   'suggest.grayscale': 'niveaux de gris',
   'btn.downloadSmallest': 'Télécharger la plus petite version',
-  'controls.grayscale': 'Pages en niveaux de gris (plus petit)',
+  'controls.grayscale': 'Niveaux de gris',
   'quality.targetFits': 'Tient dans votre cible de {size}. {note}',
   'quality.targetMiss': 'Impossible d’atteindre {size}. La plus petite version fait {actual}. {note}',
 
@@ -946,6 +961,11 @@ const fr: Dict = {
   'tools.tab.img2pdf': 'Images en PDF',
   'tools.tab.pdf2img': 'PDF en images',
   'tools.tab.imgcompress': 'Compresseur d’images',
+  'controls.color': 'Couleur',
+  'controls.bw': 'Noir et blanc',
+  'controls.threshold': 'Seuil',
+  'quality.grayscaleApplied': 'Une conversion en niveaux de gris a été appliquée.',
+  'quality.bwApplied': 'Une conversion en noir et blanc a été appliquée (seuil {threshold}).',
 };
 
 const de: Dict = {
@@ -1072,7 +1092,7 @@ const de: Dict = {
   'suggest.strongerLevel': 'die Stufe {level}',
   'suggest.grayscale': 'Graustufen',
   'btn.downloadSmallest': 'Kleinste Version herunterladen',
-  'controls.grayscale': 'Seiten in Graustufen (kleiner)',
+  'controls.grayscale': 'Graustufen',
   'quality.targetFits': 'Passt in dein Ziel von {size}. {note}',
   'quality.targetMiss': '{size} wurde nicht erreicht. Die kleinste Version ist {actual}. {note}',
 
@@ -1180,6 +1200,11 @@ const de: Dict = {
   'tools.tab.img2pdf': 'Bilder zu PDF',
   'tools.tab.pdf2img': 'PDF zu Bildern',
   'tools.tab.imgcompress': 'Bildkompressor',
+  'controls.color': 'Farbe',
+  'controls.bw': 'Schwarzweiß',
+  'controls.threshold': 'Schwellenwert',
+  'quality.grayscaleApplied': 'Eine Graustufen-Konvertierung wurde angewendet.',
+  'quality.bwApplied': 'Eine Schwarzweiß-Konvertierung wurde angewendet (Schwellenwert {threshold}).',
 };
 
 const pt: Dict = {
@@ -1306,7 +1331,7 @@ const pt: Dict = {
   'suggest.strongerLevel': 'o nível {level}',
   'suggest.grayscale': 'escala de cinza',
   'btn.downloadSmallest': 'Baixar a menor versão',
-  'controls.grayscale': 'Páginas em escala de cinza (menor)',
+  'controls.grayscale': 'Escala de cinza',
   'quality.targetFits': 'Cabe no seu alvo de {size}. {note}',
   'quality.targetMiss': 'Não foi possível atingir {size}. A menor versão é {actual}. {note}',
 
@@ -1414,6 +1439,11 @@ const pt: Dict = {
   'tools.tab.img2pdf': 'Imagens para PDF',
   'tools.tab.pdf2img': 'PDF para imagens',
   'tools.tab.imgcompress': 'Compressor de imagens',
+  'controls.color': 'Cor',
+  'controls.bw': 'Preto e branco',
+  'controls.threshold': 'Limite',
+  'quality.grayscaleApplied': 'A conversão para escala de cinza foi aplicada.',
+  'quality.bwApplied': 'A conversão para preto e branco foi aplicada (limite {threshold}).',
 };
 
 const ar: Dict = {
@@ -1540,7 +1570,7 @@ const ar: Dict = {
   'suggest.strongerLevel': 'المستوى {level}',
   'suggest.grayscale': 'التدرج الرمادي',
   'btn.downloadSmallest': 'تنزيل أصغر نسخة',
-  'controls.grayscale': 'صفحات بتدرج رمادي (أصغر)',
+  'controls.grayscale': 'تدرج رمادي',
   'quality.targetFits': 'يدخل ضمن هدفك {size}. {note}',
   'quality.targetMiss': 'تعذر بلوغ {size}. أصغر نسخة هي {actual}. {note}',
 
@@ -1645,6 +1675,11 @@ const ar: Dict = {
   'tools.tab.img2pdf': 'صور إلى PDF',
   'tools.tab.pdf2img': 'PDF إلى صور',
   'tools.tab.imgcompress': 'ضاغط الصور',
+  'controls.color': 'الألوان',
+  'controls.bw': 'أبيض وأسود',
+  'controls.threshold': 'العتبة',
+  'quality.grayscaleApplied': 'طُبّق التحويل إلى تدرج رمادي.',
+  'quality.bwApplied': 'طُبّق التحويل إلى أبيض وأسود (العتبة {threshold}).',
 };
 
 const zh: Dict = {
@@ -1767,7 +1802,7 @@ const zh: Dict = {
   'suggest.strongerLevel': '{level} 级别',
   'suggest.grayscale': '灰度',
   'btn.downloadSmallest': '下载最小版本',
-  'controls.grayscale': '页面转为灰度（更小）',
+  'controls.grayscale': '灰度',
   'quality.targetFits': '符合 {size} 的目标。{note}',
   'quality.targetMiss': '无法达到 {size}。最小的版本是 {actual}。{note}',
 
@@ -1868,6 +1903,11 @@ const zh: Dict = {
   'tools.tab.img2pdf': '图片转 PDF',
   'tools.tab.pdf2img': 'PDF 转图片',
   'tools.tab.imgcompress': '图片压缩',
+  'controls.color': '彩色',
+  'controls.bw': '黑白',
+  'controls.threshold': '阈值',
+  'quality.grayscaleApplied': '已应用灰度转换。',
+  'quality.bwApplied': '已应用黑白转换（阈值 {threshold}）。',
 };
 
 const DICTIONARIES: Partial<Record<LangCode, Dict>> = { en, hi, es, fr, de, pt, ar, zh };

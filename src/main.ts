@@ -1,6 +1,6 @@
 import './site';
 import { compressPdf } from './compressor';
-import type { CompressionResult, LevelId, ProgressUpdate } from './compressor';
+import type { ColorMode, CompressionResult, LevelId, ProgressUpdate } from './compressor';
 import { onLanguageChange, t } from './i18n';
 import { Previewer } from './preview';
 import type { PreviewView } from './preview';
@@ -43,7 +43,10 @@ const resultMiss = $('result-miss');
 const smallestSize = $('smallest-size');
 const smallestSettings = $('smallest-settings');
 const smallestSuggestions = $('smallest-suggestions');
-const grayscaleInput = $<HTMLInputElement>('grayscale');
+const colorChips = $('color-chips');
+const thresholdRow = $('threshold-row');
+const bwThreshold = $<HTMLInputElement>('bw-threshold');
+const thresholdValue = $('threshold-value');
 const beforeSize = $('before-size');
 const afterSize = $('after-size');
 const savingsFill = $('savings-fill');
@@ -117,6 +120,7 @@ const state = {
 
   busy: false,
   view: 'original' as PreviewView,
+  colorMode: 'color' as ColorMode,
   batch: [] as BatchItem[],
   batchMode: false,
 };
@@ -629,7 +633,8 @@ async function runCompression() {
       bytes: state.bytes,
       targetBytes: state.mode === 'target' ? activeTarget() : undefined,
       level: state.mode === 'level' ? state.level : undefined,
-      grayscale: grayscaleInput.checked,
+      colorMode: state.colorMode,
+      threshold: Number(bwThreshold.value),
       onProgress: (update) => setProgress(update),
     });
 
@@ -726,7 +731,8 @@ function renderMiss(result: CompressionResult, after: number) {
   ];
   const level = nextStrongerLevel();
   if (level) suggestions.push(t('suggest.strongerLevel', { level: t(`level.${level}.name`) }));
-  if (!grayscaleInput.checked) suggestions.push(t('suggest.grayscale'));
+  if (state.colorMode === 'color') suggestions.push(t('suggest.grayscale'));
+  else if (state.colorMode === 'gray') suggestions.push(t('controls.bw'));
   smallestSuggestions.textContent = t('result.tryNext', { suggestions: suggestions.join(', ') });
 }
 
@@ -760,6 +766,11 @@ function renderResult(result: CompressionResult, animate = true) {
   let note = resultNote(result);
   if (result.targetBytes !== undefined && result.reachedTarget) {
     note = t('quality.targetFits', { size: formatBytes(result.targetBytes), note });
+  }
+  if (result.colorMode === 'gray') {
+    note += ` ${t('quality.grayscaleApplied')}`;
+  } else if (result.colorMode === 'bw') {
+    note += ` ${t('quality.bwApplied', { threshold: result.threshold ?? 128 })}`;
   }
   qualityNoteEl.textContent = note;
   qualityNoteEl.classList.toggle('warn', missedTarget);
@@ -823,6 +834,19 @@ levelInputs.forEach((input) => {
     customTarget.classList.add('hidden');
     updateModeNote();
   });
+});
+
+colorChips.addEventListener('click', (event) => {
+  const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
+  if (!chip || chip.disabled) return;
+  colorChips.querySelectorAll('.chip').forEach((node) => node.classList.remove('active'));
+  chip.classList.add('active');
+  state.colorMode = (chip.dataset.mode ?? 'color') as ColorMode;
+  thresholdRow.classList.toggle('hidden', state.colorMode !== 'bw');
+});
+
+bwThreshold.addEventListener('input', () => {
+  thresholdValue.textContent = bwThreshold.value;
 });
 
 compressBtn.addEventListener('click', () => void (state.batchMode ? runBatch() : runCompression()));

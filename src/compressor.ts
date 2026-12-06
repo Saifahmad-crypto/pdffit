@@ -7,6 +7,8 @@ pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
 export type LevelId = 'light' | 'balanced' | 'strong' | 'extreme';
 
+export type ColorMode = 'color' | 'gray' | 'bw';
+
 export interface CompressionResult {
   bytes: Uint8Array;
   blob: Blob;
@@ -17,6 +19,8 @@ export interface CompressionResult {
   reachedTarget?: boolean;
   originalBytes: number;
   textDetected?: boolean;
+  colorMode?: ColorMode;
+  threshold?: number;
 }
 
 export type ProgressUpdate =
@@ -42,21 +46,24 @@ export interface CompressRequest {
   bytes: Uint8Array;
   targetBytes?: number;
   level?: LevelId;
-  grayscale?: boolean;
+  colorMode?: ColorMode;
+  threshold?: number;
   onProgress?: (update: ProgressUpdate) => void;
   signal?: AbortSignal;
 }
 
-function toGrayscale(canvas: HTMLCanvasElement) {
+function applyColorMode(canvas: HTMLCanvasElement, mode: ColorMode, threshold: number) {
+  if (mode === 'color') return;
   const context = canvas.getContext('2d');
   if (!context) return;
   const image = context.getImageData(0, 0, canvas.width, canvas.height);
   const data = image.data;
   for (let index = 0; index < data.length; index += 4) {
     const gray = (data[index] * 0.299 + data[index + 1] * 0.587 + data[index + 2] * 0.114) | 0;
-    data[index] = gray;
-    data[index + 1] = gray;
-    data[index + 2] = gray;
+    const value = mode === 'gray' ? gray : gray >= threshold ? 255 : 0;
+    data[index] = value;
+    data[index + 1] = value;
+    data[index + 2] = value;
   }
   context.putImageData(image, 0, 0);
 }
@@ -145,7 +152,8 @@ async function renderPage(
   pageNumber: number,
   dpi: number,
   quality: number,
-  grayscale: boolean,
+  colorMode: ColorMode,
+  threshold: number,
 ): Promise<RenderedPage> {
   const page = await doc.getPage(pageNumber);
   try {
@@ -167,7 +175,7 @@ async function renderPage(
     context.fillRect(0, 0, canvas.width, canvas.height);
 
     await page.render({ canvas, canvasContext: context, viewport }).promise;
-    if (grayscale) toGrayscale(canvas);
+    applyColorMode(canvas, colorMode, threshold);
 
     const jpeg = await canvasToJpeg(canvas, quality);
     // Release the bitmap eagerly; long documents can hold a lot of pixels.
@@ -193,7 +201,8 @@ async function rasterizeAll(
   doc: PDFDocumentProxy,
   dpi: number,
   quality: number,
-  grayscale: boolean,
+  colorMode: ColorMode,
+  threshold: number,
   onPage: (page: number, total: number) => void,
   signal?: AbortSignal,
 ): Promise<EncodedPdf> {
@@ -204,7 +213,7 @@ async function rasterizeAll(
   const total = doc.numPages;
   for (let pageNumber = 1; pageNumber <= total; pageNumber++) {
     abortIfNeeded(signal);
-    const rendered = await renderPage(doc, pageNumber, dpi, quality, grayscale);
+    const rendered = await renderPage(doc, pageNumber, dpi, quality, colorMode, threshold);
     const image = await output.embedJpg(rendered.jpeg);
     const page = output.addPage([rendered.widthPt, rendered.heightPt]);
     page.drawImage(image, {
@@ -251,7 +260,8 @@ async function losslessPass(bytes: Uint8Array): Promise<Uint8Array> {
 interface ImageRecompressOptions {
   quality: number;
   maxEdge: number;
-  grayscale: boolean;
+  colorMode: ColorMode;
+  threshold: number;
 }
 
 /**
@@ -316,7 +326,7 @@ async function recompressEmbeddedImages(
     context2d.imageSmoothingQuality = 'high';
     context2d.drawImage(bitmap, 0, 0, newWidth, newHeight);
     bitmap.close();
-    if (options.grayscale) toGrayscale(canvas);
+    applyColorMode(canvas, options.colorMode, options.threshold);
 
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, 'image/jpeg', options.quality),
@@ -384,8 +394,9 @@ function toResult(
 }
 
 export async function compressPdf(request: CompressRequest): Promise<CompressionResult> {
-  const { bytes, targetBytes, level, grayscale, onProgress, signal } = request;
-  const useGrayscale = grayscale === true;
+  const { bytes, targetBytes, level, colorMode, threshold, onProgress, signal } = request;
+  const pageColorMode: ColorMode = colorMode ?? 'color';
+  const bwThreshold = threshold ?? 128;
   const originalBytes = bytes.length;
   abortIfNeeded(signal);
 
@@ -456,8 +467,8 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
     if (targetBytes) {
       const base = losslessResult?.bytes ?? bytes;
       const attempts: ImageRecompressOptions[] = [
-        { quality: 0.75, maxEdge: 2000, grayscale: useGrayscale },
-        { quality: 0.55, maxEdge: 1400, grayscale: useGrayscale },
+        { quality: 0.75, maxEdge: 2000, colorMode: pageColorMode, threshold: bwThreshold },
+        { quality: 0.55, maxEdge: 1400, colorMode: pageColorMode, threshold: bwThreshold },
       ];
       for (const [index, attempt] of attempts.entries()) {
         abortIfNeeded(signal);
@@ -477,12 +488,15 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
             reachedTarget: true,
             originalBytes,
             textDetected: await detectText(doc, signal),
+            colorMode: pageColorMode === 'color' ? undefined : pageColorMode,
+            threshold: pageColorMode === 'bw' ? bwThreshold : undefined,
           };
         }
       }
     }
 
-    let smallest: (EncodedPdf & { dpi: number; quality: number }) | null = null;
+    let smallest: (EncodedPdf & { dpi: number; quality: number; colorMode: ColorMode }) | null =
+      null;
 
     if (targetBytes) {
       const ratio = targetBytes / originalBytes;
@@ -503,7 +517,8 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
             doc,
             dpi,
             quality,
-            useGrayscale,
+            pageColorMode,
+            bwThreshold,
             (page, total) => {
               const overall = Math.min(0.95, (passIndex - 1 + page / total) / estimatedPasses);
               onProgress?.({
@@ -520,7 +535,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
           pass++;
 
           if (!smallest || encoded.bytes.length < smallest.bytes.length) {
-            smallest = { ...encoded, dpi, quality };
+            smallest = { ...encoded, dpi, quality, colorMode: pageColorMode };
           }
           if (encoded.bytes.length <= targetBytes!) {
             bestAtDpi = encoded;
@@ -540,10 +555,62 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
             targetBytes,
             reachedTarget: true,
             originalBytes,
+            colorMode: pageColorMode === 'color' ? undefined : pageColorMode,
+            threshold: pageColorMode === 'bw' ? bwThreshold : undefined,
           });
         }
 
         dpi = Math.floor(dpi * 0.78);
+      }
+
+      // Automatic color fallback: if the target still cannot be reached, try
+      // grayscale and then black & white at the smallest resolution found.
+      if (smallest) {
+        const fallbackModes: ColorMode[] =
+          pageColorMode === 'bw' ? [] : pageColorMode === 'gray' ? ['bw'] : ['gray', 'bw'];
+        const fallbackDpi = smallest.dpi;
+        for (const mode of fallbackModes) {
+          for (const quality of [0.85, 0.7, 0.55, 0.45]) {
+            abortIfNeeded(signal);
+            const encoded = await rasterizeAll(
+              doc,
+              fallbackDpi,
+              quality,
+              mode,
+              bwThreshold,
+              (page, total) => {
+                onProgress?.({
+                  kind: 'search',
+                  dpi: fallbackDpi,
+                  quality,
+                  page,
+                  total,
+                  percent: 0.95,
+                });
+              },
+              signal,
+            );
+            if (!smallest || encoded.bytes.length < smallest.bytes.length) {
+              smallest = { ...encoded, dpi: fallbackDpi, quality, colorMode: mode };
+            }
+            if (encoded.bytes.length <= targetBytes) {
+              onProgress?.({ kind: 'targetReached', percent: 1 });
+              return {
+                bytes: encoded.bytes,
+                blob: encoded.blob,
+                mode: 'raster',
+                dpi: fallbackDpi,
+                quality,
+                targetBytes,
+                reachedTarget: true,
+                originalBytes,
+                colorMode: mode,
+                threshold: mode === 'bw' ? bwThreshold : undefined,
+              };
+            }
+            await nextFrame();
+          }
+        }
       }
     } else {
       const settings = LEVELS[(level ?? 'balanced') as Exclude<LevelId, 'light'>];
@@ -551,7 +618,8 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
         doc,
         settings.dpi,
         settings.quality,
-        useGrayscale,
+        pageColorMode,
+        bwThreshold,
         (page, total) => {
           onProgress?.({
             kind: 'level',
@@ -564,12 +632,24 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
         },
         signal,
       );
-      smallest = { ...encoded, dpi: settings.dpi, quality: settings.quality };
+      smallest = {
+        ...encoded,
+        dpi: settings.dpi,
+        quality: settings.quality,
+        colorMode: pageColorMode,
+      };
     }
 
     // Never hand back something larger than what the user started with.
     const bestRaster = smallest;
-    const candidates: Array<{ bytes: Uint8Array; blob: Blob; mode: CompressionResult['mode']; dpi?: number; quality?: number }> = [];
+    const candidates: Array<{
+      bytes: Uint8Array;
+      blob: Blob;
+      mode: CompressionResult['mode'];
+      dpi?: number;
+      quality?: number;
+      colorMode?: ColorMode;
+    }> = [];
     if (losslessResult) candidates.push({ ...losslessResult, mode: 'lossless' });
     for (const attempt of textPreserving) {
       candidates.push({
@@ -577,6 +657,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
         blob: attempt.blob,
         mode: 'recompressed',
         quality: attempt.quality,
+        colorMode: pageColorMode === 'color' ? undefined : pageColorMode,
       });
     }
     if (bestRaster) {
@@ -586,6 +667,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
         mode: 'raster',
         dpi: bestRaster.dpi,
         quality: bestRaster.quality,
+        colorMode: bestRaster.colorMode === 'color' ? undefined : bestRaster.colorMode,
       });
     }
     candidates.push({
@@ -606,6 +688,8 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
       reachedTarget: targetBytes ? best.bytes.length <= targetBytes : undefined,
       originalBytes,
       textDetected: best.mode === 'recompressed' ? await detectText(doc, signal) : undefined,
+      colorMode: best.colorMode,
+      threshold: best.colorMode === 'bw' ? bwThreshold : undefined,
     };
   } finally {
     void task.destroy();
