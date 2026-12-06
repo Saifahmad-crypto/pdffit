@@ -218,6 +218,16 @@ const en: Dict = {
   'batch.queued': 'Queued',
   'batch.failed': 'Failed',
   'batch.zipEmpty': 'No compressed files yet.',
+
+  'nav.tools': 'Tools',
+  'meta.tools.title': 'PDF Tools: Merge, Split & Manage Pages — PDFFit',
+  'tools.eyebrow': 'PDF tools',
+  'tools.heading': 'Merge, split and rearrange PDFs.',
+  'tools.lede':
+    'Three tools, one page. Everything runs in your browser and your files never leave your device.',
+  'tools.tab.merge': 'Merge',
+  'tools.tab.split': 'Split',
+  'tools.tab.pages': 'Page Manager',
 };
 
 const hi: Dict = {
@@ -420,6 +430,11 @@ const hi: Dict = {
   'batch.queued': 'कतार में',
   'batch.failed': 'विफल',
   'batch.zipEmpty': 'अभी कोई कम्प्रेस्ड फ़ाइल नहीं।',
+
+  'nav.tools': 'टूल्स',
+  'tools.tab.merge': 'मर्ज',
+  'tools.tab.split': 'स्प्लिट',
+  'tools.tab.pages': 'पेज मैनेजर',
 };
 
 const es: Dict = {
@@ -626,6 +641,11 @@ const es: Dict = {
   'batch.queued': 'En cola',
   'batch.failed': 'Falló',
   'batch.zipEmpty': 'Aún no hay archivos comprimidos.',
+
+  'nav.tools': 'Herramientas',
+  'tools.tab.merge': 'Unir',
+  'tools.tab.split': 'Dividir',
+  'tools.tab.pages': 'Páginas',
 };
 
 const fr: Dict = {
@@ -833,6 +853,11 @@ const fr: Dict = {
   'batch.queued': 'En attente',
   'batch.failed': 'Échec',
   'batch.zipEmpty': 'Aucun fichier compressé pour l’instant.',
+
+  'nav.tools': 'Outils',
+  'tools.tab.merge': 'Fusionner',
+  'tools.tab.split': 'Diviser',
+  'tools.tab.pages': 'Pages',
 };
 
 const de: Dict = {
@@ -1040,6 +1065,11 @@ const de: Dict = {
   'batch.queued': 'In Warteschlange',
   'batch.failed': 'Fehlgeschlagen',
   'batch.zipEmpty': 'Noch keine komprimierten Dateien.',
+
+  'nav.tools': 'Werkzeuge',
+  'tools.tab.merge': 'Zusammenführen',
+  'tools.tab.split': 'Teilen',
+  'tools.tab.pages': 'Seiten',
 };
 
 const pt: Dict = {
@@ -1247,6 +1277,11 @@ const pt: Dict = {
   'batch.queued': 'Na fila',
   'batch.failed': 'Falhou',
   'batch.zipEmpty': 'Ainda não há arquivos comprimidos.',
+
+  'nav.tools': 'Ferramentas',
+  'tools.tab.merge': 'Juntar',
+  'tools.tab.split': 'Dividir',
+  'tools.tab.pages': 'Páginas',
 };
 
 const ar: Dict = {
@@ -1451,6 +1486,11 @@ const ar: Dict = {
   'batch.queued': 'في الانتظار',
   'batch.failed': 'فشل',
   'batch.zipEmpty': 'لا توجد ملفات مضغوطة بعد.',
+
+  'nav.tools': 'الأدوات',
+  'tools.tab.merge': 'دمج',
+  'tools.tab.split': 'تقسيم',
+  'tools.tab.pages': 'إدارة الصفحات',
 };
 
 const zh: Dict = {
@@ -1647,6 +1687,11 @@ const zh: Dict = {
   'batch.queued': '排队中',
   'batch.failed': '失败',
   'batch.zipEmpty': '还没有压缩好的文件。',
+
+  'nav.tools': '工具',
+  'tools.tab.merge': '合并',
+  'tools.tab.split': '拆分',
+  'tools.tab.pages': '页面管理',
 };
 
 const DICTIONARIES: Partial<Record<LangCode, Dict>> = { en, hi, es, fr, de, pt, ar, zh };

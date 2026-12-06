@@ -8,6 +8,7 @@ No uploads, no accounts, no server: the file is read, re-rendered and rebuilt en
 
 - Drag-and-drop or browse upload (PDF, up to 100 MB)
 - Batch mode: select or drop several PDFs, watch per-file status and progress, download each result or all of them as a ZIP (processed sequentially to keep the browser responsive)
+- PDF tools page: merge PDFs with drag-to-reorder, split by page ranges or every N pages, and a page manager with thumbnails, drag reordering, rotation and page deletion
 - Exact target sizes plus four compression levels (Light, Balanced, Strong, Extreme)
 - Real compression, not placeholder results:
   - **Light / lossless pass** cleans document structure and metadata while keeping text selectable.
@@ -60,10 +61,12 @@ index.html           Compressor page with SEO content
 about.html           About page
 privacy.html         Privacy page
 faq.html             FAQ page
+tools.html           Merge, split and page manager tools
 vercel.json          Deployment config (clean URLs)
 src/site.ts          Shared bootstrap: theme, language switcher, page title
 src/i18n.ts          Translation dictionaries and helpers
 src/main.ts          Compressor UI state, upload flow, compression orchestration
+src/tools.ts         Merge, split and page manager logic (pdf-lib + pdf.js)
 src/compressor.ts    Lossless pass, rasterization, target-size search
 src/preview.ts       pdf.js preview with page navigation
 src/styles.css       Design system and responsive layout

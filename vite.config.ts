@@ -14,6 +14,7 @@ export default defineConfig({
         about: page('about.html'),
         privacy: page('privacy.html'),
         faq: page('faq.html'),
+        tools: page('tools.html'),
       },
     },
   },

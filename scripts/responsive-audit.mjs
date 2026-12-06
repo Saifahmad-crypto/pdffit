@@ -100,7 +100,7 @@ async function inspect(page, label) {
 
 let problems = 0;
 try {
-  for (const pages of [['/', 'home'], ['/about.html', 'about'], ['/faq.html', 'faq'], ['/privacy.html', 'privacy']]) {
+  for (const pages of [['/', 'home'], ['/tools.html', 'tools'], ['/about.html', 'about'], ['/faq.html', 'faq'], ['/privacy.html', 'privacy']]) {
     const [url, name] = pages;
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     for (const viewport of viewports) {
