@@ -649,9 +649,12 @@ async function runCompression() {
   }
 }
 
-function qualityBucket(result: CompressionResult): 'high' | 'good' | 'fair' | 'low' | 'unchanged' | 'text' {
+function qualityBucket(
+  result: CompressionResult,
+): 'high' | 'good' | 'fair' | 'low' | 'unchanged' | 'text' | 'intact' {
   if (result.mode === 'none') return 'unchanged';
-  if (result.mode === 'lossless' || result.mode === 'recompressed') return 'text';
+  if (result.mode === 'recompressed') return result.textDetected === false ? 'intact' : 'text';
+  if (result.mode === 'lossless') return 'text';
   const dpi = result.dpi ?? 0;
   if (dpi >= 170) return 'high';
   if (dpi >= 130) return 'good';
@@ -668,7 +671,11 @@ function suggestTarget(bytes: number): number {
 
 function resultNote(result: CompressionResult): string {
   if (result.mode === 'lossless') return t('quality.lossless');
-  if (result.mode === 'recompressed') return t('quality.recompressed');
+  if (result.mode === 'recompressed') {
+    return result.textDetected === false
+      ? t('quality.recompressedNoText')
+      : t('quality.recompressed');
+  }
   if (result.mode === 'raster') {
     return t('quality.raster', {
       dpi: result.dpi ?? 0,
@@ -698,7 +705,7 @@ function renderResult(result: CompressionResult, animate = true) {
   qualityPill.textContent = missedTarget ? t('result.targetMissed') : t(`quality.${bucket}`);
   const pillClass = missedTarget
     ? 'miss'
-    : bucket === 'high' || bucket === 'text' || bucket === 'unchanged'
+    : bucket === 'high' || bucket === 'text' || bucket === 'intact' || bucket === 'unchanged'
       ? 'high'
       : bucket;
   qualityPill.className = `quality-pill ${pillClass}`;

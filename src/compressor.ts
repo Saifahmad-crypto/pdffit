@@ -16,6 +16,7 @@ export interface CompressionResult {
   targetBytes?: number;
   reachedTarget?: boolean;
   originalBytes: number;
+  textDetected?: boolean;
 }
 
 export type ProgressUpdate =
@@ -324,6 +325,27 @@ async function recompressEmbeddedImages(
   return doc.save({ useObjectStreams: true, addDefaultPage: false });
 }
 
+/**
+ * Checks the first pages for a real text layer so the result message can be
+ * accurate for scanned documents. Capped to keep huge scans fast.
+ */
+async function detectText(doc: PDFDocumentProxy, signal?: AbortSignal): Promise<boolean> {
+  const limit = Math.min(doc.numPages, 20);
+  for (let pageNumber = 1; pageNumber <= limit; pageNumber++) {
+    abortIfNeeded(signal);
+    const page = await doc.getPage(pageNumber);
+    try {
+      const content = await page.getTextContent();
+      if (content.items.some((item) => 'str' in item && item.str.trim().length > 0)) {
+        return true;
+      }
+    } finally {
+      page.cleanup();
+    }
+  }
+  return false;
+}
+
 function pickStartDpi(ratio: number): number {
   if (ratio >= 0.6) return 170;
   if (ratio >= 0.4) return 150;
@@ -433,6 +455,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
             targetBytes,
             reachedTarget: true,
             originalBytes,
+            textDetected: await detectText(doc, signal),
           };
         }
       }
@@ -559,6 +582,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
       targetBytes,
       reachedTarget: targetBytes ? best.bytes.length <= targetBytes : undefined,
       originalBytes,
+      textDetected: best.mode === 'recompressed' ? await detectText(doc, signal) : undefined,
     };
   } finally {
     void task.destroy();

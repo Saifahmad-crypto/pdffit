@@ -125,6 +125,9 @@ const en: Dict = {
   'progress.recompress': 'Recompressing images without flattening pages…',
   'quality.recompressed':
     'Images were recompressed and unused data was removed. Pages were not flattened, so text, links and form fields are unchanged.',
+  'quality.intact': 'Pages intact',
+  'quality.recompressedNoText':
+    'Images were recompressed and unused data was removed. No text layer was found, so nothing was flattened.',
   'quality.suggest': 'Try a larger target, like {size}.',
   'quality.targetFits': 'Fits your {size} target. {note}',
   'quality.targetMiss': 'Could not reach {size}. The smallest version is {actual}. {note}',
@@ -346,6 +349,9 @@ const hi: Dict = {
   'progress.recompress': 'पेज फ्लैट किए बिना इमेज फिर से कम्प्रेस की जा रही हैं…',
   'quality.recompressed':
     'इमेज फिर से कम्प्रेस की गईं और बेकार डेटा हटाया गया। पेज फ्लैट नहीं किए गए, इसलिए टेक्स्ट, लिंक और फ़ॉर्म फ़ील्ड वैसे ही हैं।',
+  'quality.intact': 'पेज वैसे ही',
+  'quality.recompressedNoText':
+    'इमेज फिर से कम्प्रेस की गईं और बेकार डेटा हटाया गया। कोई टेक्स्ट लेयर नहीं मिली, इसलिए कुछ भी फ्लैट नहीं किया गया।',
   'quality.suggest': 'बड़ा लक्ष्य आज़माएँ, जैसे {size}।',
   'quality.targetFits': 'आपके {size} लक्ष्य में फ़िट। {note}',
   'quality.targetMiss': '{size} तक नहीं पहुँच सके। सबसे छोटा वर्ज़न {actual} है। {note}',
@@ -560,6 +566,9 @@ const es: Dict = {
   'progress.recompress': 'Recomprimiendo imágenes sin aplanar páginas…',
   'quality.recompressed':
     'Se recomprimieron las imágenes y se eliminaron datos no usados. Las páginas no se aplanaron, así que el texto, los enlaces y los campos siguen igual.',
+  'quality.intact': 'Páginas intactas',
+  'quality.recompressedNoText':
+    'Se recomprimieron las imágenes y se eliminaron datos no usados. No se encontró capa de texto, así que nada se aplanó.',
   'quality.suggest': 'Prueba un objetivo mayor, como {size}.',
   'quality.targetFits': 'Cabe en tu objetivo de {size}. {note}',
   'quality.targetMiss': 'No se pudo alcanzar {size}. La versión más pequeña es {actual}. {note}',
@@ -778,6 +787,9 @@ const fr: Dict = {
   'progress.recompress': 'Recompression des images sans aplatir les pages…',
   'quality.recompressed':
     'Les images ont été recompressées et les données inutiles supprimées. Les pages n’ont pas été aplaties : le texte, les liens et les champs sont intacts.',
+  'quality.intact': 'Pages intactes',
+  'quality.recompressedNoText':
+    'Les images ont été recompressées et les données inutiles supprimées. Aucune couche de texte trouvée : rien n’a été aplati.',
   'quality.suggest': 'Essayez une cible plus grande, comme {size}.',
   'quality.targetFits': 'Tient dans votre cible de {size}. {note}',
   'quality.targetMiss': 'Impossible d’atteindre {size}. La plus petite version fait {actual}. {note}',
@@ -997,6 +1009,9 @@ const de: Dict = {
   'progress.recompress': 'Bilder werden neu komprimiert, ohne Seiten zu flatten…',
   'quality.recompressed':
     'Bilder wurden neu komprimiert und ungenutzte Daten entfernt. Die Seiten wurden nicht geflattet, Text, Links und Formularfelder bleiben erhalten.',
+  'quality.intact': 'Seiten intakt',
+  'quality.recompressedNoText':
+    'Bilder wurden neu komprimiert und ungenutzte Daten entfernt. Keine Textebene gefunden, daher wurde nichts geflattet.',
   'quality.suggest': 'Versuche ein größeres Ziel, etwa {size}.',
   'quality.targetFits': 'Passt in dein Ziel von {size}. {note}',
   'quality.targetMiss': '{size} wurde nicht erreicht. Die kleinste Version ist {actual}. {note}',
@@ -1216,6 +1231,9 @@ const pt: Dict = {
   'progress.recompress': 'Recomprimindo imagens sem achatar páginas…',
   'quality.recompressed':
     'As imagens foram recomprimidas e os dados não usados removidos. As páginas não foram achatadas, então texto, links e campos permanecem.',
+  'quality.intact': 'Páginas intactas',
+  'quality.recompressedNoText':
+    'As imagens foram recomprimidas e os dados não usados removidos. Nenhuma camada de texto foi encontrada, então nada foi achatado.',
   'quality.suggest': 'Tente um alvo maior, como {size}.',
   'quality.targetFits': 'Cabe no seu alvo de {size}. {note}',
   'quality.targetMiss': 'Não foi possível atingir {size}. A menor versão é {actual}. {note}',
@@ -1435,6 +1453,9 @@ const ar: Dict = {
   'progress.recompress': 'جارٍ إعادة ضغط الصور دون تسطيح الصفحات…',
   'quality.recompressed':
     'أُعيد ضغط الصور وأُزيلت البيانات غير المستخدمة. لم تُسطَّح الصفحات، لذا يبقى النص والروابط وحقول النماذج كما هي.',
+  'quality.intact': 'الصفحات كما هي',
+  'quality.recompressedNoText':
+    'أُعيد ضغط الصور وأُزيلت البيانات غير المستخدمة. لم تُعثر على طبقة نص، لذا لم يُسطَّح شيء.',
   'quality.suggest': 'جرّب هدفًا أكبر، مثل {size}.',
   'quality.targetFits': 'يدخل ضمن هدفك {size}. {note}',
   'quality.targetMiss': 'تعذر بلوغ {size}. أصغر نسخة هي {actual}. {note}',
@@ -1647,6 +1668,9 @@ const zh: Dict = {
   'progress.recompress': '正在重新压缩图片，不扁平化页面…',
   'quality.recompressed':
     '图片已重新压缩，未使用的数据已移除。页面未被扁平化，文字、链接和表单字段保持不变。',
+  'quality.intact': '页面保持原样',
+  'quality.recompressedNoText':
+    '图片已重新压缩，未使用的数据已移除。未找到文字层，因此没有扁平化任何内容。',
   'quality.suggest': '试试更大的目标，例如 {size}。',
   'quality.targetFits': '符合 {size} 的目标。{note}',
   'quality.targetMiss': '无法达到 {size}。最小的版本是 {actual}。{note}',
