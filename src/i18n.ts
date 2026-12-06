@@ -255,6 +255,13 @@ const en: Dict = {
   'controls.threshold': 'Threshold',
   'quality.grayscaleApplied': 'Grayscale conversion was applied.',
   'quality.bwApplied': 'Black & white conversion was applied (threshold {threshold}).',
+  'error.invalidPdf': 'This file is not a valid PDF. It may be corrupt or in an unsupported format.',
+  'password.title': 'Password required',
+  'password.message': 'This PDF is protected. Enter its password to unlock it in your browser.',
+  'password.input': 'PDF password',
+  'password.unlock': 'Unlock',
+  'password.cancel': 'Cancel',
+  'password.wrong': 'That password is incorrect. Try again.',
 };
 
 const hi: Dict = {
@@ -489,6 +496,13 @@ const hi: Dict = {
   'controls.threshold': 'थ्रेशोल्ड',
   'quality.grayscaleApplied': 'ग्रेस्केल कन्वर्ज़न लागू किया गया।',
   'quality.bwApplied': 'ब्लैक एंड व्हाइट कन्वर्ज़न लागू किया गया (थ्रेशोल्ड {threshold})।',
+  'error.invalidPdf': 'यह मान्य PDF नहीं है। हो सकता है यह खराब या असमर्थित फ़ॉर्मैट में हो।',
+  'password.title': 'पासवर्ड चाहिए',
+  'password.message': 'यह PDF सुरक्षित है। इसे ब्राउज़र में खोलने के लिए पासवर्ड दर्ज करें।',
+  'password.input': 'PDF पासवर्ड',
+  'password.unlock': 'अनलॉक करें',
+  'password.cancel': 'रद्द करें',
+  'password.wrong': 'पासवर्ड गलत है। फिर कोशिश करें।',
 };
 
 const es: Dict = {
@@ -727,6 +741,13 @@ const es: Dict = {
   'controls.threshold': 'Umbral',
   'quality.grayscaleApplied': 'Se aplicó conversión a escala de grises.',
   'quality.bwApplied': 'Se aplicó conversión a blanco y negro (umbral {threshold}).',
+  'error.invalidPdf': 'Este archivo no es un PDF válido. Puede estar dañado o en un formato no compatible.',
+  'password.title': 'Se necesita contraseña',
+  'password.message': 'Este PDF está protegido. Introduce su contraseña para desbloquearlo en tu navegador.',
+  'password.input': 'Contraseña del PDF',
+  'password.unlock': 'Desbloquear',
+  'password.cancel': 'Cancelar',
+  'password.wrong': 'Esa contraseña es incorrecta. Inténtalo de nuevo.',
 };
 
 const fr: Dict = {
@@ -966,6 +987,13 @@ const fr: Dict = {
   'controls.threshold': 'Seuil',
   'quality.grayscaleApplied': 'Une conversion en niveaux de gris a été appliquée.',
   'quality.bwApplied': 'Une conversion en noir et blanc a été appliquée (seuil {threshold}).',
+  'error.invalidPdf': 'Ce fichier n’est pas un PDF valide. Il est peut-être endommagé ou dans un format non pris en charge.',
+  'password.title': 'Mot de passe requis',
+  'password.message': 'Ce PDF est protégé. Saisissez son mot de passe pour le déverrouiller dans votre navigateur.',
+  'password.input': 'Mot de passe du PDF',
+  'password.unlock': 'Déverrouiller',
+  'password.cancel': 'Annuler',
+  'password.wrong': 'Ce mot de passe est incorrect. Réessayez.',
 };
 
 const de: Dict = {
@@ -1205,6 +1233,13 @@ const de: Dict = {
   'controls.threshold': 'Schwellenwert',
   'quality.grayscaleApplied': 'Eine Graustufen-Konvertierung wurde angewendet.',
   'quality.bwApplied': 'Eine Schwarzweiß-Konvertierung wurde angewendet (Schwellenwert {threshold}).',
+  'error.invalidPdf': 'Diese Datei ist keine gültige PDF. Sie ist möglicherweise beschädigt oder in einem nicht unterstützten Format.',
+  'password.title': 'Passwort erforderlich',
+  'password.message': 'Diese PDF ist geschützt. Gib das Passwort ein, um sie im Browser zu entsperren.',
+  'password.input': 'PDF-Passwort',
+  'password.unlock': 'Entsperren',
+  'password.cancel': 'Abbrechen',
+  'password.wrong': 'Das Passwort ist falsch. Versuche es erneut.',
 };
 
 const pt: Dict = {
@@ -1444,6 +1479,13 @@ const pt: Dict = {
   'controls.threshold': 'Limite',
   'quality.grayscaleApplied': 'A conversão para escala de cinza foi aplicada.',
   'quality.bwApplied': 'A conversão para preto e branco foi aplicada (limite {threshold}).',
+  'error.invalidPdf': 'Este arquivo não é um PDF válido. Ele pode estar danificado ou em um formato não suportado.',
+  'password.title': 'Senha necessária',
+  'password.message': 'Este PDF está protegido. Digite a senha para desbloqueá-lo no navegador.',
+  'password.input': 'Senha do PDF',
+  'password.unlock': 'Desbloquear',
+  'password.cancel': 'Cancelar',
+  'password.wrong': 'Essa senha está incorreta. Tente novamente.',
 };
 
 const ar: Dict = {
@@ -1680,6 +1722,13 @@ const ar: Dict = {
   'controls.threshold': 'العتبة',
   'quality.grayscaleApplied': 'طُبّق التحويل إلى تدرج رمادي.',
   'quality.bwApplied': 'طُبّق التحويل إلى أبيض وأسود (العتبة {threshold}).',
+  'error.invalidPdf': 'هذا الملف ليس PDF صالحًا. قد يكون تالفًا أو بصيغة غير مدعومة.',
+  'password.title': 'كلمة المرور مطلوبة',
+  'password.message': 'هذا الملف PDF محمي. أدخل كلمة المرور لفتحه في متصفحك.',
+  'password.input': 'كلمة مرور PDF',
+  'password.unlock': 'فتح',
+  'password.cancel': 'إلغاء',
+  'password.wrong': 'كلمة المرور غير صحيحة. حاول مرة أخرى.',
 };
 
 const zh: Dict = {
@@ -1908,6 +1957,13 @@ const zh: Dict = {
   'controls.threshold': '阈值',
   'quality.grayscaleApplied': '已应用灰度转换。',
   'quality.bwApplied': '已应用黑白转换（阈值 {threshold}）。',
+  'error.invalidPdf': '此文件不是有效的 PDF。它可能已损坏或格式不受支持。',
+  'password.title': '需要密码',
+  'password.message': '此 PDF 受保护。请输入密码以在浏览器中解锁。',
+  'password.input': 'PDF 密码',
+  'password.unlock': '解锁',
+  'password.cancel': '取消',
+  'password.wrong': '密码不正确，请重试。',
 };
 
 const DICTIONARIES: Partial<Record<LangCode, Dict>> = { en, hi, es, fr, de, pt, ar, zh };

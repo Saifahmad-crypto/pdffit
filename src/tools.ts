@@ -15,8 +15,24 @@ const $ = <T extends HTMLElement>(id: string): T => {
   return element as T;
 };
 
+const MAX_FILE_BYTES = 100 * 1024 * 1024;
+
 const isPdf = (file: File) =>
   file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+
+function validatePdfFile(file: File): string | null {
+  if (!isPdf(file)) return t('error.notPdf');
+  if (file.size === 0) return t('error.empty');
+  if (file.size > MAX_FILE_BYTES) return t('error.tooLarge', { size: formatBytes(file.size) });
+  return null;
+}
+
+function pdfErrorKey(error: unknown): string {
+  const name = (error as { name?: string })?.name;
+  if (name === 'PasswordException') return 'error.password';
+  if (name === 'InvalidPDFException') return 'error.invalidPdf';
+  return 'error.unreadable';
+}
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -249,8 +265,9 @@ function attachRowDrag(row: HTMLElement, getIndex: () => number) {
 function addMergeFiles(files: File[]) {
   hideToolError('merge-error');
   for (const file of files) {
-    if (!isPdf(file) || file.size === 0) {
-      showToolError('merge-error', `${file.name} is not a valid PDF and was skipped.`);
+    const invalid = validatePdfFile(file);
+    if (invalid) {
+      showToolError('merge-error', `${file.name}: ${invalid}`);
       continue;
     }
     mergeFiles.push({ id: mergeNextId++, file });
@@ -338,8 +355,9 @@ function clearSplitFile() {
 
 async function loadSplitFile(file: File) {
   hideToolError('split-error');
-  if (!isPdf(file) || file.size === 0) {
-    showToolError('split-error', 'Choose a non-empty PDF file.');
+  const invalid = validatePdfFile(file);
+  if (invalid) {
+    showToolError('split-error', invalid);
     return;
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -347,8 +365,8 @@ async function loadSplitFile(file: File) {
   try {
     const doc = await task.promise;
     splitPageCount = doc.numPages;
-  } catch {
-    showToolError('split-error', 'This PDF could not be opened. It may be encrypted or damaged.');
+  } catch (error) {
+    showToolError('split-error', t(pdfErrorKey(error)));
     return;
   } finally {
     void task.destroy();
@@ -766,8 +784,9 @@ async function runEstimate() {
 
 async function loadPagesFile(file: File) {
   hideToolError('pages-error');
-  if (!isPdf(file) || file.size === 0) {
-    showToolError('pages-error', 'Choose a non-empty PDF file.');
+  const invalid = validatePdfFile(file);
+  if (invalid) {
+    showToolError('pages-error', invalid);
     return;
   }
   resetPages();
@@ -777,11 +796,11 @@ async function loadPagesFile(file: File) {
   pagesTask = pdfjs.getDocument({ data: bytes.slice() });
   try {
     pagesDoc = await pagesTask.promise;
-  } catch {
+  } catch (error) {
     pagesTask = null;
     pagesBytes = null;
     pagesFile = null;
-    showToolError('pages-error', 'This PDF could not be opened. It may be encrypted or damaged.');
+    showToolError('pages-error', t(pdfErrorKey(error)));
     return;
   }
 
@@ -1217,8 +1236,9 @@ function clearPdfImageFile() {
 
 async function loadPdfImageFile(file: File) {
   hideToolError('pdf2img-error');
-  if (!isPdf(file) || file.size === 0) {
-    showToolError('pdf2img-error', 'Choose a non-empty PDF file.');
+  const invalid = validatePdfFile(file);
+  if (invalid) {
+    showToolError('pdf2img-error', invalid);
     return;
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -1226,8 +1246,8 @@ async function loadPdfImageFile(file: File) {
   try {
     const doc = await task.promise;
     pdfImagePageCount = doc.numPages;
-  } catch {
-    showToolError('pdf2img-error', 'This PDF could not be opened. It may be encrypted or damaged.');
+  } catch (error) {
+    showToolError('pdf2img-error', t(pdfErrorKey(error)));
     return;
   } finally {
     void task.destroy();

@@ -2,6 +2,12 @@ import './site';
 import { compressPdf } from './compressor';
 import type { ColorMode, CompressionResult, LevelId, ProgressUpdate } from './compressor';
 import { onLanguageChange, t } from './i18n';
+import {
+  askPassword,
+  isIncorrectPassword,
+  isPasswordDialogOpen,
+  isPasswordError,
+} from './password';
 import { Previewer } from './preview';
 import type { PreviewView } from './preview';
 
@@ -112,6 +118,7 @@ interface BatchItem {
 const state = {
   file: null as File | null,
   bytes: null as Uint8Array | null,
+  password: null as string | null,
   pages: 0,
   mode: 'target' as Mode,
   targetBytes: 200 * 1024,
@@ -317,6 +324,7 @@ function resetAll() {
   resetResult();
   state.file = null;
   state.bytes = null;
+  state.password = null;
   state.pages = 0;
   fileInput.value = '';
   renderFileSub();
@@ -364,22 +372,45 @@ async function handleFile(file: File) {
   previewStage.classList.add('is-loading');
   workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  let pages = 0;
-  try {
-    pages = await previewer.load('original', buffer);
-  } catch (error) {
+  function revertWorkspace() {
     previewStage.classList.remove('is-loading');
     compressBtn.disabled = false;
     state.file = null;
     state.bytes = null;
+    state.password = null;
     state.pages = 0;
     previewer.destroy();
     workspace.classList.add('hidden');
     hero.classList.remove('hidden');
     features.classList.remove('hidden');
-    const name = (error as { name?: string })?.name;
-    showHeroError({ key: name === 'PasswordException' ? 'error.password' : 'error.unreadable' });
-    return;
+  }
+
+  let pages = 0;
+  let password: string | undefined;
+  for (;;) {
+    try {
+      pages = await previewer.load('original', buffer, password);
+      state.password = password ?? null;
+      break;
+    } catch (error) {
+      if (isPasswordError(error)) {
+        const wrong = password !== undefined && isIncorrectPassword(error);
+        const entered = await askPassword(file.name, wrong);
+        if (entered === null) {
+          revertWorkspace();
+          showHeroError({ key: 'error.password' });
+          return;
+        }
+        password = entered;
+        continue;
+      }
+      revertWorkspace();
+      const name = (error as { name?: string })?.name;
+      showHeroError({
+        key: name === 'InvalidPDFException' ? 'error.invalidPdf' : 'error.unreadable',
+      });
+      return;
+    }
   }
 
   state.pages = pages;
@@ -657,6 +688,7 @@ async function runCompression() {
       level: state.mode === 'level' ? state.level : undefined,
       colorMode: state.colorMode,
       threshold: Number(bwThreshold.value),
+      password: state.password ?? undefined,
       onProgress: (update) => setProgress(update),
     });
 
@@ -917,6 +949,7 @@ shortcutBackdrop.addEventListener('click', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
+  if (isPasswordDialogOpen()) return;
   const target = event.target as HTMLElement;
   const typing = target.matches('input, select, textarea') || target.isContentEditable;
   const mod = event.ctrlKey || event.metaKey;

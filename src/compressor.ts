@@ -48,6 +48,7 @@ export interface CompressRequest {
   level?: LevelId;
   colorMode?: ColorMode;
   threshold?: number;
+  password?: string;
   onProgress?: (update: ProgressUpdate) => void;
   signal?: AbortSignal;
 }
@@ -105,9 +106,10 @@ function nextFrame() {
 
 async function openDocument(
   bytes: Uint8Array,
+  password?: string,
 ): Promise<{ doc: PDFDocumentProxy; task: pdfjs.PDFDocumentLoadingTask }> {
   try {
-    const task = pdfjs.getDocument({ data: bytes.slice() });
+    const task = pdfjs.getDocument({ data: bytes.slice(), password });
     const doc = await task.promise;
     return { doc, task };
   } catch (error) {
@@ -394,13 +396,14 @@ function toResult(
 }
 
 export async function compressPdf(request: CompressRequest): Promise<CompressionResult> {
-  const { bytes, targetBytes, level, colorMode, threshold, onProgress, signal } = request;
+  const { bytes, targetBytes, level, colorMode, threshold, password, onProgress, signal } =
+    request;
   const pageColorMode: ColorMode = colorMode ?? 'color';
   const bwThreshold = threshold ?? 128;
   const originalBytes = bytes.length;
   abortIfNeeded(signal);
 
-  const { doc, task } = await openDocument(bytes);
+  const { doc, task } = await openDocument(bytes, password);
 
   try {
     // Nothing to do when the document already fits the requested budget.

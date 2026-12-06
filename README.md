@@ -18,6 +18,7 @@ No uploads, no accounts, no server: the file is read, re-rendered and rebuilt en
 - Before/after size comparison and percentage saved
 - Preview of both the original and compressed PDF with page navigation
 - Downloads named `<original-name>-compressed.pdf`, or `<original-name>-<target>.pdf` when a target size was used, with special characters sanitized (the same names are used inside ZIP downloads)
+- Password-protected PDFs prompt for the password and are decrypted in the browser with pdf.js; corrupt, non-PDF and oversized files show clear messages instead of failing silently
 - Honest quality reporting: effective DPI, JPEG quality, and an explicit notice when text stops being selectable
 - When a target can't be reached: the smallest size achieved, the settings used, next-step suggestions (larger target, stronger level, grayscale) and a one-click download of the smallest version
 - Optional grayscale or black & white conversion (with an adjustable threshold) during compression, used automatically by the target search when it helps
@@ -81,6 +82,6 @@ scripts/             Sample/icon generation and browser verification
 ## Limitations
 
 - Raster compression flattens text, links and form fields into page images. The UI says so before you download.
-- Password-protected PDFs are not supported.
+- The PDF tools (merge, split, page manager) need an unlocked PDF; the compressor can unlock password-protected files with the password prompt.
 - Some targets are physically unreachable at readable quality; PDFFit reports the smallest result honestly instead of pretending.
 - Very large or very complex documents can take a while because every candidate is actually rendered and measured.

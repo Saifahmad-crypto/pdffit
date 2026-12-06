@@ -51,13 +51,13 @@ export class Previewer {
     this.labels = labels;
   }
 
-  async load(view: PreviewView, bytes: Uint8Array): Promise<number> {
+  async load(view: PreviewView, bytes: Uint8Array, password?: string): Promise<number> {
     const previous = this.docs.get(view);
     if (previous) {
       this.docs.delete(view);
       void previous.task.destroy();
     }
-    const task = pdfjs.getDocument({ data: bytes.slice() });
+    const task = pdfjs.getDocument({ data: bytes.slice(), password });
     const doc = await task.promise;
     this.docs.set(view, { doc, task });
     if (view === this.active) {

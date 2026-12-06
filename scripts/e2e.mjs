@@ -2,6 +2,7 @@ import { chromium } from 'playwright-core';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,6 +12,7 @@ const chrome =
   process.env.CHROME_PATH ?? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const sample = path.join(root, 'test-fixtures', 'sample.pdf');
 const outDir = path.join(root, 'test-fixtures', 'screens');
+const base = 'http://localhost:4173';
 
 const mime = {
   '.html': 'text/html',
@@ -339,6 +341,71 @@ try {
   );
   check(!overflows, 'mobile layout has no horizontal overflow');
   await page.screenshot({ path: path.join(outDir, '04-mobile.png'), fullPage: true });
+
+  // Robust input handling: password-protected, corrupt, non-PDF and oversized files.
+  const tempDir = os.tmpdir();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(base, { waitUntil: 'networkidle' });
+
+  const encryptedFixture = path.join(root, 'scripts', 'fixtures', 'encrypted.pdf');
+  if (fs.existsSync(encryptedFixture)) {
+    await page.setInputFiles('#file-input', encryptedFixture);
+    await page.locator('.password-dialog').waitFor({ state: 'visible', timeout: 30000 });
+    await page.locator('.password-input').fill('wrong-password');
+    await page.locator('.password-actions button[type="submit"]').click();
+    await page.locator('.password-dialog .error:not(.hidden)').waitFor({ timeout: 30000 });
+    check(true, 'wrong password shows a clear error');
+    await page.locator('.password-input').fill('secret');
+    await page.locator('.password-actions button[type="submit"]').click();
+    await page.locator('.password-dialog').waitFor({ state: 'hidden', timeout: 30000 });
+    await page.waitForFunction(
+      () => document.getElementById('file-sub')?.textContent?.includes('2 pages'),
+      { timeout: 30000 },
+    );
+    check(true, 'correct password unlocks the preview');
+
+    await page.locator('.chip[data-target="custom"]').click();
+    await page.locator('#custom-size').fill('10');
+    await page.locator('#compress-btn').click();
+    await page.locator('#result').waitFor({ state: 'visible', timeout: 300000 });
+    check(
+      (await page.locator('#after-size').textContent()) !== '—',
+      'protected PDF compresses after unlocking',
+    );
+  } else {
+    console.log('skip: encrypted fixture missing');
+  }
+
+  const corruptPath = path.join(tempDir, 'pdffit-corrupt.pdf');
+  fs.writeFileSync(corruptPath, Buffer.from('%PDF-1.4\nnot really a pdf'));
+  await page.goto(base, { waitUntil: 'networkidle' });
+  await page.setInputFiles('#file-input', corruptPath);
+  await page.locator('#hero-error:not(.hidden)').waitFor({ timeout: 30000 });
+  const corruptMessage = await page.locator('#hero-error').textContent();
+  check(!!corruptMessage?.trim(), `corrupt PDF shows a friendly error (${corruptMessage?.trim()})`);
+  check(
+    await page.locator('#workspace').evaluate((element) => element.classList.contains('hidden')),
+    'corrupt PDF does not leave the workspace open',
+  );
+
+  const textPath = path.join(tempDir, 'pdffit-notes.txt');
+  fs.writeFileSync(textPath, 'hello');
+  await page.setInputFiles('#file-input', textPath);
+  await page.locator('#hero-error:not(.hidden)').waitFor({ timeout: 30000 });
+  check(
+    (await page.locator('#hero-error').textContent())?.includes('not a PDF'),
+    'non-PDF file is rejected',
+  );
+
+  const bigPath = path.join(tempDir, 'pdffit-big.pdf');
+  fs.writeFileSync(bigPath, Buffer.alloc(100 * 1024 * 1024 + 1));
+  await page.setInputFiles('#file-input', bigPath);
+  await page.locator('#hero-error:not(.hidden)').waitFor({ timeout: 60000 });
+  check(
+    (await page.locator('#hero-error').textContent())?.includes('100 MB'),
+    'oversized file is rejected with the limit',
+  );
+  fs.unlinkSync(bigPath);
 
   check(
     [...requestedOrigins].every((origin) => origin === 'http://localhost:4173'),
