@@ -42,8 +42,23 @@ export interface CompressRequest {
   bytes: Uint8Array;
   targetBytes?: number;
   level?: LevelId;
+  grayscale?: boolean;
   onProgress?: (update: ProgressUpdate) => void;
   signal?: AbortSignal;
+}
+
+function toGrayscale(canvas: HTMLCanvasElement) {
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  const image = context.getImageData(0, 0, canvas.width, canvas.height);
+  const data = image.data;
+  for (let index = 0; index < data.length; index += 4) {
+    const gray = (data[index] * 0.299 + data[index + 1] * 0.587 + data[index + 2] * 0.114) | 0;
+    data[index] = gray;
+    data[index + 1] = gray;
+    data[index + 2] = gray;
+  }
+  context.putImageData(image, 0, 0);
 }
 
 export const LEVELS: Record<
@@ -130,6 +145,7 @@ async function renderPage(
   pageNumber: number,
   dpi: number,
   quality: number,
+  grayscale: boolean,
 ): Promise<RenderedPage> {
   const page = await doc.getPage(pageNumber);
   try {
@@ -151,6 +167,7 @@ async function renderPage(
     context.fillRect(0, 0, canvas.width, canvas.height);
 
     await page.render({ canvas, canvasContext: context, viewport }).promise;
+    if (grayscale) toGrayscale(canvas);
 
     const jpeg = await canvasToJpeg(canvas, quality);
     // Release the bitmap eagerly; long documents can hold a lot of pixels.
@@ -176,6 +193,7 @@ async function rasterizeAll(
   doc: PDFDocumentProxy,
   dpi: number,
   quality: number,
+  grayscale: boolean,
   onPage: (page: number, total: number) => void,
   signal?: AbortSignal,
 ): Promise<EncodedPdf> {
@@ -186,7 +204,7 @@ async function rasterizeAll(
   const total = doc.numPages;
   for (let pageNumber = 1; pageNumber <= total; pageNumber++) {
     abortIfNeeded(signal);
-    const rendered = await renderPage(doc, pageNumber, dpi, quality);
+    const rendered = await renderPage(doc, pageNumber, dpi, quality, grayscale);
     const image = await output.embedJpg(rendered.jpeg);
     const page = output.addPage([rendered.widthPt, rendered.heightPt]);
     page.drawImage(image, {
@@ -233,6 +251,7 @@ async function losslessPass(bytes: Uint8Array): Promise<Uint8Array> {
 interface ImageRecompressOptions {
   quality: number;
   maxEdge: number;
+  grayscale: boolean;
 }
 
 /**
@@ -297,6 +316,7 @@ async function recompressEmbeddedImages(
     context2d.imageSmoothingQuality = 'high';
     context2d.drawImage(bitmap, 0, 0, newWidth, newHeight);
     bitmap.close();
+    if (options.grayscale) toGrayscale(canvas);
 
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, 'image/jpeg', options.quality),
@@ -364,7 +384,8 @@ function toResult(
 }
 
 export async function compressPdf(request: CompressRequest): Promise<CompressionResult> {
-  const { bytes, targetBytes, level, onProgress, signal } = request;
+  const { bytes, targetBytes, level, grayscale, onProgress, signal } = request;
+  const useGrayscale = grayscale === true;
   const originalBytes = bytes.length;
   abortIfNeeded(signal);
 
@@ -435,8 +456,8 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
     if (targetBytes) {
       const base = losslessResult?.bytes ?? bytes;
       const attempts: ImageRecompressOptions[] = [
-        { quality: 0.75, maxEdge: 2000 },
-        { quality: 0.55, maxEdge: 1400 },
+        { quality: 0.75, maxEdge: 2000, grayscale: useGrayscale },
+        { quality: 0.55, maxEdge: 1400, grayscale: useGrayscale },
       ];
       for (const [index, attempt] of attempts.entries()) {
         abortIfNeeded(signal);
@@ -482,6 +503,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
             doc,
             dpi,
             quality,
+            useGrayscale,
             (page, total) => {
               const overall = Math.min(0.95, (passIndex - 1 + page / total) / estimatedPasses);
               onProgress?.({
@@ -529,6 +551,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
         doc,
         settings.dpi,
         settings.quality,
+        useGrayscale,
         (page, total) => {
           onProgress?.({
             kind: 'level',

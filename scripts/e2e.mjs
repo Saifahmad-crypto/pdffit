@@ -188,9 +188,46 @@ try {
   await page.locator('#result').waitFor({ state: 'visible', timeout: 300000 });
   const missPill = await page.locator('#quality-pill').textContent();
   const missNote = await page.locator('#quality-note').textContent();
-  console.log({ missPill, missNote });
+  const missSize = await page.locator('#smallest-size').textContent();
+  const missSettings = await page.locator('#smallest-settings').textContent();
+  const missSuggestions = await page.locator('#smallest-suggestions').textContent();
+  const smallestDownloadLabel = await page.locator('#download-btn').textContent();
+  console.log({ missPill, missSize, missSettings, missSuggestions, missNote, smallestDownloadLabel });
   check(missPill === 'Target not reached', 'impossible target is reported');
-  check(missNote?.includes('Try a larger target'), 'suggests the next target size');
+  check(await page.locator('#result-miss').isVisible(), 'smallest-version summary is shown');
+  check(missSize?.includes('Smallest possible'), 'shows the smallest size achieved');
+  check(missSettings?.includes('DPI'), 'shows the settings used');
+  check(
+    missSuggestions?.includes('Extreme') && missSuggestions?.includes('grayscale'),
+    'suggests a stronger level and grayscale',
+  );
+  check(
+    smallestDownloadLabel?.includes('Download smallest version'),
+    'download button offers the smallest version',
+  );
+
+  // Grayscale option should never produce a larger result than color.
+  const toBytes = (text) => {
+    const value = parseFloat(text);
+    return text.includes('MB') ? value * 1024 * 1024 : text.includes('KB') ? value * 1024 : value;
+  };
+  await page.locator('#again-btn').click();
+  await page.locator('.level-card', { hasText: 'Balanced' }).click();
+  await page.locator('#grayscale').uncheck();
+  await page.locator('#compress-btn').click();
+  await page.locator('#result').waitFor({ state: 'visible', timeout: 180000 });
+  const colorAfter = await page.locator('#after-size').textContent();
+  await page.locator('#again-btn').click();
+  await page.locator('#grayscale').check();
+  await page.locator('#compress-btn').click();
+  await page.locator('#result').waitFor({ state: 'visible', timeout: 180000 });
+  const grayAfter = await page.locator('#after-size').textContent();
+  console.log({ colorAfter, grayAfter });
+  check(
+    toBytes(grayAfter) <= toBytes(colorAfter),
+    `grayscale is not larger (${colorAfter} vs ${grayAfter})`,
+  );
+  await page.locator('#grayscale').uncheck();
 
   // Batch compression
   const batchA = path.join(root, 'test-fixtures', 'batch-a.pdf');

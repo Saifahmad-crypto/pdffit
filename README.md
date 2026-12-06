@@ -19,6 +19,8 @@ No uploads, no accounts, no server: the file is read, re-rendered and rebuilt en
 - Preview of both the original and compressed PDF with page navigation
 - Download with a sensible `-pdffit.pdf` filename
 - Honest quality reporting: effective DPI, JPEG quality, and an explicit notice when text stops being selectable
+- When a target can't be reached: the smallest size achieved, the settings used, next-step suggestions (larger target, stronger level, grayscale) and a one-click download of the smallest version
+- Optional grayscale conversion during compression for smaller output
 - Never returns a file larger than the original
 - Multi-page site (compressor, About, Privacy, FAQ) with shared navigation
 - Eight UI languages (English, Hindi, Spanish, French, German, Portuguese, Arabic with RTL, Chinese) with automatic detection and a header switcher

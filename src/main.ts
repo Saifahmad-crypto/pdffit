@@ -39,12 +39,18 @@ const progressFill = $('progress-fill');
 const errorBox = $('error');
 const resultBox = $('result');
 const qualityPill = $('quality-pill');
+const resultMiss = $('result-miss');
+const smallestSize = $('smallest-size');
+const smallestSettings = $('smallest-settings');
+const smallestSuggestions = $('smallest-suggestions');
+const grayscaleInput = $<HTMLInputElement>('grayscale');
 const beforeSize = $('before-size');
 const afterSize = $('after-size');
 const savingsFill = $('savings-fill');
 const savingsLabel = $('savings-label');
 const qualityNoteEl = $('quality-note');
 const downloadBtn = $<HTMLButtonElement>('download-btn');
+const downloadLabel = downloadBtn.querySelector('span') as HTMLElement;
 const againBtn = $('again-btn');
 const tabOriginal = $<HTMLButtonElement>('tab-original');
 const tabCompressed = $<HTMLButtonElement>('tab-compressed');
@@ -623,6 +629,7 @@ async function runCompression() {
       bytes: state.bytes,
       targetBytes: state.mode === 'target' ? activeTarget() : undefined,
       level: state.mode === 'level' ? state.level : undefined,
+      grayscale: grayscaleInput.checked,
       onProgress: (update) => setProgress(update),
     });
 
@@ -687,6 +694,42 @@ function resultNote(result: CompressionResult): string {
     : t('quality.none');
 }
 
+const LEVEL_ORDER: LevelId[] = ['light', 'balanced', 'strong', 'extreme'];
+
+function nextStrongerLevel(): LevelId | null {
+  if (state.mode === 'target') return 'extreme';
+  const index = LEVEL_ORDER.indexOf(state.level);
+  return index >= 0 && index < LEVEL_ORDER.length - 1 ? LEVEL_ORDER[index + 1] : null;
+}
+
+function settingsText(result: CompressionResult): string {
+  if (result.mode === 'raster') {
+    return t('result.settingRaster', {
+      dpi: result.dpi ?? 0,
+      quality: Math.round((result.quality ?? 0) * 100),
+    });
+  }
+  if (result.mode === 'recompressed') {
+    return t('result.settingRecompressed', {
+      quality: Math.round((result.quality ?? 0) * 100),
+    });
+  }
+  if (result.mode === 'lossless') return t('result.settingLossless');
+  return t('result.settingNone');
+}
+
+function renderMiss(result: CompressionResult, after: number) {
+  smallestSize.textContent = t('result.smallest', { size: formatBytes(after) });
+  smallestSettings.textContent = t('result.settings', { settings: settingsText(result) });
+  const suggestions: string[] = [
+    t('suggest.largerTarget', { size: formatBytes(suggestTarget(after)) }),
+  ];
+  const level = nextStrongerLevel();
+  if (level) suggestions.push(t('suggest.strongerLevel', { level: t(`level.${level}.name`) }));
+  if (!grayscaleInput.checked) suggestions.push(t('suggest.grayscale'));
+  smallestSuggestions.textContent = t('result.tryNext', { suggestions: suggestions.join(', ') });
+}
+
 function renderResult(result: CompressionResult, animate = true) {
   const before = result.originalBytes;
   const after = result.bytes.length;
@@ -710,18 +753,13 @@ function renderResult(result: CompressionResult, animate = true) {
       : bucket;
   qualityPill.className = `quality-pill ${pillClass}`;
 
+  resultMiss.classList.toggle('hidden', !missedTarget);
+  if (missedTarget) renderMiss(result, after);
+  downloadLabel.textContent = missedTarget ? t('btn.downloadSmallest') : t('btn.download');
+
   let note = resultNote(result);
-  if (result.targetBytes !== undefined) {
-    if (result.reachedTarget) {
-      note = t('quality.targetFits', { size: formatBytes(result.targetBytes), note });
-    } else {
-      note =
-        t('quality.targetMiss', {
-          size: formatBytes(result.targetBytes),
-          actual: formatBytes(after),
-          note,
-        }) + ` ${t('quality.suggest', { size: formatBytes(suggestTarget(after)) })}`;
-    }
+  if (result.targetBytes !== undefined && result.reachedTarget) {
+    note = t('quality.targetFits', { size: formatBytes(result.targetBytes), note });
   }
   qualityNoteEl.textContent = note;
   qualityNoteEl.classList.toggle('warn', missedTarget);

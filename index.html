@@ -271,6 +271,11 @@
                 </label>
               </div>
 
+              <label class="toggle-row">
+                <input id="grayscale" type="checkbox" />
+                <span data-i18n="controls.grayscale">Grayscale pages (smaller)</span>
+              </label>
+
               <p class="mode-note" id="mode-note">
                 Smart mode searches resolution and quality until your PDF fits 200 KB.
               </p>
@@ -312,6 +317,11 @@
               <div class="savings">
                 <div class="savings-bar"><span id="savings-fill"></span></div>
                 <div class="savings-label" id="savings-label">Saved 0%</div>
+              </div>
+              <div class="result-miss hidden" id="result-miss">
+                <strong class="result-miss-size" id="smallest-size">—</strong>
+                <span class="result-miss-line" id="smallest-settings"></span>
+                <span class="result-miss-line" id="smallest-suggestions"></span>
               </div>
               <p class="quality-note" id="quality-note"></p>
               <div class="result-actions">
