@@ -47,6 +47,11 @@ try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
   check(await page.locator('.tool-panel').count() === 6, 'six tool panels visible');
+  check(consoleErrors.length === 0, `no console errors (${consoleErrors.join('; ')})`);
+  await page.locator('.nav-dropdown-trigger').click();
+  check(await page.locator('.nav-dropdown-menu.show').isVisible(), 'tools dropdown opens');
+  await page.locator('.nav-dropdown-item[href="./tools.html#imgcompress"]').click();
+  check(await page.locator('#tool-imgcompress').isVisible(), 'hash navigation switches to image compressor');
   await page.screenshot({ path: path.join(root, 'scripts', 'screenshots', '07-tools.png'), fullPage: true });
 } finally {
   await browser.close();

@@ -52,6 +52,50 @@ function setupLanguage(): void {
   });
 }
 
+function setupDropdowns(): void {
+  const dropdowns = Array.from(document.querySelectorAll<HTMLElement>('.nav-dropdown'));
+  if (!dropdowns.length) return;
+
+  const closeAll = (except?: HTMLElement) => {
+    for (const dropdown of dropdowns) {
+      if (dropdown === except) continue;
+      dropdown.querySelector('.nav-dropdown-menu')?.classList.remove('show');
+      dropdown.querySelector('.nav-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+    }
+  };
+
+  for (const dropdown of dropdowns) {
+    const trigger = dropdown.querySelector<HTMLElement>('.nav-dropdown-trigger');
+    const menu = dropdown.querySelector<HTMLElement>('.nav-dropdown-menu');
+    if (!trigger || !menu) continue;
+
+    trigger.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const willOpen = !menu.classList.contains('show');
+      closeAll(dropdown);
+      menu.classList.toggle('show', willOpen);
+      trigger.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    menu.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('.nav-dropdown-item')) {
+        closeAll();
+      }
+    });
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Node;
+    if (!dropdowns.some((dropdown) => dropdown.contains(target))) {
+      closeAll();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeAll();
+  });
+}
+
 function updateTitle(): void {
   const page = document.body.dataset.page ?? 'home';
   document.title = t(`meta.${page}.title`);
@@ -61,4 +105,5 @@ initI18n();
 updateTitle();
 setupTheme();
 setupLanguage();
+setupDropdowns();
 onLanguageChange(updateTitle);

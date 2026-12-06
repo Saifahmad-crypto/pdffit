@@ -152,8 +152,12 @@ function selectTool(tool: Tool, updateHash = true) {
 }
 
 tabs.forEach((tab) => tab.addEventListener('click', () => selectTool(tab.dataset.tool as Tool)));
-const initialTool = location.hash.slice(1) as Tool;
-if (TOOL_IDS.includes(initialTool)) selectTool(initialTool, false);
+const applyHashTool = () => {
+  const hashTool = location.hash.slice(1) as Tool;
+  if (TOOL_IDS.includes(hashTool)) selectTool(hashTool, false);
+};
+applyHashTool();
+window.addEventListener('hashchange', applyHashTool);
 
 // ---------------------------------------------------------------------------
 // Merge
@@ -1403,25 +1407,52 @@ const imgcOriginal = $<HTMLImageElement>('imgc-original');
 const imgcOriginalMeta = $('imgc-original-meta');
 const imgcCompressed = $<HTMLImageElement>('imgc-compressed');
 const imgcCompressedMeta = $('imgc-compressed-meta');
+const imgcTransparencyNote = document.getElementById('imgc-transparency-note');
 
-function imageJpgName(name: string): string {
-  return `${name.replace(/\.[^.]+$/, '')}-compressed.jpg`;
+type ImageOutputFormat = 'jpg' | 'webp' | 'png';
+
+function selectedImageFormat(): ImageOutputFormat {
+  const checked = document.querySelector<HTMLInputElement>('input[name="imgc-format"]:checked')?.value;
+  if (checked === 'webp' || checked === 'png') return checked;
+  return 'jpg';
 }
 
-function canvasToJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Blob | null> {
-  return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+function updateTransparencyNote() {
+  if (!imgcTransparencyNote) return;
+  const format = selectedImageFormat();
+  const hasAlphaCandidate = imageCompressItems.some(
+    (item) => item.hasTransparency || /\.(png|webp)$/i.test(item.file.name) || item.file.type === 'image/png' || item.file.type === 'image/webp',
+  );
+  imgcTransparencyNote.classList.toggle('hidden', format !== 'jpg' || !hasAlphaCandidate);
+}
+
+function imageOutputName(name: string, format: ImageOutputFormat): string {
+  return `${name.replace(/\.[^.]+$/, '')}-compressed.${format}`;
+}
+
+function canvasToImageBlob(
+  canvas: HTMLCanvasElement,
+  format: ImageOutputFormat,
+  quality: number,
+): Promise<Blob | null> {
+  const mimeType = format === 'webp' ? 'image/webp' : format === 'png' ? 'image/png' : 'image/jpeg';
+  return new Promise((resolve) =>
+    format === 'png' ? canvas.toBlob(resolve, mimeType) : canvas.toBlob(resolve, mimeType, quality),
+  );
 }
 
 async function compressImage(
   bitmap: ImageBitmap,
   targetBytes: number,
+  format: ImageOutputFormat,
   onProgress: (progress: number) => void,
 ): Promise<ImageCompressResult> {
   const maxEdge = 4096;
   let scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
   let smallest: ImageCompressResult | null = null;
   const maxAttempts = 6;
-  const stepsPerAttempt = 4;
+  const stepsPerAttempt = format === 'png' ? 1 : 4;
+  const opaque = format === 'jpg';
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const width = Math.max(16, Math.round(bitmap.width * scale));
@@ -1429,10 +1460,12 @@ async function compressImage(
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
-    const context = canvas.getContext('2d', { alpha: false });
+    const context = canvas.getContext('2d', { alpha: !opaque });
     if (!context) throw new Error('Canvas is unavailable');
-    context.fillStyle = '#ffffff';
-    context.fillRect(0, 0, width, height);
+    if (opaque) {
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, width, height);
+    }
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
     context.drawImage(bitmap, 0, 0, width, height);
@@ -1441,8 +1474,8 @@ async function compressImage(
     let high = 0.92;
     let bestAtScale: ImageCompressResult | null = null;
     for (let step = 1; step <= stepsPerAttempt; step++) {
-      const quality = Math.round(((low + high) / 2) * 100) / 100;
-      const blob = await canvasToJpeg(canvas, quality);
+      const quality = format === 'png' ? 1 : Math.round(((low + high) / 2) * 100) / 100;
+      const blob = await canvasToImageBlob(canvas, format, quality);
       onProgress(
         Math.min(
           0.98,
@@ -1530,6 +1563,7 @@ function removeImageCompressItem(item: ImageCompressItem) {
     imgcPreview.classList.add('hidden');
   }
   updateImageCompressInfo();
+  updateTransparencyNote();
   imgcBtn.disabled = !imageCompressItems.some((entry) => entry.status === 'queued');
   if (!imageCompressItems.length) imgcResults.classList.add('hidden');
 }
@@ -1564,7 +1598,7 @@ function createImageCompressRow(item: ImageCompressItem): HTMLElement {
   const download = iconButton(ICONS.download, 'Download');
   download.disabled = true;
   download.addEventListener('click', () => {
-    if (item.resultBlob) downloadBlob(item.resultBlob, imageJpgName(item.file.name));
+    if (item.resultBlob) downloadBlob(item.resultBlob, imageOutputName(item.file.name, item.format));
   });
 
   const remove = iconButton(ICONS.remove, 'Remove');
@@ -1607,6 +1641,7 @@ function addCompressImages(files: File[]) {
     });
   }
   renderImageCompressList();
+  updateTransparencyNote();
   imgcResults.classList.remove('hidden');
   updateImageCompressInfo();
   imgcBtn.disabled = !imageCompressItems.some((item) => item.status === 'queued');
@@ -1626,15 +1661,17 @@ async function runImageCompression() {
   }
   hideToolError('imgc-error');
   imgcBtn.disabled = true;
+  const format = selectedImageFormat();
   for (const [index, item] of queue.entries()) {
     item.status = 'working';
+    item.format = format;
     updateImageCompressRow(item);
     setStatus('imgc-status', `${index + 1}/${queue.length} · ${item.file.name}`);
     try {
       const bitmap = await createImageBitmap(item.file);
       item.sourceWidth = bitmap.width;
       item.sourceHeight = bitmap.height;
-      const result = await compressImage(bitmap, imageCompressTarget, (progress) => {
+      const result = await compressImage(bitmap, imageCompressTarget, format, (progress) => {
         if (item.refs) {
           item.refs.size.textContent = `${formatBytes(item.file.size)} → ${Math.round(progress * 100)}%`;
         }
@@ -1664,11 +1701,11 @@ async function downloadCompressedImagesZip() {
   const zip = new JSZip();
   const used = new Set<string>();
   for (const item of done) {
-    const base = imageJpgName(item.file.name);
+    const base = imageOutputName(item.file.name, item.format);
     let name = base;
     let n = 2;
     while (used.has(name.toLowerCase())) {
-      name = base.replace(/\.jpg$/i, ` (${n}).jpg`);
+      name = base.replace(/(\.[^.]+)$/i, ` (${n})$1`);
       n++;
     }
     used.add(name.toLowerCase());
@@ -1679,6 +1716,11 @@ async function downloadCompressedImagesZip() {
 }
 
 setupDrop($('imgc-drop'), $<HTMLInputElement>('imgc-input'), addCompressImages);
+document.querySelectorAll<HTMLInputElement>('input[name="imgc-format"]').forEach((radio) => {
+  radio.addEventListener('change', () => {
+    updateTransparencyNote();
+  });
+});
 imgcBtn.addEventListener('click', () => void runImageCompression());
 imgcZip.addEventListener('click', () => void downloadCompressedImagesZip());
 imgcCustomSize.addEventListener('input', readImageCustomTarget);
