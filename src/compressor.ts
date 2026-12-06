@@ -25,18 +25,18 @@ export interface CompressionResult {
 
 export type ProgressUpdate =
   | { kind: 'preparing'; percent: number }
+  | { kind: 'reading'; percent: number }
   | { kind: 'optimize'; percent: number }
   | { kind: 'recompress'; percent: number }
   | { kind: 'alreadyFits'; percent: number }
   | { kind: 'noSavings'; percent: number }
   | { kind: 'losslessTarget'; percent: number }
-  | { kind: 'search'; dpi: number; quality: number; page: number; total: number; percent: number }
+  | { kind: 'trying'; dpi: number; quality: number; percent: number }
+  | { kind: 'rendering'; page: number; total: number; percent: number }
   | {
       kind: 'level';
       level: Exclude<LevelId, 'light'>;
       dpi: number;
-      page: number;
-      total: number;
       percent: number;
     }
   | { kind: 'targetReached'; percent: number }
@@ -53,9 +53,9 @@ export interface CompressRequest {
   signal?: AbortSignal;
 }
 
-function applyColorMode(canvas: HTMLCanvasElement, mode: ColorMode, threshold: number) {
+function applyColorMode(canvas: WorkCanvas, mode: ColorMode, threshold: number) {
   if (mode === 'color') return;
-  const context = canvas.getContext('2d');
+  const context = get2dContext(canvas);
   if (!context) return;
   const image = context.getImageData(0, 0, canvas.width, canvas.height);
   const data = image.data;
@@ -109,7 +109,11 @@ async function openDocument(
   password?: string,
 ): Promise<{ doc: PDFDocumentProxy; task: pdfjs.PDFDocumentLoadingTask }> {
   try {
-    const task = pdfjs.getDocument({ data: bytes.slice(), password });
+    const workerFactories =
+      typeof document === 'undefined'
+        ? { CanvasFactory: WorkerCanvasFactory, FilterFactory: WorkerFilterFactory }
+        : {};
+    const task = pdfjs.getDocument({ data: bytes.slice(), password, ...workerFactories });
     const doc = await task.promise;
     return { doc, task };
   } catch (error) {
@@ -127,9 +131,32 @@ async function openDocument(
   }
 }
 
-function canvasToJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Uint8Array> {
+type WorkCanvas = HTMLCanvasElement | OffscreenCanvas;
+type WorkContext = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+function createCanvas(width: number, height: number): WorkCanvas {
+  if (typeof document !== 'undefined') {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    return canvas;
+  }
+  return new OffscreenCanvas(width, height);
+}
+
+function get2dContext(canvas: WorkCanvas): WorkContext | null {
+  return (canvas as HTMLCanvasElement).getContext('2d', {
+    alpha: false,
+  }) as WorkContext | null;
+}
+
+async function canvasToJpeg(canvas: WorkCanvas, quality: number): Promise<Uint8Array> {
+  if (typeof OffscreenCanvas !== 'undefined' && canvas instanceof OffscreenCanvas) {
+    const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality });
+    return new Uint8Array(await blob.arrayBuffer());
+  }
   return new Promise((resolve, reject) => {
-    canvas.toBlob(
+    (canvas as unknown as HTMLCanvasElement).toBlob(
       async (blob) => {
         if (!blob) {
           reject(new PdfFitError('encode', 'The browser could not encode one of the pages.'));
@@ -141,6 +168,56 @@ function canvasToJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Uint8
       quality,
     );
   });
+}
+
+/*
+ * pdf.js normally uses `document.createElement('canvas')` for its internal
+ * scratch canvases, which does not exist inside a Web Worker. These factories
+ * let the same rendering pipeline run against OffscreenCanvas instead.
+ */
+interface CanvasEntry {
+  canvas: WorkCanvas;
+  context: WorkContext | null;
+}
+
+class WorkerCanvasFactory {
+  create(width: number, height: number): CanvasEntry {
+    const canvas = new OffscreenCanvas(Math.max(1, width), Math.max(1, height));
+    return { canvas, context: get2dContext(canvas) };
+  }
+
+  reset(entry: CanvasEntry, width: number, height: number) {
+    entry.canvas.width = Math.max(1, width);
+    entry.canvas.height = Math.max(1, height);
+  }
+
+  destroy(entry: CanvasEntry) {
+    entry.canvas.width = 0;
+    entry.canvas.height = 0;
+    entry.context = null;
+  }
+
+  getNoAlphaContext(canvas: OffscreenCanvas) {
+    return canvas.getContext('2d', { alpha: false });
+  }
+}
+
+class WorkerFilterFactory {
+  addFilter() {
+    return 'none';
+  }
+  addHCMFilter() {
+    return 'none';
+  }
+  addAlphaFilter() {
+    return 'none';
+  }
+  addLuminosityFilter() {
+    return 'none';
+  }
+  addKnockoutFilter() {
+    return 'none';
+  }
 }
 
 interface RenderedPage {
@@ -165,10 +242,11 @@ async function renderPage(
     const scale = longestEdge > MAX_CANVAS_EDGE ? wantedScale * (MAX_CANVAS_EDGE / longestEdge) : wantedScale;
     const viewport = page.getViewport({ scale });
 
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(viewport.width));
-    canvas.height = Math.max(1, Math.round(viewport.height));
-    const context = canvas.getContext('2d', { alpha: false });
+    const canvas = createCanvas(
+      Math.max(1, Math.round(viewport.width)),
+      Math.max(1, Math.round(viewport.height)),
+    );
+    const context = get2dContext(canvas);
     if (!context) {
       throw new PdfFitError('canvas', 'Canvas rendering is not available in this browser.');
     }
@@ -176,7 +254,11 @@ async function renderPage(
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, canvas.width, canvas.height);
 
-    await page.render({ canvas, canvasContext: context, viewport }).promise;
+    await page.render({
+      canvas: canvas as unknown as HTMLCanvasElement,
+      canvasContext: context as CanvasRenderingContext2D,
+      viewport,
+    }).promise;
     applyColorMode(canvas, colorMode, threshold);
 
     const jpeg = await canvasToJpeg(canvas, quality);
@@ -315,10 +397,8 @@ async function recompressEmbeddedImages(
     const scale = Math.min(1, options.maxEdge / Math.max(width, height));
     const newWidth = Math.max(1, Math.round(width * scale));
     const newHeight = Math.max(1, Math.round(height * scale));
-    const canvas = document.createElement('canvas');
-    canvas.width = newWidth;
-    canvas.height = newHeight;
-    const context2d = canvas.getContext('2d', { alpha: false });
+    const canvas = createCanvas(newWidth, newHeight);
+    const context2d = get2dContext(canvas);
     if (!context2d) {
       bitmap.close();
       continue;
@@ -330,11 +410,7 @@ async function recompressEmbeddedImages(
     bitmap.close();
     applyColorMode(canvas, options.colorMode, options.threshold);
 
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, 'image/jpeg', options.quality),
-    );
-    if (!blob) continue;
-    const data = new Uint8Array(await blob.arrayBuffer());
+    const data = await canvasToJpeg(canvas, options.quality);
     // Keep the original unless the re-encode really saves space.
     if (data.length >= jpeg.length * 0.92) continue;
 
@@ -402,6 +478,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
   const bwThreshold = threshold ?? 128;
   const originalBytes = bytes.length;
   abortIfNeeded(signal);
+  onProgress?.({ kind: 'reading', percent: 0.01 });
 
   const { doc, task } = await openDocument(bytes, password);
 
@@ -516,6 +593,12 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
           abortIfNeeded(signal);
           const quality = Math.round(((low + high) / 2) * 100) / 100;
           const passIndex = pass;
+          onProgress?.({
+            kind: 'trying',
+            dpi,
+            quality,
+            percent: Math.min(0.95, (passIndex - 1) / estimatedPasses),
+          });
           const encoded = await rasterizeAll(
             doc,
             dpi,
@@ -524,14 +607,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
             bwThreshold,
             (page, total) => {
               const overall = Math.min(0.95, (passIndex - 1 + page / total) / estimatedPasses);
-              onProgress?.({
-                kind: 'search',
-                dpi,
-                quality,
-                page,
-                total,
-                percent: overall,
-              });
+              onProgress?.({ kind: 'rendering', page, total, percent: overall });
             },
             signal,
           );
@@ -575,6 +651,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
         for (const mode of fallbackModes) {
           for (const quality of [0.85, 0.7, 0.55, 0.45]) {
             abortIfNeeded(signal);
+            onProgress?.({ kind: 'trying', dpi: fallbackDpi, quality, percent: 0.95 });
             const encoded = await rasterizeAll(
               doc,
               fallbackDpi,
@@ -582,14 +659,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
               mode,
               bwThreshold,
               (page, total) => {
-                onProgress?.({
-                  kind: 'search',
-                  dpi: fallbackDpi,
-                  quality,
-                  page,
-                  total,
-                  percent: 0.95,
-                });
+                onProgress?.({ kind: 'rendering', page, total, percent: 0.95 });
               },
               signal,
             );
@@ -617,6 +687,12 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
       }
     } else {
       const settings = LEVELS[(level ?? 'balanced') as Exclude<LevelId, 'light'>];
+      onProgress?.({
+        kind: 'level',
+        level: (level ?? 'balanced') as Exclude<LevelId, 'light'>,
+        dpi: settings.dpi,
+        percent: 0.02,
+      });
       const encoded = await rasterizeAll(
         doc,
         settings.dpi,
@@ -625,9 +701,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
         bwThreshold,
         (page, total) => {
           onProgress?.({
-            kind: 'level',
-            level: (level ?? 'balanced') as Exclude<LevelId, 'light'>,
-            dpi: settings.dpi,
+            kind: 'rendering',
             page,
             total,
             percent: Math.min(0.95, page / total),

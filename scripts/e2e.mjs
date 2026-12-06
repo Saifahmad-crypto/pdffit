@@ -407,6 +407,38 @@ try {
   );
   fs.unlinkSync(bigPath);
 
+  // Cancel must stop an in-flight job and return the interface to its start state.
+  await page.setInputFiles('#file-input', sample);
+  await page.waitForFunction(
+    () => document.getElementById('file-sub')?.textContent?.includes('pages'),
+    { timeout: 30000 },
+  );
+  await page.locator('.chip[data-target="custom"]').click();
+  await page.locator('#custom-size').fill('1');
+  await page.locator('#compress-btn').click();
+  await page.locator('#cancel-btn:not(.hidden)').waitFor({ timeout: 30000 });
+  const stageLabel = await page.locator('#progress-label').textContent();
+  const stagePct = await page.locator('#progress-pct').textContent();
+  check(
+    /Reading file|Preparing|Trying|Rendering/.test(stageLabel ?? ''),
+    `stage label describes the current step (${stageLabel})`,
+  );
+  check(/\d+%/.test(stagePct ?? ''), `progress shows a percentage (${stagePct})`);
+  await page.locator('#cancel-btn').click();
+  await page.waitForFunction(
+    () =>
+      document.getElementById('workspace')?.classList.contains('hidden') &&
+      document.getElementById('progress')?.classList.contains('hidden'),
+    { timeout: 30000 },
+  );
+  check(await page.locator('#hero').isVisible(), 'cancel returns to the initial hero state');
+  check(await page.locator('#cancel-btn').isHidden(), 'cancel button hides after cancelling');
+  check(await page.locator('#error').isHidden(), 'cancel does not leave an error message');
+  check(
+    (await page.locator('#file-input').inputValue()) === '',
+    'cancel clears the selected file',
+  );
+
   check(
     [...requestedOrigins].every((origin) => origin === 'http://localhost:4173'),
     `all requests stay local (${[...requestedOrigins].join(', ')})`,

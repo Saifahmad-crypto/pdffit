@@ -1,6 +1,7 @@
 import './site';
-import { compressPdf } from './compressor';
 import type { ColorMode, CompressionResult, LevelId, ProgressUpdate } from './compressor';
+import { runCompression as runCompressionJob } from './compress-client';
+import type { CompressionJob } from './compress-client';
 import { onLanguageChange, t } from './i18n';
 import {
   askPassword,
@@ -41,7 +42,7 @@ const spinner = compressBtn.querySelector('.spinner') as HTMLElement;
 const progress = $('progress');
 const progressLabel = $('progress-label');
 const progressPct = $('progress-pct');
-const progressFill = $('progress-fill');
+const cancelBtn = $<HTMLButtonElement>('cancel-btn');
 const errorBox = $('error');
 const resultBox = $('result');
 const qualityPill = $('quality-pill');
@@ -134,6 +135,8 @@ const state = {
 
 let lastProgress: ProgressUpdate | null = null;
 let lastBatchProgress: { index: number; total: number; update: ProgressUpdate } | null = null;
+let activeJob: CompressionJob | null = null;
+let cancelled = false;
 let lastError: Message | null = null;
 let lastHeroError: Message | null = null;
 
@@ -261,25 +264,24 @@ function setBusy(busy: boolean) {
   customUnit.disabled = busy;
   removeFileBtn.disabled = busy;
   backBtn.disabled = busy;
+  cancelBtn.classList.toggle('hidden', !busy);
   updateZipButton();
 }
 
 function progressMessage(update: ProgressUpdate): string {
   switch (update.kind) {
-    case 'search':
-      return t('progress.search', {
+    case 'trying':
+      return t('progress.trying', {
         dpi: update.dpi,
         quality: Math.round(update.quality * 100),
-        page: update.page,
-        total: update.total,
       });
+    case 'rendering':
+      return t('progress.rendering', { page: update.page, total: update.total });
     case 'level':
-      return t('progress.level', {
-        level: t(`level.${update.level}.name`),
-        dpi: update.dpi,
-        page: update.page,
-        total: update.total,
-      });
+      return t('progress.level', { level: t(`level.${update.level}.name`), dpi: update.dpi });
+    case 'targetReached':
+    case 'done':
+      return t('progress.final');
     default:
       return t(`progress.${update.kind}`);
   }
@@ -290,7 +292,6 @@ function renderProgress() {
   progressLabel.textContent = progressMessage(lastProgress);
   const pct = Math.round(Math.min(1, Math.max(0, lastProgress.percent)) * 100);
   progressPct.textContent = `${pct}%`;
-  progressFill.style.width = `${pct}%`;
 }
 
 function setProgress(update: ProgressUpdate) {
@@ -525,7 +526,6 @@ function renderBatchProgress() {
   const overall = (index - 1 + Math.min(1, Math.max(0, update.percent))) / total;
   const pct = Math.round(overall * 100);
   progressPct.textContent = `${pct}%`;
-  progressFill.style.width = `${pct}%`;
 }
 
 function exitBatchMode() {
@@ -594,29 +594,35 @@ async function runBatch() {
   const queue = state.batch.filter((item) => item.status === 'queued');
   if (!queue.length) return;
   clearError();
+  cancelled = false;
   setBusy(true);
   progress.classList.remove('hidden');
   progressLabel.textContent = t('progress.preparing');
   progressPct.textContent = '0%';
-  progressFill.style.width = '0%';
 
   for (const [index, item] of queue.entries()) {
+    if (cancelled) break;
     item.status = 'working';
     item.progress = 0;
     updateBatchRow(item);
-    try {
-      const bytes = new Uint8Array(await item.file.arrayBuffer());
-      const result = await compressPdf({
-        bytes,
+    const job = runCompressionJob(
+      {
+        bytes: new Uint8Array(await item.file.arrayBuffer()),
         targetBytes: state.mode === 'target' ? activeTarget() : undefined,
         level: state.mode === 'level' ? state.level : undefined,
-        onProgress: (update) => {
-          item.progress = update.percent;
-          lastBatchProgress = { index: index + 1, total: queue.length, update };
-          renderBatchProgress();
-          updateBatchRow(item);
-        },
-      });
+        colorMode: state.colorMode,
+        threshold: Number(bwThreshold.value),
+      },
+      (update) => {
+        item.progress = update.percent;
+        lastBatchProgress = { index: index + 1, total: queue.length, update };
+        renderBatchProgress();
+        updateBatchRow(item);
+      },
+    );
+    activeJob = job;
+    try {
+      const result = await job.promise;
       item.result = result;
       item.status = 'done';
     } catch (error) {
@@ -628,6 +634,8 @@ async function runBatch() {
       const known = ['password', 'unreadable', 'canvas', 'encode', 'lossless'];
       item.status = 'error';
       item.errorKey = code && known.includes(code) ? `error.${code}` : 'error.unknown';
+    } finally {
+      activeJob = null;
     }
     updateBatchRow(item);
     updateZipButton();
@@ -638,6 +646,10 @@ async function runBatch() {
   setBusy(false);
   progress.classList.add('hidden');
   lastBatchProgress = null;
+  if (cancelled) {
+    cancelled = false;
+    resetAll();
+  }
 }
 
 async function downloadZip() {
@@ -678,19 +690,25 @@ async function runCompression() {
   }
   clearError();
   resetResult();
+  cancelled = false;
   setBusy(true);
   setProgress({ kind: 'preparing', percent: 0 });
 
-  try {
-    const result = await compressPdf({
+  const job = runCompressionJob(
+    {
       bytes: state.bytes,
       targetBytes: state.mode === 'target' ? activeTarget() : undefined,
       level: state.mode === 'level' ? state.level : undefined,
       colorMode: state.colorMode,
       threshold: Number(bwThreshold.value),
       password: state.password ?? undefined,
-      onProgress: (update) => setProgress(update),
-    });
+    },
+    (update) => setProgress(update),
+  );
+  activeJob = job;
+
+  try {
+    const result = await job.promise;
 
     state.result = result;
     renderResult(result);
@@ -710,8 +728,13 @@ async function runCompression() {
     const known = ['password', 'unreadable', 'canvas', 'encode', 'lossless'];
     showError({ key: code && known.includes(code) ? `error.${code}` : 'error.unknown' });
   } finally {
+    activeJob = null;
     setBusy(false);
     progress.classList.add('hidden');
+    if (cancelled) {
+      cancelled = false;
+      resetAll();
+    }
   }
 }
 
@@ -904,6 +927,10 @@ bwThreshold.addEventListener('input', () => {
 });
 
 compressBtn.addEventListener('click', () => void (state.batchMode ? runBatch() : runCompression()));
+cancelBtn.addEventListener('click', () => {
+  cancelled = true;
+  activeJob?.cancel();
+});
 zipBtn.addEventListener('click', () => void downloadZip());
 downloadBtn.addEventListener('click', downloadResult);
 againBtn.addEventListener('click', () => {

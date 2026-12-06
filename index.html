@@ -296,9 +296,11 @@
               <div class="progress hidden" id="progress" role="status" aria-live="polite">
                 <div class="progress-top">
                   <span id="progress-label">Working…</span>
-                  <span id="progress-pct">0%</span>
+                  <span class="progress-right">
+                    <span id="progress-pct">0%</span>
+                    <button class="cancel-btn hidden" id="cancel-btn" type="button" data-i18n="btn.cancel">Cancel</button>
+                  </span>
                 </div>
-                <div class="progress-track"><span class="progress-fill" id="progress-fill"></span></div>
               </div>
 
               <div class="error hidden" id="error" role="alert"></div>

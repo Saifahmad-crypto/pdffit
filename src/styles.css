@@ -1046,20 +1046,27 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 
-.progress-track {
-  height: 4px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--track);
+.progress-right {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
 }
 
-.progress-fill {
-  display: block;
-  width: 0;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--text);
-  transition: width 0.25s ease;
+.cancel-btn {
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.cancel-btn:hover {
+  border-color: var(--text);
+  color: var(--text);
 }
 
 .error {
