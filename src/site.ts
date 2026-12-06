@@ -69,8 +69,17 @@ function setupDropdowns(): void {
     const menu = dropdown.querySelector<HTMLElement>('.nav-dropdown-menu');
     if (!trigger || !menu) continue;
 
+    const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    let closeTimer: number | undefined;
+    let openedByHover = false;
+
     trigger.addEventListener('click', (event) => {
       event.stopPropagation();
+      // A mouse click right after hover-opening should keep the menu open.
+      if (openedByHover && menu.classList.contains('show')) {
+        openedByHover = false;
+        return;
+      }
       const willOpen = !menu.classList.contains('show');
       closeAll(dropdown);
       menu.classList.toggle('show', willOpen);
@@ -81,6 +90,29 @@ function setupDropdowns(): void {
       if ((event.target as HTMLElement).closest('.nav-dropdown-item')) {
         closeAll();
       }
+    });
+
+    // Open on hover for mouse users so the menu is discoverable without a click.
+    dropdown.addEventListener('mouseenter', () => {
+      if (!hoverQuery.matches) return;
+      if (closeTimer !== undefined) {
+        window.clearTimeout(closeTimer);
+        closeTimer = undefined;
+      }
+      closeAll(dropdown);
+      menu.classList.add('show');
+      trigger.setAttribute('aria-expanded', 'true');
+      openedByHover = true;
+    });
+
+    dropdown.addEventListener('mouseleave', () => {
+      if (!hoverQuery.matches) return;
+      openedByHover = false;
+      closeTimer = window.setTimeout(() => {
+        menu.classList.remove('show');
+        trigger.setAttribute('aria-expanded', 'false');
+        closeTimer = undefined;
+      }, 120);
     });
   }
 

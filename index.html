@@ -106,8 +106,12 @@
         <nav class="site-nav" aria-label="Main navigation" data-i18n-attr="aria-label:nav.label">
           <a class="nav-link active" href="./" aria-current="page" data-i18n="nav.home">Home</a>
           <div class="nav-dropdown">
-            <button class="nav-dropdown-trigger nav-link" type="button" aria-haspopup="true" aria-expanded="false" data-i18n="nav.tools">Tools</button>
+            <button class="nav-dropdown-trigger nav-link" type="button" aria-haspopup="true" aria-expanded="false">
+              <span data-i18n="nav.tools">Tools</span>
+              <svg class="nav-chevron" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="m1 1 4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
             <ul class="nav-dropdown-menu" role="menu">
+              <li><a class="nav-dropdown-item" href="./" role="menuitem" data-i18n="home.compress.title">Compress PDF</a></li>
               <li><a class="nav-dropdown-item" href="./tools.html#merge" role="menuitem" data-i18n="tools.tab.merge">Merge PDFs</a></li>
               <li><a class="nav-dropdown-item" href="./tools.html#split" role="menuitem" data-i18n="tools.tab.split">Split PDF</a></li>
               <li><a class="nav-dropdown-item" href="./tools.html#pages" role="menuitem" data-i18n="tools.tab.pages">Page Manager</a></li>
@@ -198,6 +202,86 @@
                 <span data-i18n="points.preview">Preview before you download</span>
               </li>
             </ul>
+          </div>
+        </section>
+
+        <section class="home-tools" id="home-tools" aria-labelledby="home-tools-title">
+          <div class="home-tools-head">
+            <p class="eyebrow"><span class="dot"></span> <span data-i18n="tools.eyebrow">PDF tools</span></p>
+            <h2 id="home-tools-title" data-i18n="home.tools.heading">Every PDF tool, in one place</h2>
+            <p class="home-tools-lede" data-i18n="home.tools.lede">Compress, merge, split, convert and clean up PDFs — all on your device.</p>
+          </div>
+          <div class="tool-grid">
+            <a class="tool-card" href="#hero">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M9 3H4v5M15 3h5v5M9 21H4v-5M15 21h5v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><path d="M9 12h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="home.compress.title">Compress PDF</span>
+                <span class="tool-card-desc" data-i18n="home.compress.desc">Hit an exact target size without uploading your file.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./tools.html#merge">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="11" height="14" rx="2" stroke="currentColor" stroke-width="1.6" /><rect x="9" y="7" width="11" height="14" rx="2" stroke="currentColor" stroke-width="1.6" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="tools.merge.title">Merge PDFs</span>
+                <span class="tool-card-desc" data-i18n="tools.merge.desc">Add two or more PDFs, drag to reorder, then merge them into one file.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./tools.html#split">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="6" cy="6" r="2.2" stroke="currentColor" stroke-width="1.6" /><circle cx="6" cy="18" r="2.2" stroke="currentColor" stroke-width="1.6" /><path d="M8 7.4 19 17M8 16.6 19 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="tools.split.title">Split PDF</span>
+                <span class="tool-card-desc" data-i18n="tools.split.desc">Split by page ranges or into a file every N pages.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./tools.html#pages">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.6" /><rect x="13" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.6" /><rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.6" /><path d="M17 14v6M14 17h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="tools.pages.title">Page Manager</span>
+                <span class="tool-card-desc" data-i18n="tools.pages.desc">Delete, rotate or reorder pages. Drag thumbnails to move them.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./tools.html#img2pdf">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.6" /><path d="m3 11 3-3 3 3 2-2 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><path d="M18 9v10M15 16l3 3 3-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="tools.img2pdf.title">Images to PDF</span>
+                <span class="tool-card-desc" data-i18n="tools.img2pdf.desc">Turn JPG and PNG images into one PDF. Reorder them, choose a page size and add margins.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./tools.html#pdf2img">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="11" height="14" rx="1.5" stroke="currentColor" stroke-width="1.6" /><path d="M6 6h5M6 9h5M6 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /><path d="M17 4v9M14 10l3 3 3-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><rect x="13" y="16" width="8" height="5" rx="1" stroke="currentColor" stroke-width="1.6" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="tools.pdf2img.title">PDF to Images</span>
+                <span class="tool-card-desc" data-i18n="tools.pdf2img.desc">Export every page as a JPG or PNG at the resolution you choose.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./tools.html#imgcompress">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.6" /><path d="m6 16 3.5-4 3 3L16 11l3 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><path d="M12 9V4M9.5 6.5 12 4l2.5 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="tools.imgc.title">Image Compressor</span>
+                <span class="tool-card-desc" data-i18n="tools.imgc.desc">Shrink JPG, PNG and WebP images to a target size.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
           </div>
         </section>
 

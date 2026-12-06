@@ -167,6 +167,11 @@ const en: Dict = {
   'features.honest.desc':
     'See the exact before and after size, the settings used, and what happened to text quality.',
 
+  'home.tools.heading': 'Every PDF tool, in one place',
+  'home.tools.lede': 'Compress, merge, split, convert and clean up PDFs — all on your device.',
+  'home.compress.title': 'Compress PDF',
+  'home.compress.desc': 'Hit an exact target size without uploading your file.',
+
   'footer.tagline': 'Runs entirely in your browser',
   'footer.mono': 'no uploads / no accounts',
 
@@ -461,6 +466,11 @@ const hi: Dict = {
   'features.honest.desc':
     'पहले और बाद का सटीक साइज़, इस्तेमाल हुई सेटिंग्स और टेक्स्ट क्वालिटी का हाल देखें।',
 
+  'home.tools.heading': 'हर PDF टूल, एक ही जगह',
+  'home.tools.lede': 'PDF कंप्रेस, मर्ज, स्प्लिट, कन्वर्ट और साफ़ करें — सब कुछ आपके डिवाइस पर।',
+  'home.compress.title': 'PDF कंप्रेस करें',
+  'home.compress.desc': 'फ़ाइल अपलोड किए बिना सटीक टारगेट साइज़ पाएँ।',
+
   'footer.tagline': 'पूरी तरह आपके ब्राउज़र में चलता है',
   'footer.mono': 'कोई अपलोड नहीं / कोई अकाउंट नहीं',
 
@@ -743,6 +753,11 @@ const es: Dict = {
   'features.honest.desc':
     'Mira el tamaño exacto antes y después, los ajustes usados y qué pasó con la calidad del texto.',
 
+  'home.tools.heading': 'Todas las herramientas PDF, en un lugar',
+  'home.tools.lede': 'Comprime, une, divide, convierte y limpia PDFs, todo en tu dispositivo.',
+  'home.compress.title': 'Comprimir PDF',
+  'home.compress.desc': 'Alcanza un tamaño exacto sin subir tu archivo.',
+
   'footer.tagline': 'Funciona por completo en tu navegador',
   'footer.mono': 'sin subidas / sin cuentas',
 
@@ -992,6 +1007,11 @@ const fr: Dict = {
   'features.honest.title': 'Rapports honnêtes',
   'features.honest.desc':
     'Voyez la taille exacte avant et après, les réglages utilisés et ce qu’il est advenu de la qualité du texte.',
+
+  'home.tools.heading': 'Tous les outils PDF, au même endroit',
+  'home.tools.lede': 'Compressez, fusionnez, divisez, convertissez et nettoyez vos PDF, directement sur votre appareil.',
+  'home.compress.title': 'Compresser un PDF',
+  'home.compress.desc': 'Atteignez une taille exacte sans envoyer votre fichier.',
 
   'footer.tagline': 'Fonctionne entièrement dans votre navigateur',
   'footer.mono': 'aucun envoi / aucun compte',
@@ -1244,6 +1264,11 @@ const de: Dict = {
   'features.honest.desc':
     'Sieh die exakte Größe vorher und nachher, die verwendeten Einstellungen und was mit der Textqualität passiert ist.',
 
+  'home.tools.heading': 'Alle PDF-Tools an einem Ort',
+  'home.tools.lede': 'PDFs komprimieren, zusammenfügen, teilen, konvertieren und bereinigen – alles auf deinem Gerät.',
+  'home.compress.title': 'PDF komprimieren',
+  'home.compress.desc': 'Erreiche eine exakte Zielgröße, ohne deine Datei hochzuladen.',
+
   'footer.tagline': 'Läuft komplett in deinem Browser',
   'footer.mono': 'keine Uploads / keine Konten',
 
@@ -1494,6 +1519,11 @@ const pt: Dict = {
   'features.honest.title': 'Relatórios honestos',
   'features.honest.desc':
     'Veja o tamanho exato antes e depois, os ajustes usados e o que aconteceu com a qualidade do texto.',
+
+  'home.tools.heading': 'Todas as ferramentas de PDF num só lugar',
+  'home.tools.lede': 'Compacte, junte, divida, converta e limpe PDFs — tudo no seu dispositivo.',
+  'home.compress.title': 'Compactar PDF',
+  'home.compress.desc': 'Alcance um tamanho exato sem enviar o arquivo.',
 
   'footer.tagline': 'Roda inteiramente no seu navegador',
   'footer.mono': 'sem uploads / sem contas',
@@ -1746,6 +1776,11 @@ const ar: Dict = {
   'features.honest.desc':
     'اطلع على الحجم الدقيق قبل وبعد، والإعدادات المستخدمة، وما حدث لجودة النص.',
 
+  'home.tools.heading': 'كل أدوات PDF في مكان واحد',
+  'home.tools.lede': 'اضغط وادمج وقسّم وحوّل ونظّف ملفات PDF — كل ذلك على جهازك.',
+  'home.compress.title': 'ضغط PDF',
+  'home.compress.desc': 'احصل على حجم مستهدف دقيق دون رفع ملفك.',
+
   'footer.tagline': 'يعمل بالكامل في متصفحك',
   'footer.mono': 'بلا رفع / بلا حسابات',
 
@@ -1988,6 +2023,11 @@ const zh: Dict = {
     'PDFFit 反复调整分辨率和质量，每次都测量真实输出，直到文件合身。',
   'features.honest.title': '如实报告',
   'features.honest.desc': '查看精确的前后大小、所用设置以及文字质量发生了什么。',
+
+  'home.tools.heading': '所有 PDF 工具，一站搞定',
+  'home.tools.lede': '压缩、合并、拆分、转换和清理 PDF——全部在你的设备上完成。',
+  'home.compress.title': '压缩 PDF',
+  'home.compress.desc': '无需上传文件即可达到精确的目标大小。',
 
   'footer.tagline': '完全在你的浏览器中运行',
   'footer.mono': '无上传 / 无账户',

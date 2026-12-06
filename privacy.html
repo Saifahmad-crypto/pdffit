@@ -45,8 +45,12 @@
         <nav class="site-nav" aria-label="Main navigation" data-i18n-attr="aria-label:nav.label">
           <a class="nav-link" href="./" data-i18n="nav.home">Home</a>
           <div class="nav-dropdown">
-            <button class="nav-dropdown-trigger nav-link" type="button" aria-haspopup="true" aria-expanded="false" data-i18n="nav.tools">Tools</button>
+            <button class="nav-dropdown-trigger nav-link" type="button" aria-haspopup="true" aria-expanded="false">
+              <span data-i18n="nav.tools">Tools</span>
+              <svg class="nav-chevron" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="m1 1 4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
             <ul class="nav-dropdown-menu" role="menu">
+              <li><a class="nav-dropdown-item" href="./" role="menuitem" data-i18n="home.compress.title">Compress PDF</a></li>
               <li><a class="nav-dropdown-item" href="./tools.html#merge" role="menuitem" data-i18n="tools.tab.merge">Merge PDFs</a></li>
               <li><a class="nav-dropdown-item" href="./tools.html#split" role="menuitem" data-i18n="tools.tab.split">Split PDF</a></li>
               <li><a class="nav-dropdown-item" href="./tools.html#pages" role="menuitem" data-i18n="tools.tab.pages">Page Manager</a></li>
