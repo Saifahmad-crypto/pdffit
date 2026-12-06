@@ -139,6 +139,30 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function safeBaseName(name: string): string {
+  const base = name.replace(/\.pdf$/i, '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ');
+  const cleaned = base
+    .replace(/\s+/g, ' ')
+    .replace(/^[.\s]+|[.\s]+$/g, '')
+    .slice(0, 90)
+    .trim();
+  return cleaned || 'document';
+}
+
+function targetLabel(bytes: number): string {
+  if (bytes >= 1024 * 1024) {
+    const mb = bytes / (1024 * 1024);
+    return `${Number.isInteger(mb) ? mb : mb.toFixed(1)}MB`;
+  }
+  if (bytes >= 1024) return `${Math.round(bytes / 1024)}KB`;
+  return `${bytes}B`;
+}
+
+function compressedName(fileName: string, targetBytes?: number): string {
+  const suffix = targetBytes ? targetLabel(targetBytes) : 'compressed';
+  return `${safeBaseName(fileName)}-${suffix}.pdf`;
+}
+
 function pluralPages(count: number): string {
   return count === 1 ? t('pages.one') : t('pages.other', { count });
 }
@@ -364,10 +388,6 @@ async function handleFile(file: File) {
 }
 
 // Batch compression
-function pdfFitName(name: string): string {
-  return `${name.replace(/\.pdf$/i, '')}-pdffit.pdf`;
-}
-
 function downloadBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
@@ -452,7 +472,9 @@ function createBatchRow(item: BatchItem): HTMLElement {
     '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>';
   download.disabled = true;
   download.addEventListener('click', () => {
-    if (item.result) downloadBlob(item.result.blob, pdfFitName(item.file.name));
+    if (item.result) {
+      downloadBlob(item.result.blob, compressedName(item.file.name, item.result.targetBytes));
+    }
   });
 
   row.append(icon, info, download);
@@ -599,7 +621,7 @@ async function downloadZip() {
     const zip = new JSZip();
     const used = new Set<string>();
     for (const item of done) {
-      const base = pdfFitName(item.file.name);
+      const base = compressedName(item.file.name, item.result!.targetBytes);
       let name = base;
       let n = 2;
       while (used.has(name.toLowerCase())) {
@@ -785,7 +807,7 @@ function renderResult(result: CompressionResult, animate = true) {
 
 function downloadResult() {
   if (!state.result || !state.file) return;
-  downloadBlob(state.result.blob, pdfFitName(state.file.name));
+  downloadBlob(state.result.blob, compressedName(state.file.name, state.result.targetBytes));
 }
 
 // Upload interactions

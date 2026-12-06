@@ -118,7 +118,10 @@ try {
   await download.saveAs(saved);
   const downloadedBytes = fs.statSync(saved).size;
   check(downloadedBytes <= 204800, `downloaded file fits 200 KB target (${downloadedBytes} bytes)`);
-  check(download.suggestedFilename().includes('sample-pdffit.pdf'), 'download filename is sensible');
+  check(
+    download.suggestedFilename() === 'sample-200KB.pdf',
+    `download filename uses the target (${download.suggestedFilename()})`,
+  );
 
   await page.locator('#tab-compressed').click();
   await page.waitForTimeout(1500);
@@ -134,6 +137,28 @@ try {
   const lightAfter = await page.locator('#after-size').textContent();
   console.log({ lightPill, lightAfter });
   check(lightAfter !== '—', 'light level produces a result');
+
+  // Special characters in the source name must be sanitized in the download name.
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.setInputFiles('#file-input', {
+    name: 'weird: report?.pdf',
+    mimeType: 'application/pdf',
+    buffer: fs.readFileSync(sample),
+  });
+  await page.waitForFunction(
+    () => document.getElementById('file-name')?.textContent === 'weird: report?.pdf',
+    { timeout: 30000 },
+  );
+  await page.locator('.level-card', { hasText: 'Light' }).click();
+  await page.locator('#compress-btn').click();
+  await page.locator('#result').waitFor({ state: 'visible', timeout: 180000 });
+  const sanitizedDownload = page.waitForEvent('download');
+  await page.locator('#download-btn').click();
+  const sanitized = await sanitizedDownload;
+  check(
+    sanitized.suggestedFilename() === 'weird report-compressed.pdf',
+    `special characters are sanitized (${sanitized.suggestedFilename()})`,
+  );
 
   // Text-preserving compression: a PDF with a real JPEG image and selectable text.
   const jpegBase64 = await page.evaluate(() => {
@@ -278,7 +303,10 @@ try {
   const perFilePromise = page.waitForEvent('download');
   await page.locator('.batch-item button:not([disabled])').first().click();
   const perFile = await perFilePromise;
-  check(perFile.suggestedFilename().endsWith('-pdffit.pdf'), `per-file download name (${perFile.suggestedFilename()})`);
+  check(
+    perFile.suggestedFilename() === 'batch-a-200KB.pdf',
+    `per-file download name (${perFile.suggestedFilename()})`,
+  );
 
   const zipPromise = page.waitForEvent('download');
   await page.locator('#zip-btn').click();

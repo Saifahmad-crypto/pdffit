@@ -17,7 +17,7 @@ No uploads, no accounts, no server: the file is read, re-rendered and rebuilt en
 - **Text-preserving first**: for target-size compression, embedded JPEG images are recompressed and unused data removed before any page is flattened. Pages are only rasterized when the target still cannot be reached, and the result panel says whether text stayed selectable.
 - Before/after size comparison and percentage saved
 - Preview of both the original and compressed PDF with page navigation
-- Download with a sensible `-pdffit.pdf` filename
+- Downloads named `<original-name>-compressed.pdf`, or `<original-name>-<target>.pdf` when a target size was used, with special characters sanitized (the same names are used inside ZIP downloads)
 - Honest quality reporting: effective DPI, JPEG quality, and an explicit notice when text stops being selectable
 - When a target can't be reached: the smallest size achieved, the settings used, next-step suggestions (larger target, stronger level, grayscale) and a one-click download of the smallest version
 - Optional grayscale or black & white conversion (with an adjustable threshold) during compression, used automatically by the target search when it helps
