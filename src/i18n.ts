@@ -247,7 +247,7 @@ const en: Dict = {
   'tools.eyebrow': 'PDF tools',
   'tools.heading': 'Merge, split and rearrange PDFs.',
   'tools.lede':
-    'Three tools, one page. Everything runs in your browser and your files never leave your device.',
+    'All your PDF tools in one place. Merge, split, compress, convert, and more — all client-side and private.',
   'tools.tab.merge': 'Merge',
   'tools.tab.split': 'Split',
   'tools.tab.pages': 'Page Manager',
