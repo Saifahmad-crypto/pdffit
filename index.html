@@ -160,7 +160,7 @@
               aria-label="Upload a PDF file"
               data-i18n-attr="aria-label:drop.aria"
             >
-              <input id="file-input" type="file" accept="application/pdf,.pdf" hidden />
+              <input id="file-input" type="file" accept="application/pdf,.pdf" multiple hidden />
               <div class="dropzone-glow" aria-hidden="true"></div>
               <div class="dropzone-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none">
@@ -201,7 +201,7 @@
 
           <div class="workspace-grid">
             <div class="panel controls">
-              <div class="file-row">
+              <div class="file-row" id="file-row">
                 <div class="file-icon" aria-hidden="true">PDF</div>
                 <div class="file-meta">
                   <div class="file-name" id="file-name">document.pdf</div>
@@ -322,7 +322,7 @@
               </div>
             </div>
 
-            <div class="panel preview">
+            <div class="panel preview" id="preview-panel">
               <div class="preview-head">
                 <div class="tabs" role="tablist" aria-label="Preview version" data-i18n-attr="aria-label:preview.aria">
                   <button class="tab active" id="tab-original" type="button" role="tab" aria-selected="true" data-i18n="preview.original">Original</button>
@@ -352,6 +352,17 @@
                 <canvas id="preview-canvas" aria-label="PDF page preview" data-i18n-attr="aria-label:preview.canvas"></canvas>
                 <div class="preview-loading" id="preview-loading">Rendering page…</div>
               </div>
+            </div>
+
+            <div class="panel batch hidden" id="batch">
+              <div class="batch-head">
+                <span class="batch-title" id="batch-title">Files (0)</span>
+                <button class="btn ghost small" id="zip-btn" type="button" disabled>
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  <span data-i18n="batch.downloadAll">Download all as ZIP</span>
+                </button>
+              </div>
+              <div class="batch-list" id="batch-list" role="list"></div>
             </div>
           </div>
         </section>

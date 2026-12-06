@@ -134,6 +134,52 @@ try {
   console.log({ lightPill, lightAfter });
   check(lightAfter !== '—', 'light level produces a result');
 
+  // Batch compression
+  const batchA = path.join(root, 'test-fixtures', 'batch-a.pdf');
+  const batchB = path.join(root, 'test-fixtures', 'batch-b.pdf');
+  fs.copyFileSync(sample, batchA);
+  fs.copyFileSync(sample, batchB);
+  await page.locator('.chip[data-target="204800"]').click();
+  await page.setInputFiles('#file-input', [batchA, batchB]);
+  await page.locator('#batch').waitFor({ state: 'visible', timeout: 20000 });
+  check((await page.locator('.batch-item').count()) === 2, 'batch list shows two files');
+  check(
+    await page.locator('#preview-panel').evaluate((el) => el.classList.contains('hidden')),
+    'preview hidden in batch mode',
+  );
+
+  await page.locator('#compress-btn').click();
+  await page.waitForFunction(
+    () => document.querySelectorAll('.batch-status.working').length === 1,
+    { timeout: 60000 },
+  );
+  check(true, 'files are processed one at a time');
+  await page.locator('#zip-btn:not([disabled])').waitFor({ timeout: 300000 });
+  const doneCount = await page.locator('.batch-item button:not([disabled])').count();
+  check(doneCount === 2, 'both batch files compressed and downloadable');
+  const sizeTexts = await page.locator('.batch-item .batch-meta span:last-child').allTextContents();
+  check(
+    sizeTexts.every((text) => text.includes('→')),
+    `batch rows show before → after (${sizeTexts.join(' | ')})`,
+  );
+
+  const perFilePromise = page.waitForEvent('download');
+  await page.locator('.batch-item button:not([disabled])').first().click();
+  const perFile = await perFilePromise;
+  check(perFile.suggestedFilename().endsWith('-pdffit.pdf'), `per-file download name (${perFile.suggestedFilename()})`);
+
+  const zipPromise = page.waitForEvent('download');
+  await page.locator('#zip-btn').click();
+  const zip = await zipPromise;
+  const zipPath = path.join(outDir, 'batch.zip');
+  await zip.saveAs(zipPath);
+  const zipBytes = fs.readFileSync(zipPath);
+  check(
+    zipBytes.length > 0 && zipBytes[0] === 0x50 && zipBytes[1] === 0x4b,
+    `ZIP download is a valid zip (${zipBytes.length} bytes)`,
+  );
+  await page.screenshot({ path: path.join(outDir, '06-batch.png'), fullPage: true });
+
   // Dark mode toggle + persistence
   const themeBefore = await page.evaluate(() => document.documentElement.dataset.theme);
   await page.locator('#theme-toggle').click();

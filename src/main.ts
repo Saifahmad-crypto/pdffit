@@ -57,6 +57,12 @@ const previewLoading = $('preview-loading');
 const pageIndicator = $('page-indicator');
 const prevPage = $<HTMLButtonElement>('prev-page');
 const nextPage = $<HTMLButtonElement>('next-page');
+const fileRow = $('file-row');
+const previewPanel = $('preview-panel');
+const batchPanel = $('batch');
+const batchList = $('batch-list');
+const batchTitle = $('batch-title');
+const zipBtn = $<HTMLButtonElement>('zip-btn');
 
 const previewer = new Previewer(
   {
@@ -74,6 +80,26 @@ type Mode = 'target' | 'level';
 
 type Message = { key: string; vars?: Record<string, string | number> };
 
+type BatchStatus = 'queued' | 'working' | 'done' | 'error';
+
+interface BatchItem {
+  id: number;
+  file: File;
+  status: BatchStatus;
+  progress: number;
+  result: CompressionResult | null;
+  errorKey: string | null;
+  refs: {
+    row: HTMLElement;
+    size: HTMLElement;
+    status: HTMLElement;
+    error: HTMLElement;
+    bar: HTMLElement;
+    barFill: HTMLElement;
+    download: HTMLButtonElement;
+  } | null;
+}
+
 const state = {
   file: null as File | null,
   bytes: null as Uint8Array | null,
@@ -82,12 +108,15 @@ const state = {
   targetBytes: 200 * 1024,
   level: 'balanced' as LevelId,
   result: null as CompressionResult | null,
-  resultUrl: null as string | null,
+
   busy: false,
   view: 'original' as PreviewView,
+  batch: [] as BatchItem[],
+  batchMode: false,
 };
 
 let lastProgress: ProgressUpdate | null = null;
+let lastBatchProgress: { index: number; total: number; update: ProgressUpdate } | null = null;
 let lastError: Message | null = null;
 let lastHeroError: Message | null = null;
 
@@ -191,6 +220,7 @@ function setBusy(busy: boolean) {
   customUnit.disabled = busy;
   removeFileBtn.disabled = busy;
   backBtn.disabled = busy;
+  updateZipButton();
 }
 
 function progressMessage(update: ProgressUpdate): string {
@@ -240,8 +270,6 @@ function setView(view: PreviewView) {
 
 function resetResult() {
   state.result = null;
-  if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
-  state.resultUrl = null;
   resultBox.classList.add('hidden');
   progress.classList.add('hidden');
   tabCompressed.disabled = true;
@@ -250,6 +278,7 @@ function resetResult() {
 
 function resetAll() {
   if (state.busy) return;
+  exitBatchMode();
   previewer.destroy();
   resetResult();
   state.file = null;
@@ -263,20 +292,23 @@ function resetAll() {
   hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+function validateFile(file: File): Message | null {
+  const looksLikePdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+  if (!looksLikePdf) return { key: 'error.notPdf' };
+  if (file.size === 0) return { key: 'error.empty' };
+  if (file.size > MAX_FILE_BYTES) {
+    return { key: 'error.tooLarge', vars: { size: formatBytes(file.size) } };
+  }
+  return null;
+}
+
 async function handleFile(file: File) {
   clearHeroError();
   clearError();
-  const looksLikePdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-  if (!looksLikePdf) {
-    showHeroError({ key: 'error.notPdf' });
-    return;
-  }
-  if (file.size === 0) {
-    showHeroError({ key: 'error.empty' });
-    return;
-  }
-  if (file.size > MAX_FILE_BYTES) {
-    showHeroError({ key: 'error.tooLarge', vars: { size: formatBytes(file.size) } });
+  exitBatchMode();
+  const invalid = validateFile(file);
+  if (invalid) {
+    showHeroError(invalid);
     return;
   }
 
@@ -321,6 +353,260 @@ async function handleFile(file: File) {
   compressBtn.disabled = false;
 }
 
+// Batch compression
+function pdfFitName(name: string): string {
+  return `${name.replace(/\.pdf$/i, '')}-pdffit.pdf`;
+}
+
+function downloadBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = name;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function updateBatchSummary() {
+  const total = state.batch.reduce((sum, item) => sum + item.file.size, 0);
+  batchTitle.textContent = t('batch.summary', {
+    count: state.batch.length,
+    size: formatBytes(total),
+  });
+}
+
+function updateZipButton() {
+  zipBtn.disabled = state.busy || !state.batch.some((item) => item.result);
+}
+
+function updateBatchRow(item: BatchItem) {
+  if (!item.refs) return;
+  const { row, size, status, error, bar, barFill, download } = item.refs;
+  row.classList.toggle('error', item.status === 'error');
+  size.textContent = item.result
+    ? `${formatBytes(item.file.size)} → ${formatBytes(item.result.bytes.length)}`
+    : formatBytes(item.file.size);
+  status.className = `batch-status ${item.status === 'queued' ? '' : item.status}`.trim();
+  status.textContent =
+    item.status === 'queued'
+      ? t('batch.queued')
+      : item.status === 'working'
+        ? t('btn.compressing')
+        : item.status === 'done'
+          ? t('progress.done')
+          : t('batch.failed');
+  error.textContent = item.errorKey ? t(item.errorKey) : '';
+  error.classList.toggle('hidden', !item.errorKey);
+  bar.classList.toggle('hidden', item.status !== 'working');
+  barFill.style.width = `${Math.round(item.progress * 100)}%`;
+  download.disabled = !item.result;
+  download.setAttribute('aria-label', t('btn.download'));
+}
+
+function createBatchRow(item: BatchItem): HTMLElement {
+  const row = document.createElement('div');
+  row.className = 'batch-item';
+  row.setAttribute('role', 'listitem');
+
+  const icon = document.createElement('div');
+  icon.className = 'batch-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = 'PDF';
+
+  const info = document.createElement('div');
+  info.className = 'batch-info';
+  const name = document.createElement('div');
+  name.className = 'batch-name';
+  name.textContent = item.file.name;
+  name.title = item.file.name;
+  const meta = document.createElement('div');
+  meta.className = 'batch-meta';
+  const status = document.createElement('span');
+  status.className = 'batch-status';
+  const size = document.createElement('span');
+  meta.append(status, size);
+  const error = document.createElement('div');
+  error.className = 'batch-error hidden';
+  const bar = document.createElement('div');
+  bar.className = 'batch-bar hidden';
+  const barFill = document.createElement('span');
+  bar.append(barFill);
+  info.append(name, meta, error, bar);
+
+  const download = document.createElement('button');
+  download.type = 'button';
+  download.className = 'icon-btn';
+  download.innerHTML =
+    '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+  download.disabled = true;
+  download.addEventListener('click', () => {
+    if (item.result) downloadBlob(item.result.blob, pdfFitName(item.file.name));
+  });
+
+  row.append(icon, info, download);
+  item.refs = { row, size, status, error, bar, barFill, download };
+  updateBatchRow(item);
+  return row;
+}
+
+function renderBatchList() {
+  batchList.replaceChildren(...state.batch.map((item) => createBatchRow(item)));
+}
+
+function renderBatchProgress() {
+  if (!lastBatchProgress || progress.classList.contains('hidden')) return;
+  const { index, total, update } = lastBatchProgress;
+  progressLabel.textContent = `${index}/${total} · ${progressMessage(update)}`;
+  const overall = (index - 1 + Math.min(1, Math.max(0, update.percent))) / total;
+  const pct = Math.round(overall * 100);
+  progressPct.textContent = `${pct}%`;
+  progressFill.style.width = `${pct}%`;
+}
+
+function exitBatchMode() {
+  state.batchMode = false;
+  state.batch = [];
+  lastBatchProgress = null;
+  batchPanel.classList.add('hidden');
+  previewPanel.classList.remove('hidden');
+  fileRow.classList.remove('hidden');
+  batchList.replaceChildren();
+  zipBtn.disabled = true;
+}
+
+async function handleFiles(files: File[]) {
+  if (!files.length || state.busy) return;
+  if (files.length === 1) {
+    await handleFile(files[0]);
+    return;
+  }
+  clearHeroError();
+  clearError();
+  previewer.destroy();
+  resetResult();
+  state.file = null;
+  state.bytes = null;
+  state.pages = 0;
+  state.batchMode = true;
+  state.batch = files.map((file, index) => ({
+    id: index + 1,
+    file,
+    status: 'queued' as BatchStatus,
+    progress: 0,
+    result: null,
+    errorKey: null,
+    refs: null,
+  }));
+  for (const item of state.batch) {
+    const invalid = validateFile(item.file);
+    if (invalid) {
+      item.status = 'error';
+      item.errorKey = invalid.key;
+    }
+  }
+  lastBatchProgress = null;
+  renderBatchList();
+  updateBatchSummary();
+  updateZipButton();
+  fileRow.classList.add('hidden');
+  previewPanel.classList.add('hidden');
+  batchPanel.classList.remove('hidden');
+  progress.classList.add('hidden');
+  hero.classList.add('hidden');
+  features.classList.add('hidden');
+  workspace.classList.remove('hidden');
+  fileInput.value = '';
+  updateModeNote();
+  workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function runBatch() {
+  if (state.busy) return;
+  if (state.mode === 'target' && state.targetBytes <= 0) {
+    showError({ key: 'note.invalidTarget' });
+    return;
+  }
+  const queue = state.batch.filter((item) => item.status === 'queued');
+  if (!queue.length) return;
+  clearError();
+  setBusy(true);
+  progress.classList.remove('hidden');
+  progressLabel.textContent = t('progress.preparing');
+  progressPct.textContent = '0%';
+  progressFill.style.width = '0%';
+
+  for (const [index, item] of queue.entries()) {
+    item.status = 'working';
+    item.progress = 0;
+    updateBatchRow(item);
+    try {
+      const bytes = new Uint8Array(await item.file.arrayBuffer());
+      const result = await compressPdf({
+        bytes,
+        targetBytes: state.mode === 'target' ? activeTarget() : undefined,
+        level: state.mode === 'level' ? state.level : undefined,
+        onProgress: (update) => {
+          item.progress = update.percent;
+          lastBatchProgress = { index: index + 1, total: queue.length, update };
+          renderBatchProgress();
+          updateBatchRow(item);
+        },
+      });
+      item.result = result;
+      item.status = 'done';
+    } catch (error) {
+      if ((error as { name?: string })?.name === 'AbortError') {
+        item.status = 'queued';
+        break;
+      }
+      const code = (error as { code?: string })?.code;
+      const known = ['password', 'unreadable', 'canvas', 'encode', 'lossless'];
+      item.status = 'error';
+      item.errorKey = code && known.includes(code) ? `error.${code}` : 'error.unknown';
+    }
+    updateBatchRow(item);
+    updateZipButton();
+    // Yield to the event loop between files so the interface stays responsive.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  setBusy(false);
+  progress.classList.add('hidden');
+  lastBatchProgress = null;
+}
+
+async function downloadZip() {
+  const done = state.batch.filter((item) => item.result);
+  if (!done.length) {
+    showError({ key: 'batch.zipEmpty' });
+    return;
+  }
+  zipBtn.disabled = true;
+  try {
+    const JSZip = (await import('jszip')).default;
+    const zip = new JSZip();
+    const used = new Set<string>();
+    for (const item of done) {
+      const base = pdfFitName(item.file.name);
+      let name = base;
+      let n = 2;
+      while (used.has(name.toLowerCase())) {
+        name = base.replace(/\.pdf$/i, ` (${n}).pdf`);
+        n++;
+      }
+      used.add(name.toLowerCase());
+      zip.file(name, item.result!.bytes);
+    }
+    // The PDFs are already compressed, so storing them avoids recompression work.
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+    downloadBlob(blob, 'pdffit-batch.zip');
+  } finally {
+    updateZipButton();
+  }
+}
+
 async function runCompression() {
   if (!state.bytes || !state.file || state.busy) return;
   if (state.mode === 'target' && state.targetBytes <= 0) {
@@ -341,7 +627,6 @@ async function runCompression() {
     });
 
     state.result = result;
-    state.resultUrl = URL.createObjectURL(result.blob);
     renderResult(result);
 
     tabCompressed.disabled = false;
@@ -433,14 +718,7 @@ function renderResult(result: CompressionResult, animate = true) {
 
 function downloadResult() {
   if (!state.result || !state.file) return;
-  const url = state.resultUrl ?? URL.createObjectURL(state.result.blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = `${state.file.name.replace(/\.pdf$/i, '')}-pdffit.pdf`;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  if (!state.resultUrl) URL.revokeObjectURL(url);
+  downloadBlob(state.result.blob, pdfFitName(state.file.name));
 }
 
 // Upload interactions
@@ -452,8 +730,8 @@ dropzone.addEventListener('keydown', (event) => {
   }
 });
 fileInput.addEventListener('change', () => {
-  const file = fileInput.files?.[0];
-  if (file) void handleFile(file);
+  const files = Array.from(fileInput.files ?? []);
+  if (files.length) void handleFiles(files);
 });
 for (const eventName of ['dragenter', 'dragover']) {
   dropzone.addEventListener(eventName, (event) => {
@@ -467,8 +745,8 @@ for (const eventName of ['dragleave', 'dragend']) {
 dropzone.addEventListener('drop', (event) => {
   event.preventDefault();
   dropzone.classList.remove('dragging');
-  const file = event.dataTransfer?.files?.[0];
-  if (file) void handleFile(file);
+  const files = Array.from(event.dataTransfer?.files ?? []);
+  if (files.length) void handleFiles(files);
 });
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
@@ -491,7 +769,8 @@ levelInputs.forEach((input) => {
   });
 });
 
-compressBtn.addEventListener('click', () => void runCompression());
+compressBtn.addEventListener('click', () => void (state.batchMode ? runBatch() : runCompression()));
+zipBtn.addEventListener('click', () => void downloadZip());
 downloadBtn.addEventListener('click', downloadResult);
 againBtn.addEventListener('click', () => {
   resetResult();
@@ -601,6 +880,11 @@ onLanguageChange(() => {
   if (state.result) renderResult(state.result, false);
   compressLabel.textContent = state.busy ? t('btn.compressing') : t('btn.compress');
   previewer.setLabels({ rendering: t('preview.rendering'), failed: t('preview.failed') });
+  if (state.batchMode) {
+    updateBatchSummary();
+    state.batch.forEach(updateBatchRow);
+    renderBatchProgress();
+  }
 });
 
 compressLabel.textContent = t('btn.compress');

@@ -212,6 +212,12 @@ const en: Dict = {
   'shortcuts.help': 'Show shortcuts',
   'shortcuts.hint': 'Press ? anytime',
   'shortcuts.closeAria': 'Close',
+
+  'batch.summary': '{count} files · {size}',
+  'batch.downloadAll': 'Download all as ZIP',
+  'batch.queued': 'Queued',
+  'batch.failed': 'Failed',
+  'batch.zipEmpty': 'No compressed files yet.',
 };
 
 const hi: Dict = {
@@ -408,6 +414,12 @@ const hi: Dict = {
   'shortcuts.help': 'शॉर्टकट दिखाएँ',
   'shortcuts.hint': 'कभी भी ? दबाएँ',
   'shortcuts.closeAria': 'बंद करें',
+
+  'batch.summary': '{count} फ़ाइलें · {size}',
+  'batch.downloadAll': 'सब ZIP में डाउनलोड करें',
+  'batch.queued': 'कतार में',
+  'batch.failed': 'विफल',
+  'batch.zipEmpty': 'अभी कोई कम्प्रेस्ड फ़ाइल नहीं।',
 };
 
 const es: Dict = {
@@ -608,6 +620,12 @@ const es: Dict = {
   'shortcuts.help': 'Ver atajos',
   'shortcuts.hint': 'Pulsa ? en cualquier momento',
   'shortcuts.closeAria': 'Cerrar',
+
+  'batch.summary': '{count} archivos · {size}',
+  'batch.downloadAll': 'Descargar todo en ZIP',
+  'batch.queued': 'En cola',
+  'batch.failed': 'Falló',
+  'batch.zipEmpty': 'Aún no hay archivos comprimidos.',
 };
 
 const fr: Dict = {
@@ -809,6 +827,12 @@ const fr: Dict = {
   'shortcuts.help': 'Afficher les raccourcis',
   'shortcuts.hint': 'Appuyez sur ? à tout moment',
   'shortcuts.closeAria': 'Fermer',
+
+  'batch.summary': '{count} fichiers · {size}',
+  'batch.downloadAll': 'Tout télécharger en ZIP',
+  'batch.queued': 'En attente',
+  'batch.failed': 'Échec',
+  'batch.zipEmpty': 'Aucun fichier compressé pour l’instant.',
 };
 
 const de: Dict = {
@@ -1010,6 +1034,12 @@ const de: Dict = {
   'shortcuts.help': 'Kürzel anzeigen',
   'shortcuts.hint': 'Jederzeit ? drücken',
   'shortcuts.closeAria': 'Schließen',
+
+  'batch.summary': '{count} Dateien · {size}',
+  'batch.downloadAll': 'Alle als ZIP herunterladen',
+  'batch.queued': 'In Warteschlange',
+  'batch.failed': 'Fehlgeschlagen',
+  'batch.zipEmpty': 'Noch keine komprimierten Dateien.',
 };
 
 const pt: Dict = {
@@ -1211,6 +1241,12 @@ const pt: Dict = {
   'shortcuts.help': 'Ver atalhos',
   'shortcuts.hint': 'Pressione ? a qualquer momento',
   'shortcuts.closeAria': 'Fechar',
+
+  'batch.summary': '{count} arquivos · {size}',
+  'batch.downloadAll': 'Baixar tudo em ZIP',
+  'batch.queued': 'Na fila',
+  'batch.failed': 'Falhou',
+  'batch.zipEmpty': 'Ainda não há arquivos comprimidos.',
 };
 
 const ar: Dict = {
@@ -1409,6 +1445,12 @@ const ar: Dict = {
   'shortcuts.help': 'عرض الاختصارات',
   'shortcuts.hint': 'اضغط ? في أي وقت',
   'shortcuts.closeAria': 'إغلاق',
+
+  'batch.summary': '{count} ملفات · {size}',
+  'batch.downloadAll': 'تنزيل الكل بصيغة ZIP',
+  'batch.queued': 'في الانتظار',
+  'batch.failed': 'فشل',
+  'batch.zipEmpty': 'لا توجد ملفات مضغوطة بعد.',
 };
 
 const zh: Dict = {
@@ -1599,6 +1641,12 @@ const zh: Dict = {
   'shortcuts.help': '查看快捷键',
   'shortcuts.hint': '随时按 ?',
   'shortcuts.closeAria': '关闭',
+
+  'batch.summary': '{count} 个文件 · {size}',
+  'batch.downloadAll': '全部下载为 ZIP',
+  'batch.queued': '排队中',
+  'batch.failed': '失败',
+  'batch.zipEmpty': '还没有压缩好的文件。',
 };
 
 const DICTIONARIES: Partial<Record<LangCode, Dict>> = { en, hi, es, fr, de, pt, ar, zh };

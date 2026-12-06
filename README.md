@@ -7,6 +7,7 @@ No uploads, no accounts, no server: the file is read, re-rendered and rebuilt en
 ## Features
 
 - Drag-and-drop or browse upload (PDF, up to 100 MB)
+- Batch mode: select or drop several PDFs, watch per-file status and progress, download each result or all of them as a ZIP (processed sequentially to keep the browser responsive)
 - Exact target sizes plus four compression levels (Light, Balanced, Strong, Extreme)
 - Real compression, not placeholder results:
   - **Light / lossless pass** cleans document structure and metadata while keeping text selectable.
