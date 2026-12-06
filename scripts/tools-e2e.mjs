@@ -45,8 +45,8 @@ const check = (condition, label) => {
 
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
-  check(await page.locator('.tool-grid').isVisible(), 'tool grid hub page renders');
-  check(await page.locator('.tool-card').count() === 6, 'six tool cards visible');
+  check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
+  check(await page.locator('.tool-panel').count() === 6, 'six tool panels visible');
   await page.screenshot({ path: path.join(root, 'scripts', 'screenshots', '07-tools.png'), fullPage: true });
 } finally {
   await browser.close();
