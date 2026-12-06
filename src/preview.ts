@@ -1,0 +1,138 @@
+import * as pdfjs from 'pdfjs-dist';
+import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
+
+pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+
+export type PreviewView = 'original' | 'compressed';
+
+interface PreviewElements {
+  canvas: HTMLCanvasElement;
+  stage: HTMLElement;
+  loading: HTMLElement;
+  pageIndicator: HTMLElement;
+  prev: HTMLButtonElement;
+  next: HTMLButtonElement;
+}
+
+export class Previewer {
+  private elements: PreviewElements;
+  private docs = new Map<PreviewView, { doc: PDFDocumentProxy; task: PDFDocumentLoadingTask }>();
+  private active: PreviewView = 'original';
+  private page = 1;
+  private task: RenderTask | null = null;
+  private token = 0;
+  private resizeTimer: number | undefined;
+
+  constructor(elements: PreviewElements) {
+    this.elements = elements;
+    elements.prev.addEventListener('click', () => void this.go(-1));
+    elements.next.addEventListener('click', () => void this.go(1));
+
+    const observer = new ResizeObserver(() => {
+      window.clearTimeout(this.resizeTimer);
+      this.resizeTimer = window.setTimeout(() => void this.render(), 160);
+    });
+    observer.observe(elements.stage);
+  }
+
+  get hasDoc() {
+    return this.docs.size > 0;
+  }
+
+  async load(view: PreviewView, bytes: Uint8Array): Promise<number> {
+    const previous = this.docs.get(view);
+    if (previous) {
+      this.docs.delete(view);
+      void previous.task.destroy();
+    }
+    const task = pdfjs.getDocument({ data: bytes.slice() });
+    const doc = await task.promise;
+    this.docs.set(view, { doc, task });
+    if (view === this.active) {
+      this.page = 1;
+      await this.render();
+    }
+    return doc.numPages;
+  }
+
+  has(view: PreviewView) {
+    return this.docs.has(view);
+  }
+
+  async setView(view: PreviewView) {
+    if (!this.docs.has(view) || view === this.active) return;
+    this.active = view;
+    this.page = 1;
+    await this.render();
+  }
+
+  async go(delta: number) {
+    const doc = this.docs.get(this.active)?.doc;
+    if (!doc) return;
+    const next = this.page + delta;
+    if (next < 1 || next > doc.numPages) return;
+    this.page = next;
+    await this.render();
+  }
+
+  private updateNav() {
+    const doc = this.docs.get(this.active)?.doc;
+    const total = doc?.numPages ?? 1;
+    this.elements.pageIndicator.textContent = `${this.page} / ${total}`;
+    this.elements.prev.disabled = !doc || this.page <= 1;
+    this.elements.next.disabled = !doc || this.page >= total;
+  }
+
+  async render() {
+    const doc = this.docs.get(this.active)?.doc;
+    if (!doc) return;
+
+    const token = ++this.token;
+    this.task?.cancel();
+    this.elements.loading.textContent = 'Rendering page…';
+    this.elements.loading.classList.remove('hidden');
+
+    try {
+      const page = await doc.getPage(this.page);
+      if (token !== this.token) return;
+
+      const base = page.getViewport({ scale: 1 });
+      const available = Math.max(220, this.elements.stage.clientWidth - 48);
+      const scale = available / base.width;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const viewport = page.getViewport({ scale: scale * dpr });
+
+      const canvas = this.elements.canvas;
+      canvas.width = Math.max(1, Math.round(viewport.width));
+      canvas.height = Math.max(1, Math.round(viewport.height));
+      canvas.style.width = `${Math.round(viewport.width / dpr)}px`;
+      canvas.style.height = `${Math.round(viewport.height / dpr)}px`;
+
+      const context = canvas.getContext('2d', { alpha: false });
+      if (!context) return;
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+
+      this.task = page.render({ canvas, canvasContext: context, viewport });
+      await this.task.promise;
+      if (token === this.token) {
+        this.elements.loading.classList.add('hidden');
+        this.updateNav();
+      }
+      page.cleanup();
+    } catch (error) {
+      const name = (error as { name?: string })?.name;
+      if (name !== 'RenderingCancelledException' && token === this.token) {
+        this.elements.loading.textContent = 'This page could not be previewed.';
+      }
+    }
+  }
+
+  destroy() {
+    this.task?.cancel();
+    for (const entry of this.docs.values()) void entry.task.destroy();
+    this.docs.clear();
+    this.token++;
+  }
+}

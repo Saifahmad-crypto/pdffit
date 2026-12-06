@@ -1,0 +1,68 @@
+# PDFFit
+
+Make any PDF fit. PDFFit is a browser-side PDF compressor that can target an exact file size (100 KB, 200 KB, 500 KB, 1 MB, or a custom limit), preview the result, and report honestly what changed.
+
+No uploads, no accounts, no server: the file is read, re-rendered and rebuilt entirely in the browser.
+
+## Features
+
+- Drag-and-drop or browse upload (PDF, up to 100 MB)
+- Exact target sizes plus four compression levels (Light, Balanced, Strong, Extreme)
+- Real compression, not placeholder results:
+  - **Light / lossless pass** cleans document structure and metadata while keeping text selectable.
+  - **Raster pass** re-renders pages at a chosen resolution and re-encodes them as JPEG, then rebuilds a fresh PDF.
+  - **Smart target search** measures actual output size and iterates resolution and quality until the file fits (or reports the smallest achievable result).
+- Before/after size comparison and percentage saved
+- Preview of both the original and compressed PDF with page navigation
+- Download with a sensible `-pdffit.pdf` filename
+- Honest quality reporting: effective DPI, JPEG quality, and an explicit notice when text stops being selectable
+- Never returns a file larger than the original
+
+## How it works
+
+1. The PDF is parsed with [pdf.js](https://mozilla.github.io/pdf.js/).
+2. A lossless pass re-saves the document with [pdf-lib](https://pdf-lib.js.org/) using object streams and stripped metadata.
+3. If a target size is set and the lossless result is not enough, pages are rendered to canvas at a candidate DPI, encoded as JPEG, and embedded into a new PDF.
+4. The target search binary-searches JPEG quality at each DPI, measuring the real rebuilt PDF each pass. If the target still cannot be met, DPI is reduced and the search repeats.
+5. The smallest candidate is chosen, and the UI reports the actual size, settings and quality trade-offs.
+
+Everything runs locally. The only network request is loading the app itself.
+
+## Development
+
+```bash
+npm install
+npm run dev      # start Vite
+npm run build    # type-check and build to dist/
+npm run preview  # serve the production build
+```
+
+### Verification scripts
+
+These are development utilities and need a local Chrome install plus `playwright-core`:
+
+```bash
+npm run fixture   # generate test-fixtures/sample.pdf
+npm run test:e2e  # upload, compress to 200 KB, verify download and preview
+npm run screens   # capture UI screenshots into test-fixtures/screens/
+```
+
+Set `CHROME_PATH` if Chrome is not in the default Windows location.
+
+## Project structure
+
+```
+index.html           Markup and static UI
+src/main.ts          UI state, upload flow, compression orchestration
+src/compressor.ts    Lossless pass, rasterization, target-size search
+src/preview.ts       pdf.js preview with page navigation
+src/styles.css       Design system and responsive layout
+scripts/             Sample generation and browser verification
+```
+
+## Limitations
+
+- Raster compression flattens text, links and form fields into page images. The UI says so before you download.
+- Password-protected PDFs are not supported.
+- Some targets are physically unreachable at readable quality; PDFFit reports the smallest result honestly instead of pretending.
+- Very large or very complex documents can take a while because every candidate is actually rendered and measured.

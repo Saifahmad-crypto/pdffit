@@ -1,0 +1,27 @@
+{
+  "name": "pdffit",
+  "version": "1.0.0",
+  "description": "Browser-side PDF compressor that hits exact target sizes",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "fixture": "node scripts/make-sample.mjs",
+    "test:e2e": "node scripts/e2e.mjs",
+    "screens": "node scripts/visual.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "playwright-core": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "private": true
+}

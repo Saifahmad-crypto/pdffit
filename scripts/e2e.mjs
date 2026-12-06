@@ -1,0 +1,128 @@
+import { chromium } from 'playwright-core';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dist = path.join(root, 'dist');
+const chrome =
+  process.env.CHROME_PATH ?? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const sample = path.join(root, 'test-fixtures', 'sample.pdf');
+const outDir = path.join(root, 'test-fixtures', 'screens');
+
+const mime = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.mjs': 'text/javascript',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json',
+};
+
+const server = http.createServer((req, res) => {
+  const urlPath = decodeURIComponent((req.url ?? '/').split('?')[0]);
+  let file = path.join(dist, urlPath === '/' ? 'index.html' : urlPath);
+  if (!file.startsWith(dist) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    file = path.join(dist, 'index.html');
+  }
+  res.setHeader('Content-Type', mime[path.extname(file)] ?? 'application/octet-stream');
+  fs.createReadStream(file).pipe(res);
+});
+
+await new Promise((resolve) => server.listen(4173, resolve));
+fs.mkdirSync(outDir, { recursive: true });
+
+const browser = await chromium.launch({ executablePath: chrome, headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+
+const consoleErrors = [];
+const requestedOrigins = new Set();
+page.on('request', (request) => requestedOrigins.add(new URL(request.url()).origin));
+page.on('console', (message) => {
+  if (message.type() === 'error') consoleErrors.push(message.text());
+});
+page.on('pageerror', (error) => consoleErrors.push(`pageerror: ${error.message}`));
+
+const check = (condition, label) => {
+  if (!condition) throw new Error(`FAILED: ${label}`);
+  console.log(`ok: ${label}`);
+};
+
+try {
+  await page.goto('http://localhost:4173/', { waitUntil: 'networkidle' });
+  await page.screenshot({ path: path.join(outDir, '01-hero.png'), fullPage: true });
+  check(await page.locator('h1').isVisible(), 'hero renders');
+
+  await page.setInputFiles('#file-input', sample);
+  await page.locator('#workspace').waitFor({ state: 'visible', timeout: 20000 });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: path.join(outDir, '02-workspace.png'), fullPage: true });
+  check((await page.locator('#file-sub').textContent())?.includes('3 pages'), 'page count detected');
+
+  await page.locator('.chip[data-target="204800"]').click();
+  await page.locator('#compress-btn').click();
+  await page.locator('#result').waitFor({ state: 'visible', timeout: 300000 });
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: path.join(outDir, '03-result.png'), fullPage: true });
+
+  const before = await page.locator('#before-size').textContent();
+  const after = await page.locator('#after-size').textContent();
+  const note = await page.locator('#quality-note').textContent();
+  const pill = await page.locator('#quality-pill').textContent();
+  console.log({ before, after, pill, note });
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#download-btn').click();
+  const download = await downloadPromise;
+  const saved = path.join(outDir, 'downloaded.pdf');
+  await download.saveAs(saved);
+  const downloadedBytes = fs.statSync(saved).size;
+  check(downloadedBytes <= 204800, `downloaded file fits 200 KB target (${downloadedBytes} bytes)`);
+  check(download.suggestedFilename().includes('sample-pdffit.pdf'), 'download filename is sensible');
+
+  await page.locator('#tab-compressed').click();
+  await page.waitForTimeout(1500);
+  const canvasWidth = await page.locator('#preview-canvas').evaluate((canvas) => canvas.width);
+  check(canvasWidth > 0, 'compressed preview renders');
+
+  // Level-based compression (lossless path)
+  await page.locator('#again-btn').click();
+  await page.locator('.level-card', { hasText: 'Light' }).click();
+  await page.locator('#compress-btn').click();
+  await page.locator('#result').waitFor({ state: 'visible', timeout: 120000 });
+  const lightPill = await page.locator('#quality-pill').textContent();
+  const lightAfter = await page.locator('#after-size').textContent();
+  console.log({ lightPill, lightAfter });
+  check(lightAfter !== '—', 'light level produces a result');
+
+  // Dark mode toggle + persistence
+  const themeBefore = await page.evaluate(() => document.documentElement.dataset.theme);
+  await page.locator('#theme-toggle').click();
+  const themeAfter = await page.evaluate(() => document.documentElement.dataset.theme);
+  check(themeBefore !== themeAfter, `theme toggles (${themeBefore} -> ${themeAfter})`);
+  await page.reload({ waitUntil: 'networkidle' });
+  const themePersisted = await page.evaluate(() => document.documentElement.dataset.theme);
+  check(themePersisted === themeAfter, 'theme choice persists after reload');
+  await page.setInputFiles('#file-input', sample);
+  await page.locator('#workspace').waitFor({ state: 'visible', timeout: 20000 });
+
+  // Mobile layout pass
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(500);
+  const overflows = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth + 1,
+  );
+  check(!overflows, 'mobile layout has no horizontal overflow');
+  await page.screenshot({ path: path.join(outDir, '04-mobile.png'), fullPage: true });
+
+  check(
+    [...requestedOrigins].every((origin) => origin === 'http://localhost:4173'),
+    `all requests stay local (${[...requestedOrigins].join(', ')})`,
+  );
+  check(consoleErrors.length === 0, `no console errors (${consoleErrors.join(' | ')})`);
+  console.log('\nAll checks passed.');
+} finally {
+  await browser.close();
+  server.close();
+}
