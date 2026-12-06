@@ -17,6 +17,9 @@ No uploads, no accounts, no server: the file is read, re-rendered and rebuilt en
 - Download with a sensible `-pdffit.pdf` filename
 - Honest quality reporting: effective DPI, JPEG quality, and an explicit notice when text stops being selectable
 - Never returns a file larger than the original
+- Multi-page site (compressor, About, Privacy, FAQ) with shared navigation
+- Eight UI languages (English, Hindi, Spanish, French, German, Portuguese, Arabic with RTL, Chinese) with automatic detection and a header switcher
+- Dark mode, keyboard shortcuts, skeleton loading, and on-page SEO with Open Graph tags, structured data, robots.txt and a sitemap
 
 ## How it works
 
@@ -52,12 +55,19 @@ Set `CHROME_PATH` if Chrome is not in the default Windows location.
 ## Project structure
 
 ```
-index.html           Markup and static UI
-src/main.ts          UI state, upload flow, compression orchestration
+index.html           Compressor page with SEO content
+about.html           About page
+privacy.html         Privacy page
+faq.html             FAQ page
+vercel.json          Deployment config (clean URLs)
+src/site.ts          Shared bootstrap: theme, language switcher, page title
+src/i18n.ts          Translation dictionaries and helpers
+src/main.ts          Compressor UI state, upload flow, compression orchestration
 src/compressor.ts    Lossless pass, rasterization, target-size search
 src/preview.ts       pdf.js preview with page navigation
 src/styles.css       Design system and responsive layout
-scripts/             Sample generation and browser verification
+public/              Icons, OG image, manifest, robots.txt, sitemap.xml
+scripts/             Sample/icon generation and browser verification
 ```
 
 ## Limitations

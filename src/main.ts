@@ -48,6 +48,9 @@ const downloadBtn = $<HTMLButtonElement>('download-btn');
 const againBtn = $('again-btn');
 const tabOriginal = $<HTMLButtonElement>('tab-original');
 const tabCompressed = $<HTMLButtonElement>('tab-compressed');
+const shortcutBtn = $<HTMLButtonElement>('shortcut-btn');
+const shortcutBackdrop = $('shortcut-backdrop');
+const shortcutClose = $<HTMLButtonElement>('shortcut-close');
 const previewStage = $('preview-stage');
 const previewCanvas = $<HTMLCanvasElement>('preview-canvas');
 const previewLoading = $('preview-loading');
@@ -501,6 +504,91 @@ removeFileBtn.addEventListener('click', resetAll);
 tabOriginal.addEventListener('click', () => setView('original'));
 tabCompressed.addEventListener('click', () => {
   if (!tabCompressed.disabled) setView('compressed');
+});
+
+// Keyboard shortcuts
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+document.querySelectorAll<HTMLElement>('[data-mod-key]').forEach((element) => {
+  element.textContent = isMac ? '⌘' : 'Ctrl';
+});
+
+function shortcutsOpen(): boolean {
+  return !shortcutBackdrop.classList.contains('hidden');
+}
+
+function openShortcuts() {
+  shortcutBackdrop.classList.remove('hidden');
+  document.body.classList.add('has-dialog');
+  shortcutClose.focus();
+}
+
+function closeShortcuts(restoreFocus = true) {
+  if (!shortcutsOpen()) return;
+  shortcutBackdrop.classList.add('hidden');
+  document.body.classList.remove('has-dialog');
+  if (restoreFocus) shortcutBtn.focus();
+}
+
+shortcutBtn.addEventListener('click', openShortcuts);
+shortcutClose.addEventListener('click', () => closeShortcuts());
+shortcutBackdrop.addEventListener('click', (event) => {
+  if (event.target === shortcutBackdrop) closeShortcuts();
+});
+
+document.addEventListener('keydown', (event) => {
+  const target = event.target as HTMLElement;
+  const typing = target.matches('input, select, textarea') || target.isContentEditable;
+  const mod = event.ctrlKey || event.metaKey;
+  const workspaceOpen = !workspace.classList.contains('hidden');
+
+  if (event.key === 'Escape') {
+    if (shortcutsOpen()) {
+      event.preventDefault();
+      closeShortcuts();
+      return;
+    }
+    if (workspaceOpen && !state.busy) resetAll();
+    return;
+  }
+
+  if (!typing && !mod && (event.key === '?' || (event.key === '/' && event.shiftKey))) {
+    event.preventDefault();
+    if (shortcutsOpen()) closeShortcuts(false);
+    else openShortcuts();
+    return;
+  }
+
+  if (mod && !typing && event.key.toLowerCase() === 'o') {
+    event.preventDefault();
+    fileInput.click();
+    return;
+  }
+
+  if (mod && event.key === 'Enter') {
+    if (workspaceOpen && !compressBtn.disabled) {
+      event.preventDefault();
+      compressBtn.click();
+    }
+    return;
+  }
+
+  if (mod && !typing && event.key.toLowerCase() === 's') {
+    if (state.result) {
+      event.preventDefault();
+      downloadResult();
+    }
+    return;
+  }
+
+  if (!typing && !mod && !shortcutsOpen() && workspaceOpen) {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      prevPage.click();
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      nextPage.click();
+    }
+  }
 });
 
 // Keep dynamically rendered text in sync with the active language.

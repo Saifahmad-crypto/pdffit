@@ -20,7 +20,7 @@ export const LANGUAGES: LanguageMeta[] = [
 type Dict = Record<string, string>;
 
 const en: Dict = {
-  'meta.home.title': 'PDFFit — Make any PDF fit.',
+  'meta.home.title': 'PDFFit — Free Online PDF Compressor | Reduce PDF File Size',
   'meta.home.description':
     'PDFFit compresses PDFs to an exact target size, entirely in your browser. No uploads, no accounts.',
   'meta.about.title': 'About — PDFFit',
@@ -201,6 +201,17 @@ const en: Dict = {
   'faq.a4': 'Standard PDF files up to 100 MB. Password-protected PDFs must be unlocked first.',
   'faq.q5': 'Is it free?',
   'faq.a5': 'Yes. There are no accounts, uploads, or paid limits.',
+
+  'shortcuts.title': 'Keyboard shortcuts',
+  'shortcuts.aria': 'Keyboard shortcuts',
+  'shortcuts.open': 'Open a file',
+  'shortcuts.compress': 'Compress',
+  'shortcuts.download': 'Download result',
+  'shortcuts.pages': 'Preview pages',
+  'shortcuts.esc': 'Close or start over',
+  'shortcuts.help': 'Show shortcuts',
+  'shortcuts.hint': 'Press ? anytime',
+  'shortcuts.closeAria': 'Close',
 };
 
 const hi: Dict = {
@@ -386,6 +397,17 @@ const hi: Dict = {
   'faq.a4': '100 MB तक की सामान्य PDF फ़ाइलें। पासवर्ड वाली PDF पहले अनलॉक करनी होंगी।',
   'faq.q5': 'क्या यह मुफ़्त है?',
   'faq.a5': 'हाँ। कोई अकाउंट, अपलोड या पैसे की लिमिट नहीं।',
+
+  'shortcuts.title': 'कीबोर्ड शॉर्टकट',
+  'shortcuts.aria': 'कीबोर्ड शॉर्टकट',
+  'shortcuts.open': 'फ़ाइल खोलें',
+  'shortcuts.compress': 'कम्प्रेस करें',
+  'shortcuts.download': 'नतीजा डाउनलोड करें',
+  'shortcuts.pages': 'पेज देखें',
+  'shortcuts.esc': 'बंद करें या नई शुरुआत',
+  'shortcuts.help': 'शॉर्टकट दिखाएँ',
+  'shortcuts.hint': 'कभी भी ? दबाएँ',
+  'shortcuts.closeAria': 'बंद करें',
 };
 
 const es: Dict = {
@@ -575,6 +597,17 @@ const es: Dict = {
     'Archivos PDF estándar de hasta 100 MB. Los PDF con contraseña deben desbloquearse primero.',
   'faq.q5': '¿Es gratis?',
   'faq.a5': 'Sí. No hay cuentas, subidas ni límites de pago.',
+
+  'shortcuts.title': 'Atajos de teclado',
+  'shortcuts.aria': 'Atajos de teclado',
+  'shortcuts.open': 'Abrir un archivo',
+  'shortcuts.compress': 'Comprimir',
+  'shortcuts.download': 'Descargar resultado',
+  'shortcuts.pages': 'Ver páginas',
+  'shortcuts.esc': 'Cerrar o empezar de nuevo',
+  'shortcuts.help': 'Ver atajos',
+  'shortcuts.hint': 'Pulsa ? en cualquier momento',
+  'shortcuts.closeAria': 'Cerrar',
 };
 
 const fr: Dict = {
@@ -765,6 +798,17 @@ const fr: Dict = {
     'Les PDF standards jusqu’à 100 MB. Les PDF protégés par mot de passe doivent d’abord être déverrouillés.',
   'faq.q5': 'Est-ce gratuit ?',
   'faq.a5': 'Oui. Aucun compte, aucun envoi, aucune limite payante.',
+
+  'shortcuts.title': 'Raccourcis clavier',
+  'shortcuts.aria': 'Raccourcis clavier',
+  'shortcuts.open': 'Ouvrir un fichier',
+  'shortcuts.compress': 'Compresser',
+  'shortcuts.download': 'Télécharger le résultat',
+  'shortcuts.pages': 'Parcourir les pages',
+  'shortcuts.esc': 'Fermer ou recommencer',
+  'shortcuts.help': 'Afficher les raccourcis',
+  'shortcuts.hint': 'Appuyez sur ? à tout moment',
+  'shortcuts.closeAria': 'Fermer',
 };
 
 const de: Dict = {
@@ -955,6 +999,17 @@ const de: Dict = {
     'Standard-PDFs bis 100 MB. Passwortgeschützte PDFs müssen zuerst entsperrt werden.',
   'faq.q5': 'Ist es kostenlos?',
   'faq.a5': 'Ja. Es gibt keine Konten, Uploads oder bezahlten Limits.',
+
+  'shortcuts.title': 'Tastenkürzel',
+  'shortcuts.aria': 'Tastenkürzel',
+  'shortcuts.open': 'Datei öffnen',
+  'shortcuts.compress': 'Komprimieren',
+  'shortcuts.download': 'Ergebnis herunterladen',
+  'shortcuts.pages': 'Seiten ansehen',
+  'shortcuts.esc': 'Schließen oder neu starten',
+  'shortcuts.help': 'Kürzel anzeigen',
+  'shortcuts.hint': 'Jederzeit ? drücken',
+  'shortcuts.closeAria': 'Schließen',
 };
 
 const pt: Dict = {
@@ -1145,6 +1200,17 @@ const pt: Dict = {
     'Arquivos PDF padrão de até 100 MB. PDFs com senha precisam ser desbloqueados primeiro.',
   'faq.q5': 'É grátis?',
   'faq.a5': 'Sim. Não há contas, uploads ou limites pagos.',
+
+  'shortcuts.title': 'Atalhos de teclado',
+  'shortcuts.aria': 'Atalhos de teclado',
+  'shortcuts.open': 'Abrir um arquivo',
+  'shortcuts.compress': 'Comprimir',
+  'shortcuts.download': 'Baixar resultado',
+  'shortcuts.pages': 'Ver páginas',
+  'shortcuts.esc': 'Fechar ou recomeçar',
+  'shortcuts.help': 'Ver atalhos',
+  'shortcuts.hint': 'Pressione ? a qualquer momento',
+  'shortcuts.closeAria': 'Fechar',
 };
 
 const ar: Dict = {
@@ -1332,6 +1398,17 @@ const ar: Dict = {
     'ملفات PDF العادية حتى 100 MB. يجب فتح ملفات PDF المحمية بكلمة مرور أولًا.',
   'faq.q5': 'هل هي مجانية؟',
   'faq.a5': 'نعم. لا حسابات ولا رفع ولا حدود مدفوعة.',
+
+  'shortcuts.title': 'اختصارات لوحة المفاتيح',
+  'shortcuts.aria': 'اختصارات لوحة المفاتيح',
+  'shortcuts.open': 'فتح ملف',
+  'shortcuts.compress': 'ضغط',
+  'shortcuts.download': 'تنزيل النتيجة',
+  'shortcuts.pages': 'التنقل بين الصفحات',
+  'shortcuts.esc': 'إغلاق أو البدء من جديد',
+  'shortcuts.help': 'عرض الاختصارات',
+  'shortcuts.hint': 'اضغط ? في أي وقت',
+  'shortcuts.closeAria': 'إغلاق',
 };
 
 const zh: Dict = {
@@ -1511,6 +1588,17 @@ const zh: Dict = {
   'faq.a4': '最大 100 MB 的标准 PDF。受密码保护的 PDF 需要先解锁。',
   'faq.q5': '免费吗？',
   'faq.a5': '是的。没有账户、上传或付费限制。',
+
+  'shortcuts.title': '键盘快捷键',
+  'shortcuts.aria': '键盘快捷键',
+  'shortcuts.open': '打开文件',
+  'shortcuts.compress': '压缩',
+  'shortcuts.download': '下载结果',
+  'shortcuts.pages': '浏览页面',
+  'shortcuts.esc': '关闭或重新开始',
+  'shortcuts.help': '查看快捷键',
+  'shortcuts.hint': '随时按 ?',
+  'shortcuts.closeAria': '关闭',
 };
 
 const DICTIONARIES: Partial<Record<LangCode, Dict>> = { en, hi, es, fr, de, pt, ar, zh };

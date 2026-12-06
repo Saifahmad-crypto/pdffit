@@ -8,7 +8,7 @@ const chrome =
   process.env.CHROME_PATH ?? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const svg = fs.readFileSync(path.join(publicDir, 'favicon.svg'), 'utf8');
 
-const pngSizes = [16, 32, 48, 180, 192, 512];
+const pngSizes = [16, 32, 48, 96, 180, 192, 512];
 
 const browser = await chromium.launch({ executablePath: chrome, headless: true });
 const page = await browser.newPage({ deviceScaleFactor: 1 });
@@ -32,7 +32,12 @@ const pngs = new Map();
 for (const size of pngSizes) {
   const buffer = await renderPng(size);
   pngs.set(size, buffer);
-  const name = size === 180 ? 'apple-touch-icon.png' : `icon-${size}.png`;
+  const name =
+    size === 180
+      ? 'apple-touch-icon.png'
+      : size === 96
+        ? 'favicon-96x96.png'
+        : `icon-${size}.png`;
   fs.writeFileSync(path.join(publicDir, name), buffer);
   console.log(`wrote ${name} (${buffer.length} bytes)`);
 }

@@ -74,8 +74,32 @@ try {
   await page.screenshot({ path: path.join(outDir, '02-workspace.png'), fullPage: true });
   check((await page.locator('#file-sub').textContent())?.includes('3 pages'), 'page count detected');
 
+  // Keyboard shortcuts
+  await page.keyboard.press('?');
+  await page.locator('#shortcut-backdrop:not(.hidden)').waitFor({ state: 'visible', timeout: 5000 });
+  check(true, '? opens the shortcut dialog');
+  await page.screenshot({ path: path.join(outDir, '05-shortcuts.png') });
+  await page.keyboard.press('Escape');
+  check(
+    await page.locator('#shortcut-backdrop').evaluate((el) => el.classList.contains('hidden')),
+    'Escape closes the shortcut dialog',
+  );
+
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(
+    () => document.getElementById('page-indicator')?.textContent?.trim().startsWith('2'),
+    { timeout: 5000 },
+  );
+  check(true, 'ArrowRight goes to the next preview page');
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForFunction(
+    () => document.getElementById('page-indicator')?.textContent?.trim().startsWith('1'),
+    { timeout: 5000 },
+  );
+  check(true, 'ArrowLeft goes back a page');
+
   await page.locator('.chip[data-target="204800"]').click();
-  await page.locator('#compress-btn').click();
+  await page.keyboard.press('Control+Enter');
   await page.locator('#result').waitFor({ state: 'visible', timeout: 300000 });
   await page.waitForTimeout(700);
   await page.screenshot({ path: path.join(outDir, '03-result.png'), fullPage: true });
@@ -87,7 +111,7 @@ try {
   console.log({ before, after, pill, note });
 
   const downloadPromise = page.waitForEvent('download');
-  await page.locator('#download-btn').click();
+  await page.keyboard.press('Control+S');
   const download = await downloadPromise;
   const saved = path.join(outDir, 'downloaded.pdf');
   await download.saveAs(saved);

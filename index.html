@@ -5,8 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="PDFFit compresses PDFs to an exact target size, entirely in your browser. No uploads, no accounts."
+      content="PDFFit is a free online PDF compressor that reduces PDF file size to an exact target, right in your browser. No uploads, no accounts."
     />
+    <meta
+      name="keywords"
+      content="PDFFit, pdf compressor, file compressor, free pdf compressor, adobe pdf compressor, pdf compressor free, online pdf compressor, compressor pdf, ilovepdf online pdf compressor, free file compressor, adobe free pdf compressor, pdf resizer, how to reduce pdf file size, reduce pdf size, reduce file size"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="PDFFit" />
     <meta name="theme-color" content="#fafafa" />
     <script>
       (function () {
@@ -24,10 +30,65 @@
         }
       })();
     </script>
-    <title>PDFFit — Make any PDF fit.</title>
-    <link rel="icon" href="./favicon.ico?v=2" sizes="48x48" />
-    <link rel="icon" href="./favicon.svg?v=2" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2" />
+    <title>PDFFit — Free Online PDF Compressor | Reduce PDF File Size</title>
+    <link rel="canonical" href="https://pdffit.vercel.app/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PDFFit" />
+    <meta property="og:title" content="PDFFit — Free Online PDF Compressor" />
+    <meta
+      property="og:description"
+      content="Compress PDF files for free to an exact target size in your browser. Reduce PDF size without uploads, accounts or watermarks."
+    />
+    <meta property="og:url" content="https://pdffit.vercel.app/" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PDFFit - free online PDF compressor: Make any PDF fit." />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PDFFit — Free Online PDF Compressor" />
+    <meta
+      name="twitter:description"
+      content="Compress PDF files for free to an exact target size in your browser. No uploads, no accounts."
+    />
+    <meta name="twitter:image" content="https://pdffit.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="PDFFit - free online PDF compressor" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "PDFFit",
+        "url": "https://pdffit.vercel.app/",
+        "description": "Free online PDF compressor that reduces PDF file size to an exact target size, entirely in the browser.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": true,
+        "inLanguage": "en",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": [
+          "Compress PDF to an exact target size",
+          "Free online PDF compressor",
+          "PDF resizer with custom size limits",
+          "Multiple compression levels",
+          "Private browser-side processing with no uploads",
+          "PDF preview before download"
+        ],
+        "sameAs": ["https://github.com/Saifahmad-crypto/pdffit"]
+      }
+    </script>
+
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <meta name="apple-mobile-web-app-title" content="PDFFit" />
     <link rel="manifest" href="./site.webmanifest" />
   </head>
   <body data-page="home">
@@ -63,7 +124,13 @@
             </svg>
             <select id="lang-select" aria-label="Language" data-i18n-attr="aria-label:lang.label"></select>
           </span>
-          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode">
+          <button class="header-btn shortcut-btn" id="shortcut-btn" type="button" aria-label="Keyboard shortcuts" data-i18n-attr="aria-label:shortcuts.aria">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="1.5" y="4" width="13" height="8" rx="1.8" stroke="currentColor" stroke-width="1.3" />
+              <path d="M4 6.5h1M7 6.5h1M10 6.5h1M4 9.5h1M10 9.5h1M6 9.5h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="header-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode">
             <svg class="icon-moon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
@@ -312,6 +379,104 @@
             <p data-i18n="features.honest.desc">See the exact before and after size, the settings used, and what happened to text quality.</p>
           </div>
         </section>
+
+        <section class="page home-seo" dir="ltr" lang="en" aria-label="About PDFFit">
+          <div class="prose">
+            <h2>Free online PDF compressor</h2>
+            <p>
+              PDFFit is a free online PDF compressor that makes large documents smaller without
+              sending them anywhere. Whether you need to email a report, upload a form to a portal
+              with a strict size limit, or archive scans, PDFFit reduces PDF file size in your
+              browser and tells you honestly what changed. It doubles as a PDF resizer: pick a
+              target such as 100 KB, 200 KB, 500 KB, 1 MB or any custom limit, and the tool searches
+              resolution and quality until your document fits. The file is never uploaded to a
+              server, so compression is just as private as it is fast.
+            </p>
+
+            <h2>How to reduce PDF file size</h2>
+            <ol>
+              <li>
+                <strong>Add your file.</strong> Drop a PDF into the box above or press Ctrl+O.
+                Files up to 100 MB are supported.
+              </li>
+              <li>
+                <strong>Choose a target or a level.</strong> Select a target size for automatic
+                compression, or pick Light, Balanced, Strong or Extreme.
+              </li>
+              <li>
+                <strong>Compare and download.</strong> Preview the pages, check the before and
+                after size, then download the result.
+              </li>
+            </ol>
+
+            <h2>A PDF compressor that hits an exact target</h2>
+            <p>
+              Most compressors offer a vague low, medium or high setting. PDFFit searches
+              resolution and JPEG quality, measuring the real output on every pass, so the file
+              fits a limit like 200 KB instead of guessing. If a target is impossible without
+              destroying the document, PDFFit says so and gives you the smallest version it found.
+            </p>
+
+            <h2>Free file compressor with no uploads</h2>
+            <p>
+              PDFFit is a free file compressor for PDFs that runs entirely on your device. Your
+              document never leaves your browser, which matters for contracts, invoices, medical
+              records and ID documents. There is no account, no watermark, no daily limit and no
+              queue. It is a practical alternative to desktop software and to services that upload
+              your files to a server.
+            </p>
+
+            <h2>No install, no account</h2>
+            <p>
+              There is nothing to install and nothing to sign up for. Open the page, compress your
+              PDF, and close the tab. If you are offline after the page has loaded, the compressor
+              still works, which is useful on planes or restricted networks.
+            </p>
+
+            <h2>Text-safe or smallest possible?</h2>
+            <p>
+              Light cleans structure and metadata and keeps text selectable. Balanced re-renders
+              pages at 150 DPI for a large reduction at readable quality. Strong uses 110 DPI for
+              smaller files. Extreme uses 72 DPI for the smallest output, best for strict limits
+              rather than fine print. When pages are re-rendered, text, links and form fields are
+              flattened into images, and PDFFit warns you before you download.
+            </p>
+
+            <h2>Who it helps</h2>
+            <p>
+              Students squeezing assignments under upload limits, offices preparing documents for
+              email, freelancers sending portfolios, developers testing generated PDFs, and anyone
+              tired of "file too large" errors. Because everything runs locally, it also works for
+              confidential documents that should never be sent to a third-party website.
+            </p>
+
+            <h2>Frequently asked</h2>
+            <h3>Can I reduce PDF size without losing quality?</h3>
+            <p>
+              Yes, to a point. Light compression only cleans structure. For image-heavy files,
+              choose the largest target that still fits your limit so PDFFit can keep the highest
+              possible resolution.
+            </p>
+            <h3>Is PDFFit really free?</h3>
+            <p>
+              Yes. No account, no payment and no hidden limit. The tool runs in your browser, so
+              there are no server costs to pass on.
+            </p>
+            <h3>Does it work on mobile?</h3>
+            <p>
+              Yes. The interface is responsive, and compression runs in the browser on phones and
+              tablets as well as on desktops. Drag and drop becomes a simple file picker there.
+            </p>
+
+            <h2>Made to be honest</h2>
+            <p>
+              No fake numbers and no "optimized" file that is larger than the original. PDFFit
+              never returns a bigger file, reports the exact DPI and quality it used, and keeps
+              working offline once the page has loaded. Drop a PDF above to get started, or read
+              the <a href="./faq.html">FAQ</a> and <a href="./about.html">how PDFFit works</a>.
+            </p>
+          </div>
+        </section>
       </main>
 
       <footer class="site-footer">
@@ -321,6 +486,43 @@
         <span class="footer-spacer"></span>
         <span class="mono" data-i18n="footer.mono">no uploads / no accounts</span>
       </footer>
+    </div>
+    <div class="shortcut-backdrop hidden" id="shortcut-backdrop">
+      <div class="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title">
+        <div class="shortcut-head">
+          <h2 id="shortcut-title" data-i18n="shortcuts.title">Keyboard shortcuts</h2>
+          <button class="icon-btn" id="shortcut-close" type="button" aria-label="Close" data-i18n-attr="aria-label:shortcuts.closeAria">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+          </button>
+        </div>
+        <dl class="shortcut-list">
+          <div class="shortcut-row">
+            <dt class="shortcut-keys"><kbd data-mod-key>Ctrl</kbd><kbd>O</kbd></dt>
+            <dd data-i18n="shortcuts.open">Open a file</dd>
+          </div>
+          <div class="shortcut-row">
+            <dt class="shortcut-keys"><kbd data-mod-key>Ctrl</kbd><kbd>Enter</kbd></dt>
+            <dd data-i18n="shortcuts.compress">Compress</dd>
+          </div>
+          <div class="shortcut-row">
+            <dt class="shortcut-keys"><kbd data-mod-key>Ctrl</kbd><kbd>S</kbd></dt>
+            <dd data-i18n="shortcuts.download">Download result</dd>
+          </div>
+          <div class="shortcut-row">
+            <dt class="shortcut-keys"><kbd>←</kbd><kbd>→</kbd></dt>
+            <dd data-i18n="shortcuts.pages">Preview pages</dd>
+          </div>
+          <div class="shortcut-row">
+            <dt class="shortcut-keys"><kbd>Esc</kbd></dt>
+            <dd data-i18n="shortcuts.esc">Close or start over</dd>
+          </div>
+          <div class="shortcut-row">
+            <dt class="shortcut-keys"><kbd>?</kbd></dt>
+            <dd data-i18n="shortcuts.help">Show shortcuts</dd>
+          </div>
+        </dl>
+        <p class="shortcut-hint" data-i18n="shortcuts.hint">Press ? anytime</p>
+      </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
