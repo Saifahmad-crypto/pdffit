@@ -4,6 +4,47 @@ import JSZip from 'jszip';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
+import zlib from 'node:zlib';
+
+function crc32(buffer) {
+  let crc = 0xffffffff;
+  for (let i = 0; i < buffer.length; i++) {
+    crc ^= buffer[i];
+    for (let bit = 0; bit < 8; bit++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type, data) {
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  const typeBuffer = Buffer.from(type, 'ascii');
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(Buffer.concat([typeBuffer, data])));
+  return Buffer.concat([length, typeBuffer, data, crc]);
+}
+
+function noisyPng(width, height) {
+  const raw = Buffer.alloc((width * 3 + 1) * height);
+  const pixels = crypto.randomBytes(width * height * 3);
+  for (let y = 0; y < height; y++) {
+    const row = y * (width * 3 + 1);
+    raw[row] = 0;
+    pixels.copy(raw, row + 1, y * width * 3, (y + 1) * width * 3);
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 2;
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    pngChunk('IHDR', ihdr),
+    pngChunk('IDAT', zlib.deflateSync(raw, { level: 1 })),
+    pngChunk('IEND', Buffer.alloc(0)),
+  ]);
+}
 
 const root = path.resolve('.');
 const dist = path.join(root, 'dist');
@@ -54,7 +95,7 @@ const base = 'http://localhost:4179';
 
 try {
   await page.goto(`${base}/tools.html`, { waitUntil: 'networkidle' });
-  check((await page.locator('.tool-tab').count()) === 3, 'three tool tabs render');
+  check((await page.locator('.tool-tab').count()) === 5, 'five tool tabs render');
   await page.screenshot({ path: path.join(outDir, '07-tools.png'), fullPage: true });
 
   // --- Merge ---
@@ -124,6 +165,79 @@ try {
   check(edited.getPage(1).getRotation().angle === 90, 'rotated page kept its 90° rotation');
 
   await page.screenshot({ path: path.join(outDir, '08-pages-tool.png'), fullPage: true });
+
+  // --- Images to PDF ---
+  const noisePath = path.join(root, 'test-fixtures', 'noise.png');
+  fs.writeFileSync(noisePath, noisyPng(900, 1200));
+  const iconPath = path.join(root, 'public', 'icon-512.png');
+
+  await page.locator('#tab-img2pdf').click();
+  await page.setInputFiles('#imgpdf-input', [iconPath, noisePath]);
+  await page.waitForFunction(
+    () => document.querySelectorAll('#imgpdf-list .merge-item').length === 2,
+  );
+  check(true, 'two images listed');
+  await page.locator('#imgpdf-page-size').selectOption('a4');
+  await page.locator('#imgpdf-margin').fill('10');
+  await page.locator('#imgpdf-btn').click();
+  await page.locator('#imgpdf-result:not(.hidden)').waitFor({ timeout: 60000 });
+  const imgPdfDownload = page.waitForEvent('download');
+  await page.locator('#imgpdf-download').click();
+  const imgPdfPath = path.join(outDir, 'images.pdf');
+  await (await imgPdfDownload).saveAs(imgPdfPath);
+  const imgPdfBytes = fs.readFileSync(imgPdfPath);
+  const imgPdf = await PDFDocument.load(imgPdfBytes);
+  check(imgPdf.getPageCount() === 2, `images PDF has 2 pages (${imgPdf.getPageCount()})`);
+  const { width, height } = imgPdf.getPage(0).getSize();
+  check(
+    Math.abs(Math.min(width, height) - 595.28) < 1 && Math.abs(Math.max(width, height) - 841.89) < 1,
+    `A4 page size (${Math.round(width)}x${Math.round(height)})`,
+  );
+
+  await page.locator('#imgpdf-chips .chip[data-target="204800"]').click();
+  await page.locator('#imgpdf-compress-btn').click();
+  await page.waitForFunction(
+    () => (document.getElementById('imgpdf-compress-note')?.textContent?.length ?? 0) > 0,
+    { timeout: 300000 },
+  );
+  console.log('compress note:', await page.locator('#imgpdf-compress-note').textContent());
+  const compressedDownload = page.waitForEvent('download');
+  await page.locator('#imgpdf-download').click();
+  const compressedPath = path.join(outDir, 'images-compressed.pdf');
+  await (await compressedDownload).saveAs(compressedPath);
+  const compressedBytes = fs.readFileSync(compressedPath);
+  await PDFDocument.load(compressedBytes);
+  check(
+    compressedBytes.length < imgPdfBytes.length,
+    `compressed result is smaller (${imgPdfBytes.length} -> ${compressedBytes.length})`,
+  );
+
+  // --- PDF to images ---
+  await page.locator('#tab-pdf2img').click();
+  await page.setInputFiles('#pdf2img-input', sample);
+  await page.locator('#pdf2img-file:not(.hidden)').waitFor({ timeout: 30000 });
+  await page.locator('#pdf2img-format').selectOption('png');
+  await page.locator('#pdf2img-dpi').selectOption('72');
+  await page.locator('#pdf2img-btn').click();
+  await page.waitForFunction(
+    () => document.querySelectorAll('#pdf2img-list .image-card').length === 3,
+    { timeout: 120000 },
+  );
+  check(true, 'three page images exported');
+
+  const imgZipDownload = page.waitForEvent('download');
+  await page.locator('#pdf2img-zip').click();
+  const imgZipPath = path.join(outDir, 'pages-images.zip');
+  await (await imgZipDownload).saveAs(imgZipPath);
+  const imgZip = await JSZip.loadAsync(fs.readFileSync(imgZipPath));
+  check(Object.keys(imgZip.files).length === 3, 'PDF-to-image ZIP contains 3 files');
+
+  const firstImageDownload = page.waitForEvent('download');
+  await page.locator('#pdf2img-list .image-card').first().locator('button').click();
+  const firstImage = await firstImageDownload;
+  check(firstImage.suggestedFilename().endsWith('.png'), `page image name (${firstImage.suggestedFilename()})`);
+
+  await page.screenshot({ path: path.join(outDir, '09-image-tools.png'), fullPage: true });
   check(consoleErrors.length === 0, `no console errors (${consoleErrors.join(' | ')})`);
   console.log('\nAll tool checks passed.');
 } finally {

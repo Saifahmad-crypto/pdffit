@@ -3,6 +3,7 @@ import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import { PDFDocument, degrees } from 'pdf-lib';
+import { compressPdf } from './compressor';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -108,12 +109,15 @@ document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
 
 // Tabs
-type Tool = 'merge' | 'split' | 'pages';
+type Tool = 'merge' | 'split' | 'pages' | 'img2pdf' | 'pdf2img';
+const TOOL_IDS: Tool[] = ['merge', 'split', 'pages', 'img2pdf', 'pdf2img'];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
   merge: $('tool-merge'),
   split: $('tool-split'),
   pages: $('tool-pages'),
+  img2pdf: $('tool-img2pdf'),
+  pdf2img: $('tool-pdf2img'),
 };
 
 function selectTool(tool: Tool, updateHash = true) {
@@ -130,9 +134,7 @@ function selectTool(tool: Tool, updateHash = true) {
 
 tabs.forEach((tab) => tab.addEventListener('click', () => selectTool(tab.dataset.tool as Tool)));
 const initialTool = location.hash.slice(1) as Tool;
-if (initialTool === 'merge' || initialTool === 'split' || initialTool === 'pages') {
-  selectTool(initialTool, false);
-}
+if (TOOL_IDS.includes(initialTool)) selectTool(initialTool, false);
 
 // ---------------------------------------------------------------------------
 // Merge
@@ -706,3 +708,402 @@ $('pages-download').addEventListener('click', () => {
   const name = `${pagesFile.name.replace(/\.pdf$/i, '')}-edited.pdf`;
   downloadBlob(new Blob([pagesOutput as BlobPart], { type: 'application/pdf' }), name);
 });
+
+// ---------------------------------------------------------------------------
+// Images to PDF
+// ---------------------------------------------------------------------------
+interface ImageItem {
+  id: number;
+  file: File;
+  url: string;
+}
+
+let imageItems: ImageItem[] = [];
+let imageNextId = 1;
+let imagePdfOriginal: Uint8Array | null = null;
+let imagePdfBytes: Uint8Array | null = null;
+let imageTargetBytes = 512000;
+
+const imgpdfList = $('imgpdf-list');
+const imgpdfBtn = $<HTMLButtonElement>('imgpdf-btn');
+const imgpdfResult = $('imgpdf-result');
+const imgpdfResultInfo = $('imgpdf-result-info');
+const imgpdfCompress = $('imgpdf-compress');
+const imgpdfCompressNote = $('imgpdf-compress-note');
+const imgpdfPageSize = $<HTMLSelectElement>('imgpdf-page-size');
+const imgpdfMargin = $<HTMLInputElement>('imgpdf-margin');
+
+function resetImagePdfResult() {
+  imagePdfOriginal = null;
+  imagePdfBytes = null;
+  imgpdfResult.classList.add('hidden');
+  imgpdfCompress.classList.add('hidden');
+  imgpdfCompressNote.textContent = '';
+  imgpdfResultInfo.textContent = '';
+}
+
+function moveImage(index: number, delta: number) {
+  const target = index + delta;
+  if (target < 0 || target >= imageItems.length) return;
+  [imageItems[index], imageItems[target]] = [imageItems[target], imageItems[index]];
+  resetImagePdfResult();
+  renderImageList();
+}
+
+function renderImageList() {
+  imgpdfList.replaceChildren();
+  imageItems.forEach((item, index) => {
+    const row = document.createElement('li');
+    row.className = 'merge-item';
+    row.draggable = true;
+    row.dataset.index = String(index);
+
+    const handle = document.createElement('span');
+    handle.className = 'drag-handle';
+    handle.setAttribute('aria-hidden', 'true');
+    handle.innerHTML = ICONS.drag;
+
+    const thumb = document.createElement('img');
+    thumb.className = 'image-thumb';
+    thumb.src = item.url;
+    thumb.alt = '';
+
+    const name = document.createElement('span');
+    name.className = 'merge-name';
+    name.textContent = item.file.name;
+    name.title = item.file.name;
+
+    const size = document.createElement('span');
+    size.className = 'merge-size';
+    size.textContent = formatBytes(item.file.size);
+
+    const up = iconButton(ICONS.up, 'Move up');
+    up.disabled = index === 0;
+    up.addEventListener('click', () => moveImage(index, -1));
+    const down = iconButton(ICONS.down, 'Move down');
+    down.disabled = index === imageItems.length - 1;
+    down.addEventListener('click', () => moveImage(index, 1));
+    const remove = iconButton(ICONS.remove, 'Remove');
+    remove.addEventListener('click', () => {
+      URL.revokeObjectURL(item.url);
+      imageItems.splice(index, 1);
+      resetImagePdfResult();
+      renderImageList();
+    });
+
+    row.append(handle, thumb, name, size, up, down, remove);
+    imgpdfList.append(row);
+  });
+  imgpdfBtn.disabled = imageItems.length === 0;
+}
+
+function addImages(files: File[]) {
+  hideToolError('imgpdf-error');
+  for (const file of files) {
+    const isImage =
+      file.type === 'image/jpeg' ||
+      file.type === 'image/png' ||
+      /\.(jpe?g|png)$/i.test(file.name);
+    if (!isImage || file.size === 0) {
+      showToolError('imgpdf-error', `${file.name} is not a JPG or PNG image and was skipped.`);
+      continue;
+    }
+    imageItems.push({ id: imageNextId++, file, url: URL.createObjectURL(file) });
+  }
+  resetImagePdfResult();
+  renderImageList();
+}
+
+async function createImagePdf() {
+  if (!imageItems.length) return;
+  hideToolError('imgpdf-error');
+  resetImagePdfResult();
+  imgpdfBtn.disabled = true;
+  setStatus('imgpdf-status', 'Building PDF…');
+  try {
+    const doc = await PDFDocument.create();
+    const marginPt = Math.max(0, Number(imgpdfMargin.value) || 0) * (72 / 25.4);
+    for (const item of imageItems) {
+      const bytes = new Uint8Array(await item.file.arrayBuffer());
+      const isPng = item.file.type === 'image/png' || /\.png$/i.test(item.file.name);
+      const image = isPng ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+      const imageWidth = image.width;
+      const imageHeight = image.height;
+      let pageWidth = imageWidth + marginPt * 2;
+      let pageHeight = imageHeight + marginPt * 2;
+      if (imgpdfPageSize.value === 'a4') {
+        const landscape = imageWidth > imageHeight;
+        pageWidth = landscape ? 841.89 : 595.28;
+        pageHeight = landscape ? 595.28 : 841.89;
+      }
+      const page = doc.addPage([pageWidth, pageHeight]);
+      const contentWidth = Math.max(1, pageWidth - marginPt * 2);
+      const contentHeight = Math.max(1, pageHeight - marginPt * 2);
+      const scale = Math.min(contentWidth / imageWidth, contentHeight / imageHeight);
+      const drawWidth = imageWidth * scale;
+      const drawHeight = imageHeight * scale;
+      page.drawImage(image, {
+        x: (pageWidth - drawWidth) / 2,
+        y: (pageHeight - drawHeight) / 2,
+        width: drawWidth,
+        height: drawHeight,
+      });
+    }
+    const bytes = await doc.save();
+    imagePdfOriginal = bytes;
+    imagePdfBytes = bytes;
+    imgpdfResultInfo.textContent = `${formatBytes(bytes.length)} · ${imageItems.length} page${imageItems.length === 1 ? '' : 's'}`;
+    imgpdfResult.classList.remove('hidden');
+    imgpdfCompress.classList.remove('hidden');
+  } catch {
+    showToolError('imgpdf-error', 'Could not build a PDF from these images. Use JPG or PNG files.');
+  } finally {
+    setStatus('imgpdf-status', '');
+    imgpdfBtn.disabled = !imageItems.length;
+  }
+}
+
+async function compressImagePdf() {
+  if (!imagePdfOriginal || !imagePdfBytes) return;
+  const button = $<HTMLButtonElement>('imgpdf-compress-btn');
+  button.disabled = true;
+  setStatus('imgpdf-compress-status', 'Compressing…');
+  imgpdfCompressNote.textContent = '';
+  try {
+    const result = await compressPdf({ bytes: imagePdfOriginal, targetBytes: imageTargetBytes });
+    imagePdfBytes = result.bytes;
+    const before = formatBytes(imagePdfOriginal.length);
+    const after = formatBytes(result.bytes.length);
+    imgpdfResultInfo.textContent = `${before} → ${after} · ${imageItems.length} pages`;
+    let note = result.reachedTarget
+      ? `Compressed to ${after}.`
+      : `Could not reach ${formatBytes(imageTargetBytes)}. Smallest version: ${after}.`;
+    if (result.mode === 'raster') {
+      note += ` Pages were re-rendered at ${result.dpi} DPI; text is no longer selectable.`;
+    } else if (result.mode === 'lossless') {
+      note += ' Structure was optimized; text is preserved.';
+    } else if (result.mode === 'none') {
+      note = 'This PDF already fits the target.';
+    }
+    imgpdfCompressNote.textContent = note;
+  } catch {
+    showToolError('imgpdf-error', 'Compression failed for this PDF.');
+  } finally {
+    button.disabled = false;
+    setStatus('imgpdf-compress-status', '');
+  }
+}
+
+setupDrop($('imgpdf-drop'), $<HTMLInputElement>('imgpdf-input'), addImages);
+imgpdfBtn.addEventListener('click', () => void createImagePdf());
+$('imgpdf-compress-btn').addEventListener('click', () => void compressImagePdf());
+$('imgpdf-download').addEventListener('click', () => {
+  if (!imagePdfBytes) return;
+  downloadBlob(new Blob([imagePdfBytes as BlobPart], { type: 'application/pdf' }), 'pdffit-images.pdf');
+});
+$('imgpdf-chips').addEventListener('click', (event) => {
+  const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
+  if (!chip || chip.disabled) return;
+  $('imgpdf-chips').querySelectorAll('.chip').forEach((node) => node.classList.remove('active'));
+  chip.classList.add('active');
+  imageTargetBytes = Number(chip.dataset.target);
+});
+
+// Drag to reorder the image list.
+let imageDragIndex: number | null = null;
+imgpdfList.addEventListener('dragstart', (event) => {
+  const row = (event.target as HTMLElement).closest<HTMLElement>('[data-index]');
+  if (!row) return;
+  imageDragIndex = Number(row.dataset.index);
+  row.classList.add('dragging');
+  event.dataTransfer?.setData('text/plain', String(imageDragIndex));
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+});
+imgpdfList.addEventListener('dragend', () => {
+  imageDragIndex = null;
+  imgpdfList
+    .querySelectorAll('.dragging, .drag-over')
+    .forEach((node) => node.classList.remove('dragging', 'drag-over'));
+});
+imgpdfList.addEventListener('dragover', (event) => {
+  const row = (event.target as HTMLElement).closest<HTMLElement>('[data-index]');
+  if (!row) return;
+  event.preventDefault();
+  if (imageDragIndex !== null && Number(row.dataset.index) !== imageDragIndex) {
+    row.classList.add('drag-over');
+  }
+});
+imgpdfList.addEventListener('dragleave', (event) => {
+  (event.target as HTMLElement).closest<HTMLElement>('[data-index]')?.classList.remove('drag-over');
+});
+imgpdfList.addEventListener('drop', (event) => {
+  event.preventDefault();
+  const row = (event.target as HTMLElement).closest<HTMLElement>('[data-index]');
+  if (!row || imageDragIndex === null) return;
+  const target = Number(row.dataset.index);
+  if (target === imageDragIndex) return;
+  const [moved] = imageItems.splice(imageDragIndex, 1);
+  imageItems.splice(target, 0, moved);
+  imageDragIndex = null;
+  resetImagePdfResult();
+  renderImageList();
+});
+
+// ---------------------------------------------------------------------------
+// PDF to images
+// ---------------------------------------------------------------------------
+interface PdfImagePart {
+  name: string;
+  blob: Blob;
+  url: string;
+}
+
+let pdfImageFile: File | null = null;
+let pdfImageBytes: Uint8Array | null = null;
+let pdfImagePageCount = 0;
+let pdfImageParts: PdfImagePart[] = [];
+
+const pdf2imgFileEl = $('pdf2img-file');
+const pdf2imgFileName = $('pdf2img-file-name');
+const pdf2imgFilePages = $('pdf2img-file-pages');
+const pdf2imgBtn = $<HTMLButtonElement>('pdf2img-btn');
+const pdf2imgResults = $('pdf2img-results');
+const pdf2imgResultsInfo = $('pdf2img-results-info');
+const pdf2imgList = $('pdf2img-list');
+const pdf2imgFormat = $<HTMLSelectElement>('pdf2img-format');
+const pdf2imgDpi = $<HTMLSelectElement>('pdf2img-dpi');
+
+function clearPdfImageParts() {
+  pdfImageParts.forEach((part) => URL.revokeObjectURL(part.url));
+  pdfImageParts = [];
+  pdf2imgList.replaceChildren();
+  pdf2imgResults.classList.add('hidden');
+  pdf2imgResultsInfo.textContent = '';
+}
+
+function clearPdfImageFile() {
+  pdfImageFile = null;
+  pdfImageBytes = null;
+  pdfImagePageCount = 0;
+  pdf2imgFileEl.classList.add('hidden');
+  pdf2imgBtn.disabled = true;
+  clearPdfImageParts();
+  hideToolError('pdf2img-error');
+}
+
+async function loadPdfImageFile(file: File) {
+  hideToolError('pdf2img-error');
+  if (!isPdf(file) || file.size === 0) {
+    showToolError('pdf2img-error', 'Choose a non-empty PDF file.');
+    return;
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const task = pdfjs.getDocument({ data: bytes.slice() });
+  try {
+    const doc = await task.promise;
+    pdfImagePageCount = doc.numPages;
+  } catch {
+    showToolError('pdf2img-error', 'This PDF could not be opened. It may be encrypted or damaged.');
+    return;
+  } finally {
+    void task.destroy();
+  }
+  pdfImageFile = file;
+  pdfImageBytes = bytes;
+  pdf2imgFileName.textContent = file.name;
+  pdf2imgFilePages.textContent = `${pdfImagePageCount} page${pdfImagePageCount === 1 ? '' : 's'}`;
+  pdf2imgFileEl.classList.remove('hidden');
+  pdf2imgBtn.disabled = false;
+  clearPdfImageParts();
+}
+
+function renderPdfImageParts() {
+  pdf2imgList.replaceChildren();
+  for (const part of pdfImageParts) {
+    const card = document.createElement('figure');
+    card.className = 'image-card';
+    const image = document.createElement('img');
+    image.src = part.url;
+    image.alt = part.name;
+    image.loading = 'lazy';
+    const caption = document.createElement('figcaption');
+    const name = document.createElement('span');
+    name.className = 'image-name';
+    name.textContent = part.name;
+    name.title = part.name;
+    const download = iconButton(ICONS.download, 'Download');
+    download.addEventListener('click', () => downloadBlob(part.blob, part.name));
+    caption.append(name, download);
+    card.append(image, caption);
+    pdf2imgList.append(card);
+  }
+  pdf2imgResultsInfo.textContent = `${pdfImageParts.length} image${pdfImageParts.length === 1 ? '' : 's'} ready`;
+  pdf2imgResults.classList.remove('hidden');
+}
+
+async function exportPdfImages() {
+  if (!pdfImageBytes || !pdfImageFile) return;
+  hideToolError('pdf2img-error');
+  clearPdfImageParts();
+  pdf2imgBtn.disabled = true;
+  const dpi = Number(pdf2imgDpi.value) || 150;
+  const isPng = pdf2imgFormat.value === 'png';
+  const mime = isPng ? 'image/png' : 'image/jpeg';
+  const extension = isPng ? 'png' : 'jpg';
+  const base = pdfImageFile.name.replace(/\.pdf$/i, '');
+  const task = pdfjs.getDocument({ data: pdfImageBytes.slice() });
+  try {
+    const doc = await task.promise;
+    const total = doc.numPages;
+    for (let index = 1; index <= total; index++) {
+      setStatus('pdf2img-status', `Rendering ${index}/${total}…`);
+      const page = await doc.getPage(index);
+      const viewport = page.getViewport({ scale: dpi / 72 });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(viewport.width));
+      canvas.height = Math.max(1, Math.round(viewport.height));
+      const context = canvas.getContext('2d', { alpha: false });
+      if (!context) throw new Error('Canvas is unavailable');
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvas, canvasContext: context, viewport }).promise;
+      page.cleanup();
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, mime, 0.92),
+      );
+      if (blob) {
+        pdfImageParts.push({
+          name: `${base}-page-${index}.${extension}`,
+          blob,
+          url: URL.createObjectURL(blob),
+        });
+        renderPdfImageParts();
+      }
+      canvas.width = 1;
+      canvas.height = 1;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    setStatus('pdf2img-status', '');
+  } catch {
+    showToolError('pdf2img-error', 'Could not render this PDF. It may be encrypted or damaged.');
+  } finally {
+    void task.destroy();
+    pdf2imgBtn.disabled = false;
+  }
+}
+
+async function zipPdfImages() {
+  if (!pdfImageParts.length || !pdfImageFile) return;
+  const JSZip = (await import('jszip')).default;
+  const zip = new JSZip();
+  pdfImageParts.forEach((part) => zip.file(part.name, part.blob));
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+  downloadBlob(blob, `${pdfImageFile.name.replace(/\.pdf$/i, '')}-images.zip`);
+}
+
+setupDrop($('pdf2img-drop'), $<HTMLInputElement>('pdf2img-input'), (files) =>
+  void loadPdfImageFile(files[0]),
+);
+$('pdf2img-clear').addEventListener('click', clearPdfImageFile);
+pdf2imgBtn.addEventListener('click', () => void exportPdfImages());
+$('pdf2img-zip').addEventListener('click', () => void zipPdfImages());
