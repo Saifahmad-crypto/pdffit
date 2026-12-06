@@ -1,4 +1,5 @@
 import { chromium } from 'playwright-core';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -133,6 +134,63 @@ try {
   const lightAfter = await page.locator('#after-size').textContent();
   console.log({ lightPill, lightAfter });
   check(lightAfter !== '—', 'light level produces a result');
+
+  // Text-preserving compression: a PDF with a real JPEG image and selectable text.
+  const jpegBase64 = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 1600;
+    const context = canvas.getContext('2d');
+    const gradient = context.createLinearGradient(0, 0, 1200, 1600);
+    gradient.addColorStop(0, '#1d4ed8');
+    gradient.addColorStop(1, '#f59e0b');
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 1200, 1600);
+    for (let i = 0; i < 4000; i++) {
+      context.fillStyle = `rgba(${Math.floor(Math.random() * 255)},${Math.floor(Math.random() * 255)},${Math.floor(Math.random() * 255)},0.35)`;
+      context.beginPath();
+      context.arc(Math.random() * 1200, Math.random() * 1600, Math.random() * 18, 0, Math.PI * 2);
+      context.fill();
+    }
+    return canvas.toDataURL('image/jpeg', 0.92).split(',')[1];
+  });
+  const jpegPdf = await PDFDocument.create();
+  const jpegImage = await jpegPdf.embedJpg(Buffer.from(jpegBase64, 'base64'));
+  const jpegFont = await jpegPdf.embedFont(StandardFonts.Helvetica);
+  for (let i = 0; i < 2; i++) {
+    const jpegPage = jpegPdf.addPage([612, 792]);
+    jpegPage.drawImage(jpegImage, { x: 40, y: 120, width: 532, height: 600 });
+    jpegPage.drawText('Text must stay selectable', { x: 40, y: 745, size: 18, font: jpegFont });
+  }
+  const jpegPdfPath = path.join(root, 'test-fixtures', 'jpeg-sample.pdf');
+  fs.writeFileSync(jpegPdfPath, await jpegPdf.save());
+  console.log('jpeg sample size:', fs.statSync(jpegPdfPath).size);
+
+  await page.setInputFiles('#file-input', jpegPdfPath);
+  await page.waitForFunction(
+    () => document.getElementById('file-sub')?.textContent?.includes('2 pages'),
+    { timeout: 30000 },
+  );
+  await page.locator('.chip[data-target="204800"]').click();
+  await page.locator('#compress-btn').click();
+  await page.locator('#result').waitFor({ state: 'visible', timeout: 300000 });
+  const textPill = await page.locator('#quality-pill').textContent();
+  const textNote = await page.locator('#quality-note').textContent();
+  console.log({ textPill, textNote });
+  check(textPill === 'Text-preserving', `text-preserving path used (${textPill})`);
+  check(textNote?.includes('not flattened'), 'note explains pages were not flattened');
+
+  // An impossible target must suggest the next size.
+  await page.locator('#again-btn').click();
+  await page.locator('.chip[data-target="custom"]').click();
+  await page.locator('#custom-size').fill('5');
+  await page.locator('#compress-btn').click();
+  await page.locator('#result').waitFor({ state: 'visible', timeout: 300000 });
+  const missPill = await page.locator('#quality-pill').textContent();
+  const missNote = await page.locator('#quality-note').textContent();
+  console.log({ missPill, missNote });
+  check(missPill === 'Target not reached', 'impossible target is reported');
+  check(missNote?.includes('Try a larger target'), 'suggests the next target size');
 
   // Batch compression
   const batchA = path.join(root, 'test-fixtures', 'batch-a.pdf');

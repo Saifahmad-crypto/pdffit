@@ -651,7 +651,7 @@ async function runCompression() {
 
 function qualityBucket(result: CompressionResult): 'high' | 'good' | 'fair' | 'low' | 'unchanged' | 'text' {
   if (result.mode === 'none') return 'unchanged';
-  if (result.mode === 'lossless') return 'text';
+  if (result.mode === 'lossless' || result.mode === 'recompressed') return 'text';
   const dpi = result.dpi ?? 0;
   if (dpi >= 170) return 'high';
   if (dpi >= 130) return 'good';
@@ -659,8 +659,16 @@ function qualityBucket(result: CompressionResult): 'high' | 'good' | 'fair' | 'l
   return 'low';
 }
 
+function suggestTarget(bytes: number): number {
+  const presets = [100, 200, 500, 1024, 2048, 5120].map((kb) => kb * 1024);
+  const wanted = bytes * 1.25;
+  for (const preset of presets) if (preset >= wanted) return preset;
+  return Math.ceil(wanted / (1024 * 1024)) * 1024 * 1024;
+}
+
 function resultNote(result: CompressionResult): string {
   if (result.mode === 'lossless') return t('quality.lossless');
+  if (result.mode === 'recompressed') return t('quality.recompressed');
   if (result.mode === 'raster') {
     return t('quality.raster', {
       dpi: result.dpi ?? 0,
@@ -697,13 +705,16 @@ function renderResult(result: CompressionResult, animate = true) {
 
   let note = resultNote(result);
   if (result.targetBytes !== undefined) {
-    note = result.reachedTarget
-      ? t('quality.targetFits', { size: formatBytes(result.targetBytes), note })
-      : t('quality.targetMiss', {
+    if (result.reachedTarget) {
+      note = t('quality.targetFits', { size: formatBytes(result.targetBytes), note });
+    } else {
+      note =
+        t('quality.targetMiss', {
           size: formatBytes(result.targetBytes),
           actual: formatBytes(after),
           note,
-        });
+        }) + ` ${t('quality.suggest', { size: formatBytes(suggestTarget(after)) })}`;
+    }
   }
   qualityNoteEl.textContent = note;
   qualityNoteEl.classList.toggle('warn', missedTarget);

@@ -1,4 +1,4 @@
-import { PDFDocument, PDFName } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
@@ -10,7 +10,7 @@ export type LevelId = 'light' | 'balanced' | 'strong' | 'extreme';
 export interface CompressionResult {
   bytes: Uint8Array;
   blob: Blob;
-  mode: 'lossless' | 'raster' | 'none';
+  mode: 'lossless' | 'recompressed' | 'raster' | 'none';
   dpi?: number;
   quality?: number;
   targetBytes?: number;
@@ -21,6 +21,7 @@ export interface CompressionResult {
 export type ProgressUpdate =
   | { kind: 'preparing'; percent: number }
   | { kind: 'optimize'; percent: number }
+  | { kind: 'recompress'; percent: number }
   | { kind: 'alreadyFits'; percent: number }
   | { kind: 'noSavings'; percent: number }
   | { kind: 'losslessTarget'; percent: number }
@@ -204,12 +205,7 @@ async function rasterizeAll(
   };
 }
 
-/**
- * Removes redundant document structure and metadata without touching page content.
- * Text stays selectable. Savings depend heavily on how the source was produced.
- */
-async function losslessPass(bytes: Uint8Array): Promise<Uint8Array> {
-  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+function stripMetadata(doc: PDFDocument) {
   doc.setTitle('');
   doc.setAuthor('');
   doc.setSubject('');
@@ -221,6 +217,110 @@ async function losslessPass(bytes: Uint8Array): Promise<Uint8Array> {
   } catch {
     // Some PDFs have no XMP metadata block.
   }
+}
+
+/**
+ * Removes redundant document structure and metadata without touching page content.
+ * Text stays selectable. Savings depend heavily on how the source was produced.
+ */
+async function losslessPass(bytes: Uint8Array): Promise<Uint8Array> {
+  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+  stripMetadata(doc);
+  return doc.save({ useObjectStreams: true, addDefaultPage: false });
+}
+
+interface ImageRecompressOptions {
+  quality: number;
+  maxEdge: number;
+}
+
+/**
+ * Text-preserving pass: re-encodes embedded JPEG images at a smaller size or
+ * lower quality while leaving page content streams, text and fonts untouched.
+ * Returns null when there was nothing to recompress.
+ */
+async function recompressEmbeddedImages(
+  bytes: Uint8Array,
+  options: ImageRecompressOptions,
+): Promise<Uint8Array | null> {
+  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+  stripMetadata(doc);
+  const context = doc.context;
+  let replaced = 0;
+
+  for (const [ref, object] of context.enumerateIndirectObjects()) {
+    if (!(object instanceof PDFRawStream)) continue;
+    const dict = object.dict;
+    if (dict.get(PDFName.of('Subtype'))?.toString() !== '/Image') continue;
+    if (dict.get(PDFName.of('Filter'))?.toString() !== '/DCTDecode') continue;
+    if (
+      dict.has(PDFName.of('SMask')) ||
+      dict.has(PDFName.of('Mask')) ||
+      dict.has(PDFName.of('Decode')) ||
+      dict.has(PDFName.of('DecodeParms'))
+    ) {
+      continue;
+    }
+    if (dict.get(PDFName.of('ImageMask'))?.toString() === 'true') continue;
+
+    const widthObj = dict.get(PDFName.of('Width'));
+    const heightObj = dict.get(PDFName.of('Height'));
+    if (!(widthObj instanceof PDFNumber) || !(heightObj instanceof PDFNumber)) continue;
+    const width = widthObj.asNumber();
+    const height = heightObj.asNumber();
+    if (!width || !height) continue;
+
+    const jpeg = object.contents;
+    if (jpeg.length < 2048) continue;
+
+    let bitmap: ImageBitmap;
+    try {
+      bitmap = await createImageBitmap(new Blob([jpeg as BlobPart], { type: 'image/jpeg' }));
+    } catch {
+      continue;
+    }
+
+    const scale = Math.min(1, options.maxEdge / Math.max(width, height));
+    const newWidth = Math.max(1, Math.round(width * scale));
+    const newHeight = Math.max(1, Math.round(height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = newWidth;
+    canvas.height = newHeight;
+    const context2d = canvas.getContext('2d', { alpha: false });
+    if (!context2d) {
+      bitmap.close();
+      continue;
+    }
+    context2d.fillStyle = '#ffffff';
+    context2d.fillRect(0, 0, newWidth, newHeight);
+    context2d.imageSmoothingQuality = 'high';
+    context2d.drawImage(bitmap, 0, 0, newWidth, newHeight);
+    bitmap.close();
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', options.quality),
+    );
+    if (!blob) continue;
+    const data = new Uint8Array(await blob.arrayBuffer());
+    // Keep the original unless the re-encode really saves space.
+    if (data.length >= jpeg.length * 0.92) continue;
+
+    const newDict = dict.clone(context);
+    newDict.set(PDFName.of('Width'), PDFNumber.of(newWidth));
+    newDict.set(PDFName.of('Height'), PDFNumber.of(newHeight));
+    newDict.set(PDFName.of('ColorSpace'), PDFName.of('DeviceRGB'));
+    newDict.set(PDFName.of('BitsPerComponent'), PDFNumber.of(8));
+    newDict.set(PDFName.of('Filter'), PDFName.of('DCTDecode'));
+    newDict.delete(PDFName.of('DecodeParms'));
+    newDict.delete(PDFName.of('Decode'));
+    context.assign(ref, PDFRawStream.of(newDict, data));
+    replaced++;
+
+    // Yield so large documents do not block the interface.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  if (replaced === 0) return null;
   return doc.save({ useObjectStreams: true, addDefaultPage: false });
 }
 
@@ -306,6 +406,36 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
         reachedTarget: true,
         originalBytes,
       });
+    }
+
+    // Text-preserving attempts: recompress embedded images before flattening pages.
+    const textPreserving: Array<{ bytes: Uint8Array; blob: Blob; quality: number }> = [];
+    if (targetBytes) {
+      const base = losslessResult?.bytes ?? bytes;
+      const attempts: ImageRecompressOptions[] = [
+        { quality: 0.75, maxEdge: 2000 },
+        { quality: 0.55, maxEdge: 1400 },
+      ];
+      for (const [index, attempt] of attempts.entries()) {
+        abortIfNeeded(signal);
+        onProgress?.({ kind: 'recompress', percent: 0.05 + index * 0.05 });
+        const recompressed = await recompressEmbeddedImages(base, attempt).catch(() => null);
+        if (!recompressed) break;
+        const blob = new Blob([recompressed as BlobPart], { type: 'application/pdf' });
+        textPreserving.push({ bytes: recompressed, blob, quality: attempt.quality });
+        if (recompressed.length <= targetBytes) {
+          onProgress?.({ kind: 'targetReached', percent: 1 });
+          return {
+            bytes: recompressed,
+            blob,
+            mode: 'recompressed',
+            quality: attempt.quality,
+            targetBytes,
+            reachedTarget: true,
+            originalBytes,
+          };
+        }
+      }
     }
 
     let smallest: (EncodedPdf & { dpi: number; quality: number }) | null = null;
@@ -395,6 +525,14 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
     const bestRaster = smallest;
     const candidates: Array<{ bytes: Uint8Array; blob: Blob; mode: CompressionResult['mode']; dpi?: number; quality?: number }> = [];
     if (losslessResult) candidates.push({ ...losslessResult, mode: 'lossless' });
+    for (const attempt of textPreserving) {
+      candidates.push({
+        bytes: attempt.bytes,
+        blob: attempt.blob,
+        mode: 'recompressed',
+        quality: attempt.quality,
+      });
+    }
     if (bestRaster) {
       candidates.push({
         bytes: bestRaster.bytes,

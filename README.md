@@ -14,6 +14,7 @@ No uploads, no accounts, no server: the file is read, re-rendered and rebuilt en
   - **Light / lossless pass** cleans document structure and metadata while keeping text selectable.
   - **Raster pass** re-renders pages at a chosen resolution and re-encodes them as JPEG, then rebuilds a fresh PDF.
   - **Smart target search** measures actual output size and iterates resolution and quality until the file fits (or reports the smallest achievable result).
+- **Text-preserving first**: for target-size compression, embedded JPEG images are recompressed and unused data removed before any page is flattened. Pages are only rasterized when the target still cannot be reached, and the result panel says whether text stayed selectable.
 - Before/after size comparison and percentage saved
 - Preview of both the original and compressed PDF with page navigation
 - Download with a sensible `-pdffit.pdf` filename
@@ -27,9 +28,10 @@ No uploads, no accounts, no server: the file is read, re-rendered and rebuilt en
 
 1. The PDF is parsed with [pdf.js](https://mozilla.github.io/pdf.js/).
 2. A lossless pass re-saves the document with [pdf-lib](https://pdf-lib.js.org/) using object streams and stripped metadata.
-3. If a target size is set and the lossless result is not enough, pages are rendered to canvas at a candidate DPI, encoded as JPEG, and embedded into a new PDF.
-4. The target search binary-searches JPEG quality at each DPI, measuring the real rebuilt PDF each pass. If the target still cannot be met, DPI is reduced and the search repeats.
-5. The smallest candidate is chosen, and the UI reports the actual size, settings and quality trade-offs.
+3. If a target size is set and the lossless result is not enough, a text-preserving pass recompresses embedded JPEG images (and removes metadata) without touching page content, text or fonts.
+4. Only if the target still cannot be reached are pages rendered to canvas at a candidate DPI, encoded as JPEG, and embedded into a new PDF.
+5. The target search binary-searches JPEG quality at each DPI, measuring the real rebuilt PDF each pass. If the target still cannot be met, DPI is reduced and the search repeats.
+6. The smallest candidate is chosen, and the UI reports the actual size, settings and quality trade-offs. When a target is impossible it suggests the next larger target size.
 
 Everything runs locally. The only network request is loading the app itself.
 
