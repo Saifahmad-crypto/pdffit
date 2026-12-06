@@ -3,7 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="PDFFit frequently asked questions." />
+    <meta
+      name="description"
+      content="Answers to common questions about PDF compression: how it works, quality, privacy, scanned files, PDF/A, accessibility and more."
+    />
     <meta name="theme-color" content="#fafafa" />
     <link rel="canonical" href="https://pdffit.vercel.app/faq" />
     <script>
@@ -22,13 +25,173 @@
         }
       })();
     </script>
-    <title>FAQ — PDFFit</title>
+    <title>PDF Compressor FAQ — PDFFit</title>
     <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
     <link rel="shortcut icon" href="./favicon.ico?v=3" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
     <meta name="apple-mobile-web-app-title" content="PDFFit" />
     <link rel="manifest" href="./site.webmanifest" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is a PDF compressor?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A PDF compressor is a tool that reduces the file size of a PDF document while keeping it usable. It removes redundant data, optimizes the internal structure, and often re-encodes images at a lower resolution or quality. Smaller PDFs are easier to email, upload to portals with size limits, and archive."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does a PDF compressor work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "PDFs store text, fonts, images and metadata as separate objects. A compressor can rewrite the file structure more efficiently (object streams, removing unused objects and metadata), and it can downsample images and re-encode them as JPEG. PDFFit does both: a lossless structural pass first, then, if you need a smaller file, it re-renders pages at a chosen resolution and rebuilds a fresh PDF, measuring the real output each time."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does compression affect document quality?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It depends on the method. Structure-only (lossless) compression keeps text, fonts and vectors intact. Image-based compression reduces quality, mainly the sharpness of images and small text. PDFFit shows the DPI and JPEG quality it used and labels the result, so you know what changed before downloading."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is there a difference between online and offline PDF compressors?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Online usually means the file is uploaded to a server for processing; offline means software on your machine. There is a third option: a browser-based tool like PDFFit that runs the compressor locally in your browser, so you open a web page but the file never leaves your device. Server-based services can offer batch jobs, but you give up control of the document."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can a PDF compressor reduce file size without losing text content?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, as long as text stays text. Cleaning structure, deduplicating objects and removing metadata can shrink a file without touching text. Re-rendering pages as images, the strongest compression, flattens text and makes it unselectable. PDFFit's Light level is text-safe, and heavier modes warn you before download."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will a compressor reduce image quality?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Usually yes. Images dominate PDF size, so most savings come from downsampling and re-encoding them. Text and vector graphics can stay sharp. PDFFit reports the effective DPI and JPEG quality so you can judge the trade-off, and it previews the result first."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I batch-compress multiple PDFs at once?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "PDFFit currently compresses one PDF at a time; there is no batch queue yet. For a few files, open them one by one, since each compression takes seconds. Batch compression is a common feature of desktop tools and script-based pipelines."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do PDF compressors keep fonts embedded?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Lossless compressors keep embedded fonts exactly as they are. Image-based compressors do not need fonts, because the page becomes a picture, so text is no longer selectable and fonts are effectively removed. Keeping fonts embedded matters for consistent rendering and text search."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will compression affect form fields and interactivity?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Structure-only compression normally leaves form fields, links and bookmarks intact. Rasterizing pages turns them into images, so fillable fields, links and annotations are flattened. If you need a fillable form, use text-safe compression and check the preview first."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are password-protected PDFs safe to compress?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Any PDF compressor must decrypt a file before it can process it, so removing the password first is the safest approach. PDFFit does not accept encrypted PDFs: unlock the document in your PDF reader, save a copy, then compress it. Be careful with sensitive files and where you send them."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can a compressor help with scanned PDFs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Scans are usually the biggest PDFs because every page is a full-size image. Re-rendering at a lower DPI or converting to JPEG can cut them dramatically. If a scan has an OCR text layer, heavy compression flattens it, so keep the original if you need searchable text."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What about PDF/A or accessibility?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "PDF/A is an archival standard, and accessibility depends on tagged structure, reading order, alt text and real text. Aggressive compression can break both, because rasterizing removes tags and text. If you must preserve PDF/A or accessibility, keep the original, use conservative compression, and validate the output with a dedicated checker."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I choose the right compression level?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Start with a target size if a portal gives you a limit; PDFFit searches for the best quality that fits. Without a limit, use Light for text-heavy documents, Balanced as a default, Strong for image-heavy files, and Extreme when size matters more than fine detail. Always check the preview."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is there a risk of data loss with online compressors?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, there are two risks: a provider could store or log your document, and aggressive compression itself can remove data such as text, links or form fields. Choose a tool that processes locally when possible, keep the original file, and verify the output. PDFFit runs entirely in your browser and never uploads the file."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I automate PDF compression in workflows?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "PDFFit is an interactive web app and does not expose an automation API. For pipelines, developers typically use command-line tools such as Ghostscript or qpdf, or libraries like pdf-lib in a script. The same principles apply: prefer structural optimization first, then downsample images only as much as the target requires."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my PDF uploaded anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Everything runs in your browser, and your file never leaves your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does the target size do?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "PDFFit measures each attempt and adjusts resolution and quality until the file fits your chosen size."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which files are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Standard PDF files up to 100 MB. Password-protected PDFs must be unlocked first."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is it free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. There are no accounts, uploads, or paid limits."
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body data-page="faq">
     <div class="site">
@@ -63,7 +226,7 @@
             </svg>
             <select id="lang-select" aria-label="Language" data-i18n-attr="aria-label:lang.label"></select>
           </span>
-          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode">
+          <button class="header-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode">
             <svg class="icon-moon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
@@ -81,12 +244,69 @@
           <h1 class="page-title" data-i18n="faq.heading">Frequently asked questions</h1>
           <div class="faq-list">
             <details class="faq-item" open>
-              <summary data-i18n="faq.q1">Is my PDF uploaded anywhere?</summary>
-              <p data-i18n="faq.a1">No. Everything runs in your browser, and your file never leaves your device.</p>
+              <summary>What is a PDF compressor?</summary>
+              <p>A PDF compressor is a tool that reduces the file size of a PDF document while keeping it usable. It removes redundant data, optimizes the internal structure, and often re-encodes images at a lower resolution or quality. Smaller PDFs are easier to email, upload to portals with size limits, and archive.</p>
             </details>
             <details class="faq-item">
-              <summary data-i18n="faq.q2">Why does compression sometimes remove text?</summary>
-              <p data-i18n="faq.a2">To shrink image-heavy PDFs, pages are re-rendered as images. Text stays selectable only with lossless compression, which saves less.</p>
+              <summary>How does a PDF compressor work?</summary>
+              <p>PDFs store text, fonts, images and metadata as separate objects. A compressor can rewrite the file structure more efficiently (object streams, removing unused objects and metadata), and it can downsample images and re-encode them as JPEG. PDFFit does both: a lossless structural pass first, then, if you need a smaller file, it re-renders pages at a chosen resolution and rebuilds a fresh PDF, measuring the real output each time.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Does compression affect document quality?</summary>
+              <p>It depends on the method. Structure-only (lossless) compression keeps text, fonts and vectors intact. Image-based compression reduces quality, mainly the sharpness of images and small text. PDFFit shows the DPI and JPEG quality it used and labels the result, so you know what changed before downloading.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Is there a difference between online and offline PDF compressors?</summary>
+              <p>Online usually means the file is uploaded to a server for processing; offline means software on your machine. There is a third option: a browser-based tool like PDFFit that runs the compressor locally in your browser, so you open a web page but the file never leaves your device. Server-based services can offer batch jobs, but you give up control of the document.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Can a PDF compressor reduce file size without losing text content?</summary>
+              <p>Yes, as long as text stays text. Cleaning structure, deduplicating objects and removing metadata can shrink a file without touching text. Re-rendering pages as images, the strongest compression, flattens text and makes it unselectable. PDFFit's Light level is text-safe, and heavier modes warn you before download.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Will a compressor reduce image quality?</summary>
+              <p>Usually yes. Images dominate PDF size, so most savings come from downsampling and re-encoding them. Text and vector graphics can stay sharp. PDFFit reports the effective DPI and JPEG quality so you can judge the trade-off, and it previews the result first.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Can I batch-compress multiple PDFs at once?</summary>
+              <p>PDFFit currently compresses one PDF at a time; there is no batch queue yet. For a few files, open them one by one, since each compression takes seconds. Batch compression is a common feature of desktop tools and script-based pipelines.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Do PDF compressors keep fonts embedded?</summary>
+              <p>Lossless compressors keep embedded fonts exactly as they are. Image-based compressors do not need fonts, because the page becomes a picture, so text is no longer selectable and fonts are effectively removed. Keeping fonts embedded matters for consistent rendering and text search.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Will compression affect form fields and interactivity?</summary>
+              <p>Structure-only compression normally leaves form fields, links and bookmarks intact. Rasterizing pages turns them into images, so fillable fields, links and annotations are flattened. If you need a fillable form, use text-safe compression and check the preview first.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Are password-protected PDFs safe to compress?</summary>
+              <p>Any PDF compressor must decrypt a file before it can process it, so removing the password first is the safest approach. PDFFit does not accept encrypted PDFs: unlock the document in your PDF reader, save a copy, then compress it. Be careful with sensitive files and where you send them.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Can a compressor help with scanned PDFs?</summary>
+              <p>Yes. Scans are usually the biggest PDFs because every page is a full-size image. Re-rendering at a lower DPI or converting to JPEG can cut them dramatically. If a scan has an OCR text layer, heavy compression flattens it, so keep the original if you need searchable text.</p>
+            </details>
+            <details class="faq-item">
+              <summary>What about PDF/A or accessibility?</summary>
+              <p>PDF/A is an archival standard, and accessibility depends on tagged structure, reading order, alt text and real text. Aggressive compression can break both, because rasterizing removes tags and text. If you must preserve PDF/A or accessibility, keep the original, use conservative compression, and validate the output with a dedicated checker.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How do I choose the right compression level?</summary>
+              <p>Start with a target size if a portal gives you a limit; PDFFit searches for the best quality that fits. Without a limit, use Light for text-heavy documents, Balanced as a default, Strong for image-heavy files, and Extreme when size matters more than fine detail. Always check the preview.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Is there a risk of data loss with online compressors?</summary>
+              <p>Yes, there are two risks: a provider could store or log your document, and aggressive compression itself can remove data such as text, links or form fields. Choose a tool that processes locally when possible, keep the original file, and verify the output. PDFFit runs entirely in your browser and never uploads the file.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Can I automate PDF compression in workflows?</summary>
+              <p>PDFFit is an interactive web app and does not expose an automation API. For pipelines, developers typically use command-line tools such as Ghostscript or qpdf, or libraries like pdf-lib in a script. The same principles apply: prefer structural optimization first, then downsample images only as much as the target requires.</p>
+            </details>
+
+            <details class="faq-item">
+              <summary data-i18n="faq.q1">Is my PDF uploaded anywhere?</summary>
+              <p data-i18n="faq.a1">No. Everything runs in your browser, and your file never leaves your device.</p>
             </details>
             <details class="faq-item">
               <summary data-i18n="faq.q3">What does the target size do?</summary>

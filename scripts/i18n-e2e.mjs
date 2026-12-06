@@ -89,7 +89,7 @@ try {
 
   // FAQ page
   await page.goto(`${base}/faq.html`, { waitUntil: 'networkidle' });
-  check((await page.locator('.faq-item').count()) === 5, 'FAQ has five items');
+  check((await page.locator('.faq-item').count()) === 19, 'FAQ has nineteen items');
   await page.locator('.faq-item').nth(1).locator('summary').click();
   check(await page.locator('.faq-item').nth(1).evaluate((el) => el.open), 'FAQ item expands');
 

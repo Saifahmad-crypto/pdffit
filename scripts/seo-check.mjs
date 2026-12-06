@@ -26,3 +26,15 @@ const canonical = html.match(/<link rel="canonical"[^>]*>/);
 console.log('canonical:', canonical ? canonical[0] : 'MISSING');
 const title = html.match(/<title>([^<]*)<\/title>/);
 console.log('title:', title?.[1], `(${title?.[1].length} chars)`);
+
+// FAQ page: structured data must parse and match the visible questions.
+const faqHtml = fs.readFileSync('dist/faq.html', 'utf8');
+const faqLd = [...faqHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+for (const [, json] of faqLd) {
+  const data = JSON.parse(json);
+  const names = [...faqHtml.matchAll(/<summary[^>]*>([^<]*)<\/summary>/g)].map((m) => m[1].trim());
+  const ldNames = data.mainEntity.map((question) => question.name);
+  console.log('FAQ JSON-LD:', data['@type'], `(${ldNames.length} questions)`);
+  console.log('  all match a visible summary:', ldNames.every((name) => names.includes(name)));
+  console.log('  visible summaries:', names.length);
+}

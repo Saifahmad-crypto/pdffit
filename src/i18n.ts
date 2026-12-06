@@ -25,7 +25,7 @@ const en: Dict = {
     'PDFFit compresses PDFs to an exact target size, entirely in your browser. No uploads, no accounts.',
   'meta.about.title': 'About — PDFFit',
   'meta.privacy.title': 'Privacy — PDFFit',
-  'meta.faq.title': 'FAQ — PDFFit',
+  'meta.faq.title': 'PDF Compressor FAQ — PDFFit',
 
   'nav.label': 'Main navigation',
   'nav.home': 'Home',
