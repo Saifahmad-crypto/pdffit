@@ -358,8 +358,39 @@
               </div>
               <div class="pages-toolbar hidden" id="pages-toolbar">
                 <span class="tool-status" id="pages-info" role="status"></span>
+                <label class="toggle-row compact">
+                  <input id="pages-advanced-toggle" type="checkbox" />
+                  <span>Advanced</span>
+                </label>
                 <button class="btn ghost small" id="pages-reset" type="button">Clear</button>
                 <button class="btn primary small" id="pages-save" type="button">Save PDF</button>
+              </div>
+              <div class="advanced-bar hidden" id="pages-advanced">
+                <div class="advanced-row">
+                  <label class="tool-field inline">
+                    <span>Default level</span>
+                    <select class="tool-input" id="pages-default-level">
+                      <option value="light" selected>Light (keep page)</option>
+                      <option value="balanced">Balanced</option>
+                      <option value="strong">Strong</option>
+                      <option value="extreme">Extreme</option>
+                    </select>
+                  </label>
+                  <span class="tool-status" id="pages-selected-info">0 selected</span>
+                  <button class="btn ghost small" id="pages-select-all" type="button">Select all</button>
+                  <button class="btn ghost small" id="pages-clear-selection" type="button">Clear selection</button>
+                </div>
+                <div class="advanced-row">
+                  <span class="tool-status">Apply to selected:</span>
+                  <div class="chips" id="pages-level-chips">
+                    <button class="chip" type="button" data-level="light" disabled>Light</button>
+                    <button class="chip" type="button" data-level="balanced" disabled>Balanced</button>
+                    <button class="chip" type="button" data-level="strong" disabled>Strong</button>
+                    <button class="chip" type="button" data-level="extreme" disabled>Extreme</button>
+                    <button class="chip" type="button" data-level="default" disabled>Default</button>
+                  </div>
+                  <span class="tool-status" id="pages-estimate" role="status">Estimated size: —</span>
+                </div>
               </div>
               <div class="page-grid" id="page-grid"></div>
               <div class="error hidden" id="pages-error" role="alert"></div>

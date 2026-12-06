@@ -8,7 +8,7 @@ No uploads, no accounts, no server: the file is read, re-rendered and rebuilt en
 
 - Drag-and-drop or browse upload (PDF, up to 100 MB)
 - Batch mode: select or drop several PDFs, watch per-file status and progress, download each result or all of them as a ZIP (processed sequentially to keep the browser responsive)
-- PDF tools page: merge PDFs with drag-to-reorder, split by page ranges or every N pages, a page manager with thumbnails, drag reordering, rotation and page deletion, JPG/PNG images to PDF (A4 or fit-to-image, margins, optional compression of the result), PDF pages exported as JPG/PNG at a chosen DPI, and an image compressor for JPG/PNG/WebP that binary-searches quality and dimensions until a target size fits (with batch support, previews and ZIP download)
+- PDF tools page: merge PDFs with drag-to-reorder, split by page ranges or every N pages, a page manager with thumbnails, drag reordering, rotation, page deletion and an advanced mode for per-page compression levels with a live size estimate, JPG/PNG images to PDF (A4 or fit-to-image, margins, optional compression of the result), PDF pages exported as JPG/PNG at a chosen DPI, and an image compressor for JPG/PNG/WebP that binary-searches quality and dimensions until a target size fits (with batch support, previews and ZIP download)
 - Exact target sizes plus four compression levels (Light, Balanced, Strong, Extreme)
 - Real compression, not placeholder results:
   - **Light / lossless pass** cleans document structure and metadata while keeping text selectable.

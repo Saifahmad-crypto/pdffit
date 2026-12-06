@@ -164,6 +164,79 @@ try {
   check(edited.getPageCount() === 2, `edited PDF has 2 pages (${edited.getPageCount()})`);
   check(edited.getPage(1).getRotation().angle === 90, 'rotated page kept its 90° rotation');
 
+  // --- Page manager: advanced per-page levels ---
+  const toBytes = (text) => {
+    const match = text.match(/([\d.]+)\s*(KB|MB|B)/);
+    if (!match) return NaN;
+    const value = parseFloat(match[1]);
+    return match[2] === 'MB' ? value * 1024 * 1024 : match[2] === 'KB' ? value * 1024 : value;
+  };
+
+  await page.setInputFiles('#pages-input', sample);
+  await page.waitForFunction(
+    () => document.querySelectorAll('#page-grid .page-card').length === 3,
+    { timeout: 60000 },
+  );
+  await page.waitForFunction(
+    () => document.getElementById('pages-info')?.textContent?.trim() === '3 pages',
+    { timeout: 60000 },
+  );
+  await page.locator('#pages-advanced-toggle').check();
+  await page.locator('#pages-advanced').waitFor({ state: 'visible' });
+  await page.waitForFunction(
+    () => (document.getElementById('pages-estimate')?.textContent ?? '').includes('~'),
+    { timeout: 60000 },
+  );
+  const lightEstimate = await page.locator('#pages-estimate').textContent();
+  console.log('light estimate:', lightEstimate);
+
+  await page.locator('#page-grid .page-card').first().click();
+  check(
+    (await page.locator('#pages-selected-info').textContent()) === '1 selected',
+    'page selection works in advanced mode',
+  );
+  await page.locator('#pages-level-chips .chip[data-level="strong"]').click();
+  check(
+    (await page.locator('#page-grid .page-card').first().locator('.page-level-badge').textContent()) === 'S',
+    'assigned level badge shows on the page',
+  );
+
+  const lightBytes = toBytes(lightEstimate);
+  await page.locator('#pages-default-level').selectOption('extreme');
+  await page.waitForFunction(
+    (limit) => {
+      const text = document.getElementById('pages-estimate')?.textContent ?? '';
+      if (!text.includes('~') || text.includes('Estimating')) return false;
+      const match = text.match(/([\d.]+)\s*(KB|MB|B)/);
+      if (!match) return false;
+      const value = parseFloat(match[1]);
+      const bytes = match[2] === 'MB' ? value * 1024 * 1024 : match[2] === 'KB' ? value * 1024 : value;
+      return bytes < limit;
+    },
+    lightBytes * 0.6,
+    { timeout: 180000 },
+  );
+  const extremeEstimate = await page.locator('#pages-estimate').textContent();
+  console.log('extreme estimate:', extremeEstimate);
+  check(
+    toBytes(extremeEstimate) < lightBytes,
+    'estimate updates when the default level changes',
+  );
+
+  await page.locator('#pages-save').click();
+  await page.locator('#pages-result:not(.hidden)').waitFor({ timeout: 300000 });
+  const advancedInfo = await page.locator('#pages-result-info').textContent();
+  const advancedDownload = page.waitForEvent('download');
+  await page.locator('#pages-download').click();
+  const advancedPath = path.join(outDir, 'advanced-pages.pdf');
+  await (await advancedDownload).saveAs(advancedPath);
+  const advancedDoc = await PDFDocument.load(fs.readFileSync(advancedPath));
+  check(advancedDoc.getPageCount() === 3, `advanced save keeps 3 pages (${advancedDoc.getPageCount()})`);
+  check(
+    fs.statSync(advancedPath).size < fs.statSync(sample).size,
+    `advanced save is smaller than the original (${advancedInfo})`,
+  );
+
   await page.screenshot({ path: path.join(outDir, '08-pages-tool.png'), fullPage: true });
 
   // --- Images to PDF ---

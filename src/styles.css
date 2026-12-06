@@ -1996,6 +1996,89 @@ button:disabled {
   height: 10px;
 }
 
+.toggle-row.compact {
+  margin-top: 0;
+  font-size: 12px;
+}
+
+.advanced-bar {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+
+.advanced-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tool-field.inline {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tool-field.inline .tool-input {
+  width: auto;
+  height: 30px;
+  font-size: 12px;
+}
+
+.advanced-row .chips {
+  margin: 0;
+}
+
+.advanced-row .chip {
+  padding: 5px 10px;
+  font-size: 11.5px;
+}
+
+.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.page-card {
+  position: relative;
+}
+
+.page-card.selected {
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.page-level-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 1;
+  display: none;
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--invert-bg);
+  color: var(--invert-text);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-align: center;
+}
+
+.page-grid.advanced .page-level-badge {
+  display: inline-block;
+}
+
+.page-level-badge.inherited {
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--faint);
+}
+
 .option-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
