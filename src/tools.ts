@@ -4,6 +4,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import { PDFDocument, degrees } from 'pdf-lib';
 import { compressPdf } from './compressor';
+import { onLanguageChange, t } from './i18n';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -109,8 +110,8 @@ document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
 
 // Tabs
-type Tool = 'merge' | 'split' | 'pages' | 'img2pdf' | 'pdf2img';
-const TOOL_IDS: Tool[] = ['merge', 'split', 'pages', 'img2pdf', 'pdf2img'];
+type Tool = 'merge' | 'split' | 'pages' | 'img2pdf' | 'pdf2img' | 'imgcompress';
+const TOOL_IDS: Tool[] = ['merge', 'split', 'pages', 'img2pdf', 'pdf2img', 'imgcompress'];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
   merge: $('tool-merge'),
@@ -118,6 +119,7 @@ const panels: Record<Tool, HTMLElement> = {
   pages: $('tool-pages'),
   img2pdf: $('tool-img2pdf'),
   pdf2img: $('tool-pdf2img'),
+  imgcompress: $('tool-imgcompress'),
 };
 
 function selectTool(tool: Tool, updateHash = true) {
@@ -1107,3 +1109,347 @@ setupDrop($('pdf2img-drop'), $<HTMLInputElement>('pdf2img-input'), (files) =>
 $('pdf2img-clear').addEventListener('click', clearPdfImageFile);
 pdf2imgBtn.addEventListener('click', () => void exportPdfImages());
 $('pdf2img-zip').addEventListener('click', () => void zipPdfImages());
+
+// ---------------------------------------------------------------------------
+// Image compressor
+// ---------------------------------------------------------------------------
+interface ImageCompressItem {
+  id: number;
+  file: File;
+  originalUrl: string;
+  status: 'queued' | 'working' | 'done' | 'warn' | 'error';
+  resultBlob: Blob | null;
+  resultUrl: string | null;
+  resultWidth: number;
+  resultHeight: number;
+  sourceWidth: number;
+  sourceHeight: number;
+  refs: {
+    row: HTMLElement;
+    thumb: HTMLImageElement;
+    size: HTMLElement;
+    status: HTMLElement;
+    download: HTMLButtonElement;
+  } | null;
+}
+
+interface ImageCompressResult {
+  blob: Blob;
+  width: number;
+  height: number;
+  quality: number;
+  reached: boolean;
+}
+
+let imageCompressItems: ImageCompressItem[] = [];
+let imageCompressNextId = 1;
+let imageCompressTarget = 102400;
+let imageCompressSelected: number | null = null;
+
+const imgcList = $('imgc-list');
+const imgcBtn = $<HTMLButtonElement>('imgc-btn');
+const imgcResults = $('imgc-results');
+const imgcResultsInfo = $('imgc-results-info');
+const imgcChips = $('imgc-chips');
+const imgcCustom = $('imgc-custom');
+const imgcCustomSize = $<HTMLInputElement>('imgc-custom-size');
+const imgcZip = $<HTMLButtonElement>('imgc-zip');
+const imgcPreview = $('imgc-preview');
+const imgcOriginal = $<HTMLImageElement>('imgc-original');
+const imgcOriginalMeta = $('imgc-original-meta');
+const imgcCompressed = $<HTMLImageElement>('imgc-compressed');
+const imgcCompressedMeta = $('imgc-compressed-meta');
+
+function imageJpgName(name: string): string {
+  return `${name.replace(/\.[^.]+$/, '')}-compressed.jpg`;
+}
+
+function canvasToJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+}
+
+async function compressImage(
+  bitmap: ImageBitmap,
+  targetBytes: number,
+  onProgress: (progress: number) => void,
+): Promise<ImageCompressResult> {
+  const maxEdge = 4096;
+  let scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+  let smallest: ImageCompressResult | null = null;
+  const maxAttempts = 6;
+  const stepsPerAttempt = 4;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const width = Math.max(16, Math.round(bitmap.width * scale));
+    const height = Math.max(16, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d', { alpha: false });
+    if (!context) throw new Error('Canvas is unavailable');
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, width, height);
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(bitmap, 0, 0, width, height);
+
+    let low = 0.35;
+    let high = 0.92;
+    let bestAtScale: ImageCompressResult | null = null;
+    for (let step = 1; step <= stepsPerAttempt; step++) {
+      const quality = Math.round(((low + high) / 2) * 100) / 100;
+      const blob = await canvasToJpeg(canvas, quality);
+      onProgress(
+        Math.min(
+          0.98,
+          ((attempt - 1) * stepsPerAttempt + step) / (maxAttempts * stepsPerAttempt),
+        ),
+      );
+      if (blob) {
+        if (!smallest || blob.size < smallest.blob.size) {
+          smallest = { blob, width, height, quality, reached: false };
+        }
+        if (blob.size <= targetBytes) {
+          bestAtScale = { blob, width, height, quality, reached: true };
+          low = quality;
+        } else {
+          high = quality;
+        }
+      }
+      // Let the interface paint between encodes.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    if (bestAtScale) return bestAtScale;
+    if (Math.min(width, height) <= 32) break;
+    scale *= 0.8;
+  }
+
+  onProgress(1);
+  if (!smallest) throw new Error('Could not encode this image');
+  return smallest;
+}
+
+function updateImageCompressInfo() {
+  const done = imageCompressItems.filter((item) => item.resultBlob);
+  const before = done.reduce((sum, item) => sum + item.file.size, 0);
+  const after = done.reduce((sum, item) => sum + (item.resultBlob?.size ?? 0), 0);
+  imgcResultsInfo.textContent = done.length
+    ? `${done.length}/${imageCompressItems.length} · ${formatBytes(before)} → ${formatBytes(after)}`
+    : `${imageCompressItems.length} image${imageCompressItems.length === 1 ? '' : 's'} queued`;
+  imgcZip.disabled = done.length === 0;
+}
+
+function updateImageCompressRow(item: ImageCompressItem) {
+  if (!item.refs) return;
+  const { thumb, size, status, download } = item.refs;
+  if (item.resultUrl) thumb.src = item.resultUrl;
+  size.textContent = item.resultBlob
+    ? `${formatBytes(item.file.size)} → ${formatBytes(item.resultBlob.size)}`
+    : formatBytes(item.file.size);
+  status.className = `batch-status ${item.status === 'queued' ? '' : item.status}`.trim();
+  status.textContent =
+    item.status === 'queued'
+      ? t('batch.queued')
+      : item.status === 'working'
+        ? t('btn.compressing')
+        : item.status === 'done'
+          ? t('progress.done')
+          : item.status === 'warn'
+            ? t('result.targetMissed')
+            : t('batch.failed');
+  download.disabled = !item.resultBlob;
+  download.setAttribute('aria-label', t('btn.download'));
+}
+
+function selectImageCompressItem(id: number) {
+  const item = imageCompressItems.find((entry) => entry.id === id);
+  if (!item?.resultUrl || !item.resultBlob) return;
+  imageCompressSelected = id;
+  imgcPreview.classList.remove('hidden');
+  imgcOriginal.src = item.originalUrl;
+  imgcCompressed.src = item.resultUrl;
+  imgcOriginalMeta.textContent = `${formatBytes(item.file.size)} · ${item.sourceWidth}×${item.sourceHeight}`;
+  imgcCompressedMeta.textContent = `${formatBytes(item.resultBlob.size)} · ${item.resultWidth}×${item.resultHeight}`;
+  imageCompressItems.forEach((entry) =>
+    entry.refs?.row.classList.toggle('selected', entry.id === id),
+  );
+}
+
+function removeImageCompressItem(item: ImageCompressItem) {
+  if (item.status === 'working') return;
+  URL.revokeObjectURL(item.originalUrl);
+  if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+  imageCompressItems = imageCompressItems.filter((entry) => entry !== item);
+  item.refs?.row.remove();
+  if (imageCompressSelected === item.id) {
+    imageCompressSelected = null;
+    imgcPreview.classList.add('hidden');
+  }
+  updateImageCompressInfo();
+  imgcBtn.disabled = !imageCompressItems.some((entry) => entry.status === 'queued');
+  if (!imageCompressItems.length) imgcResults.classList.add('hidden');
+}
+
+function createImageCompressRow(item: ImageCompressItem): HTMLElement {
+  const row = document.createElement('li');
+  row.className = 'imgc-item';
+  row.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('button')) return;
+    if (item.resultUrl) selectImageCompressItem(item.id);
+  });
+
+  const thumb = document.createElement('img');
+  thumb.className = 'image-thumb';
+  thumb.src = item.originalUrl;
+  thumb.alt = '';
+
+  const info = document.createElement('div');
+  info.className = 'imgc-info';
+  const name = document.createElement('span');
+  name.className = 'merge-name';
+  name.textContent = item.file.name;
+  name.title = item.file.name;
+  const meta = document.createElement('span');
+  meta.className = 'imgc-meta';
+  const status = document.createElement('span');
+  status.className = 'batch-status';
+  const size = document.createElement('span');
+  meta.append(status, size);
+  info.append(name, meta);
+
+  const download = iconButton(ICONS.download, 'Download');
+  download.disabled = true;
+  download.addEventListener('click', () => {
+    if (item.resultBlob) downloadBlob(item.resultBlob, imageJpgName(item.file.name));
+  });
+
+  const remove = iconButton(ICONS.remove, 'Remove');
+  remove.addEventListener('click', () => removeImageCompressItem(item));
+
+  row.append(thumb, info, download, remove);
+  item.refs = { row, thumb, size, status, download };
+  updateImageCompressRow(item);
+  return row;
+}
+
+function renderImageCompressList() {
+  imgcList.replaceChildren(...imageCompressItems.map((item) => createImageCompressRow(item)));
+}
+
+function addCompressImages(files: File[]) {
+  hideToolError('imgc-error');
+  for (const file of files) {
+    const ok =
+      ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+      /\.(jpe?g|png|webp)$/i.test(file.name);
+    if (!ok || file.size === 0) {
+      showToolError('imgc-error', `${file.name} is not a JPG, PNG or WebP image and was skipped.`);
+      continue;
+    }
+    imageCompressItems.push({
+      id: imageCompressNextId++,
+      file,
+      originalUrl: URL.createObjectURL(file),
+      status: 'queued',
+      resultBlob: null,
+      resultUrl: null,
+      resultWidth: 0,
+      resultHeight: 0,
+      sourceWidth: 0,
+      sourceHeight: 0,
+      refs: null,
+    });
+  }
+  renderImageCompressList();
+  imgcResults.classList.remove('hidden');
+  updateImageCompressInfo();
+  imgcBtn.disabled = !imageCompressItems.some((item) => item.status === 'queued');
+}
+
+function readImageCustomTarget() {
+  const kb = Number(imgcCustomSize.value);
+  imageCompressTarget = Number.isFinite(kb) && kb > 0 ? Math.round(kb * 1024) : 0;
+}
+
+async function runImageCompression() {
+  const queue = imageCompressItems.filter((item) => item.status === 'queued');
+  if (!queue.length) return;
+  if (imageCompressTarget <= 0) {
+    showToolError('imgc-error', 'Enter a target size greater than 0.');
+    return;
+  }
+  hideToolError('imgc-error');
+  imgcBtn.disabled = true;
+  for (const [index, item] of queue.entries()) {
+    item.status = 'working';
+    updateImageCompressRow(item);
+    setStatus('imgc-status', `${index + 1}/${queue.length} · ${item.file.name}`);
+    try {
+      const bitmap = await createImageBitmap(item.file);
+      item.sourceWidth = bitmap.width;
+      item.sourceHeight = bitmap.height;
+      const result = await compressImage(bitmap, imageCompressTarget, (progress) => {
+        if (item.refs) {
+          item.refs.size.textContent = `${formatBytes(item.file.size)} → ${Math.round(progress * 100)}%`;
+        }
+      });
+      bitmap.close();
+      item.resultBlob = result.blob;
+      item.resultUrl = URL.createObjectURL(result.blob);
+      item.resultWidth = result.width;
+      item.resultHeight = result.height;
+      item.status = result.reached ? 'done' : 'warn';
+      if (imageCompressSelected === null) selectImageCompressItem(item.id);
+    } catch {
+      item.status = 'error';
+    }
+    updateImageCompressRow(item);
+    updateImageCompressInfo();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  setStatus('imgc-status', '');
+  imgcBtn.disabled = !imageCompressItems.some((item) => item.status === 'queued');
+}
+
+async function downloadCompressedImagesZip() {
+  const done = imageCompressItems.filter((item) => item.resultBlob);
+  if (!done.length) return;
+  const JSZip = (await import('jszip')).default;
+  const zip = new JSZip();
+  const used = new Set<string>();
+  for (const item of done) {
+    const base = imageJpgName(item.file.name);
+    let name = base;
+    let n = 2;
+    while (used.has(name.toLowerCase())) {
+      name = base.replace(/\.jpg$/i, ` (${n}).jpg`);
+      n++;
+    }
+    used.add(name.toLowerCase());
+    zip.file(name, item.resultBlob!);
+  }
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+  downloadBlob(blob, 'pdffit-compressed-images.zip');
+}
+
+setupDrop($('imgc-drop'), $<HTMLInputElement>('imgc-input'), addCompressImages);
+imgcBtn.addEventListener('click', () => void runImageCompression());
+imgcZip.addEventListener('click', () => void downloadCompressedImagesZip());
+imgcCustomSize.addEventListener('input', readImageCustomTarget);
+imgcChips.addEventListener('click', (event) => {
+  const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
+  if (!chip || chip.disabled) return;
+  imgcChips.querySelectorAll('.chip').forEach((node) => node.classList.remove('active'));
+  chip.classList.add('active');
+  const isCustom = chip.dataset.target === 'custom';
+  imgcCustom.classList.toggle('hidden', !isCustom);
+  if (isCustom) {
+    readImageCustomTarget();
+  } else if (chip.dataset.target) {
+    imageCompressTarget = Number(chip.dataset.target);
+  }
+});
+
+onLanguageChange(() => {
+  imageCompressItems.forEach(updateImageCompressRow);
+});

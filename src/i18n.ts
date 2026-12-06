@@ -230,6 +230,7 @@ const en: Dict = {
   'tools.tab.pages': 'Page Manager',
   'tools.tab.img2pdf': 'Images to PDF',
   'tools.tab.pdf2img': 'PDF to Images',
+  'tools.tab.imgcompress': 'Image Compressor',
 };
 
 const hi: Dict = {
@@ -439,6 +440,7 @@ const hi: Dict = {
   'tools.tab.pages': 'पेज मैनेजर',
   'tools.tab.img2pdf': 'इमेज से PDF',
   'tools.tab.pdf2img': 'PDF से इमेज',
+  'tools.tab.imgcompress': 'इमेज कम्प्रेसर',
 };
 
 const es: Dict = {
@@ -652,6 +654,7 @@ const es: Dict = {
   'tools.tab.pages': 'Páginas',
   'tools.tab.img2pdf': 'Imágenes a PDF',
   'tools.tab.pdf2img': 'PDF a imágenes',
+  'tools.tab.imgcompress': 'Compresor de imágenes',
 };
 
 const fr: Dict = {
@@ -866,6 +869,7 @@ const fr: Dict = {
   'tools.tab.pages': 'Pages',
   'tools.tab.img2pdf': 'Images en PDF',
   'tools.tab.pdf2img': 'PDF en images',
+  'tools.tab.imgcompress': 'Compresseur d’images',
 };
 
 const de: Dict = {
@@ -1080,6 +1084,7 @@ const de: Dict = {
   'tools.tab.pages': 'Seiten',
   'tools.tab.img2pdf': 'Bilder zu PDF',
   'tools.tab.pdf2img': 'PDF zu Bildern',
+  'tools.tab.imgcompress': 'Bildkompressor',
 };
 
 const pt: Dict = {
@@ -1294,6 +1299,7 @@ const pt: Dict = {
   'tools.tab.pages': 'Páginas',
   'tools.tab.img2pdf': 'Imagens para PDF',
   'tools.tab.pdf2img': 'PDF para imagens',
+  'tools.tab.imgcompress': 'Compressor de imagens',
 };
 
 const ar: Dict = {
@@ -1505,6 +1511,7 @@ const ar: Dict = {
   'tools.tab.pages': 'إدارة الصفحات',
   'tools.tab.img2pdf': 'صور إلى PDF',
   'tools.tab.pdf2img': 'PDF إلى صور',
+  'tools.tab.imgcompress': 'ضاغط الصور',
 };
 
 const zh: Dict = {
@@ -1708,6 +1715,7 @@ const zh: Dict = {
   'tools.tab.pages': '页面管理',
   'tools.tab.img2pdf': '图片转 PDF',
   'tools.tab.pdf2img': 'PDF 转图片',
+  'tools.tab.imgcompress': '图片压缩',
 };
 
 const DICTIONARIES: Partial<Record<LangCode, Dict>> = { en, hi, es, fr, de, pt, ar, zh };

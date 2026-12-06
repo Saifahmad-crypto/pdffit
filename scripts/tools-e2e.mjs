@@ -95,7 +95,7 @@ const base = 'http://localhost:4179';
 
 try {
   await page.goto(`${base}/tools.html`, { waitUntil: 'networkidle' });
-  check((await page.locator('.tool-tab').count()) === 5, 'five tool tabs render');
+  check((await page.locator('.tool-tab').count()) === 6, 'six tool tabs render');
   await page.screenshot({ path: path.join(outDir, '07-tools.png'), fullPage: true });
 
   // --- Merge ---
@@ -238,6 +238,79 @@ try {
   check(firstImage.suggestedFilename().endsWith('.png'), `page image name (${firstImage.suggestedFilename()})`);
 
   await page.screenshot({ path: path.join(outDir, '09-image-tools.png'), fullPage: true });
+
+  // --- Image compressor ---
+  await page.locator('#tab-imgcompress').click();
+  await page.setInputFiles('#imgc-input', [iconPath, noisePath]);
+  await page.waitForFunction(
+    () => document.querySelectorAll('#imgc-list .imgc-item').length === 2,
+  );
+  check((await page.locator('#imgc-chips .chip').count()) === 5, 'five image target presets');
+  await page.locator('#imgc-chips .chip[data-target="20480"]').click();
+  await page.locator('#imgc-btn').click();
+  await page.waitForFunction(
+    () => {
+      const statuses = [...document.querySelectorAll('#imgc-list .batch-status')].map(
+        (element) => element.textContent ?? '',
+      );
+      return statuses.length === 2 && statuses.every((text) => !/Compressing|Queued/.test(text));
+    },
+    { timeout: 300000 },
+  );
+  const imageStatuses = await page.locator('#imgc-list .batch-status').allTextContents();
+  console.log('image compressor statuses:', imageStatuses);
+  check(
+    imageStatuses.every((text) => text === 'Done.' || text === 'Target not reached'),
+    'each image finished or warned about the target',
+  );
+  const imageSizes = await page.locator('#imgc-list .imgc-meta span:last-child').allTextContents();
+  console.log('image compressor sizes:', imageSizes);
+  check(imageSizes.every((text) => text.includes('→')), 'image rows show before → after sizes');
+  const firstKb = Number((imageSizes[0].match(/→\s*([\d.]+)\s*KB/) ?? [])[1]);
+  check(firstKb > 0 && firstKb <= 20.5, `smooth image fits 20 KB (${imageSizes[0]})`);
+  check(await page.locator('#imgc-preview').isVisible(), 'before/after preview is shown');
+
+  const jpgDownload = page.waitForEvent('download');
+  await page.locator('#imgc-list .imgc-item').first().locator('button').first().click();
+  const jpg = await jpgDownload;
+  const jpgPath = path.join(outDir, 'compressed-image.jpg');
+  await jpg.saveAs(jpgPath);
+  const jpgBytes = fs.readFileSync(jpgPath);
+  check(jpgBytes[0] === 0xff && jpgBytes[1] === 0xd8, 'downloaded image is a JPEG');
+  check(jpg.suggestedFilename().endsWith('.jpg'), `JPEG name (${jpg.suggestedFilename()})`);
+
+  const jpgZipDownload = page.waitForEvent('download');
+  await page.locator('#imgc-zip').click();
+  const jpgZipPath = path.join(outDir, 'compressed-images.zip');
+  await (await jpgZipDownload).saveAs(jpgZipPath);
+  const jpgZip = await JSZip.loadAsync(fs.readFileSync(jpgZipPath));
+  check(Object.keys(jpgZip.files).length === 2, 'image compressor ZIP has 2 files');
+
+  await page.locator('#imgc-chips .chip[data-target="custom"]').click();
+  check(await page.locator('#imgc-custom').isVisible(), 'custom target input is revealed');
+
+  // An impossible target must warn but still offer the smallest result.
+  await page.locator('#imgc-custom-size').fill('1');
+  await page.setInputFiles('#imgc-input', noisePath);
+  await page.waitForFunction(
+    () => document.querySelectorAll('#imgc-list .imgc-item').length === 3,
+  );
+  await page.locator('#imgc-btn').click();
+  await page.waitForFunction(
+    () => {
+      const status = document.querySelectorAll('#imgc-list .batch-status')[2]?.textContent ?? '';
+      return status.length > 0 && !/Compressing|Queued/.test(status);
+    },
+    { timeout: 300000 },
+  );
+  const warnStatus = await page.locator('#imgc-list .batch-status').nth(2).textContent();
+  check(warnStatus === 'Target not reached', `impossible target is reported (${warnStatus})`);
+  check(
+    await page.locator('#imgc-list .imgc-item').nth(2).locator('button').first().isEnabled(),
+    'smallest result is still downloadable after a miss',
+  );
+
+  await page.screenshot({ path: path.join(outDir, '10-image-compressor.png'), fullPage: true });
   check(consoleErrors.length === 0, `no console errors (${consoleErrors.join(' | ')})`);
   console.log('\nAll tool checks passed.');
 } finally {

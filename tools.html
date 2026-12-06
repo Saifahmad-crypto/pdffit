@@ -94,6 +94,7 @@
             <button class="tool-tab" id="tab-pages" type="button" role="tab" aria-selected="false" aria-controls="tool-pages" data-tool="pages" data-i18n="tools.tab.pages">Page Manager</button>
             <button class="tool-tab" id="tab-img2pdf" type="button" role="tab" aria-selected="false" aria-controls="tool-img2pdf" data-tool="img2pdf" data-i18n="tools.tab.img2pdf">Images to PDF</button>
             <button class="tool-tab" id="tab-pdf2img" type="button" role="tab" aria-selected="false" aria-controls="tool-pdf2img" data-tool="pdf2img" data-i18n="tools.tab.pdf2img">PDF to Images</button>
+            <button class="tool-tab" id="tab-imgcompress" type="button" role="tab" aria-selected="false" aria-controls="tool-imgcompress" data-tool="imgcompress" data-i18n="tools.tab.imgcompress">Image Compressor</button>
           </div>
 
           <div class="tool-panel" id="tool-merge" role="tabpanel" aria-labelledby="tab-merge">
@@ -279,6 +280,64 @@
                   <button class="btn ghost small" id="pdf2img-zip" type="button">Download all as ZIP</button>
                 </div>
                 <div class="image-grid" id="pdf2img-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-imgcompress" role="tabpanel" aria-labelledby="tab-imgcompress">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>Image Compressor</h2>
+                <p>Shrink JPG, PNG and WebP images to a target size. Output is JPG.</p>
+              </div>
+              <div class="tool-drop" id="imgc-drop" tabindex="0" role="button" aria-label="Add images">
+                <input id="imgc-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.7" />
+                  <circle cx="9" cy="9.5" r="1.6" stroke="currentColor" stroke-width="1.7" />
+                  <path d="m5 17 4.5-4.5 3 3 2.5-2.5L19 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Drop images here or <span class="link">browse files</span></span>
+              </div>
+              <div class="imgc-target">
+                <span class="tool-field-label">Target size</span>
+                <div class="chips" id="imgc-chips">
+                  <button class="chip" type="button" data-target="20480">20 KB</button>
+                  <button class="chip" type="button" data-target="51200">50 KB</button>
+                  <button class="chip active" type="button" data-target="102400">100 KB</button>
+                  <button class="chip" type="button" data-target="204800">200 KB</button>
+                  <button class="chip" type="button" data-target="custom">Custom</button>
+                </div>
+                <div class="custom-target hidden" id="imgc-custom">
+                  <input id="imgc-custom-size" type="number" min="5" step="5" value="150" inputmode="numeric" aria-label="Custom target size in KB" />
+                  <span class="tool-field-label">KB</span>
+                </div>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="imgc-btn" type="button" disabled>Compress images</button>
+                <span class="tool-status" id="imgc-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="imgc-error" role="alert"></div>
+
+              <div class="image-preview hidden" id="imgc-preview">
+                <div class="image-preview-side">
+                  <span class="image-preview-label">Original</span>
+                  <img id="imgc-original" alt="Original image preview" />
+                  <span class="image-preview-meta" id="imgc-original-meta"></span>
+                </div>
+                <div class="image-preview-side">
+                  <span class="image-preview-label">Compressed</span>
+                  <img id="imgc-compressed" alt="Compressed image preview" />
+                  <span class="image-preview-meta" id="imgc-compressed-meta"></span>
+                </div>
+              </div>
+
+              <div class="split-results hidden" id="imgc-results">
+                <div class="split-results-head">
+                  <span id="imgc-results-info"></span>
+                  <button class="btn ghost small" id="imgc-zip" type="button" disabled>Download all as ZIP</button>
+                </div>
+                <ul class="merge-list" id="imgc-list"></ul>
               </div>
             </div>
           </div>
