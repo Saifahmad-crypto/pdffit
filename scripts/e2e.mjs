@@ -54,9 +54,23 @@ try {
   await page.screenshot({ path: path.join(outDir, '01-hero.png'), fullPage: true });
   check(await page.locator('h1').isVisible(), 'hero renders');
 
+  // Slow the CPU down slightly so the skeleton state is observable while pdf.js renders.
+  const client = await page.context().newCDPSession(page);
+  await client.send('Emulation.setCPUThrottlingRate', { rate: 10 });
   await page.setInputFiles('#file-input', sample);
+  const sawSkeleton = await page
+    .waitForSelector('#preview-stage.is-loading', { timeout: 15000 })
+    .then(() => true)
+    .catch(() => false);
+  await client.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  check(sawSkeleton, 'skeleton preview shows while the PDF loads');
+
   await page.locator('#workspace').waitFor({ state: 'visible', timeout: 20000 });
-  await page.waitForTimeout(800);
+  await page.waitForFunction(
+    () => document.getElementById('file-sub')?.textContent?.includes('3 pages'),
+    { timeout: 20000 },
+  );
+  await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(outDir, '02-workspace.png'), fullPage: true });
   check((await page.locator('#file-sub').textContent())?.includes('3 pages'), 'page count detected');
 

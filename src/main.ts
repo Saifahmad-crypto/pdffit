@@ -130,10 +130,9 @@ function renderFileSub() {
     fileSub.textContent = t('file.defaultSub');
     return;
   }
-  fileSub.textContent = t('file.sub', {
-    size: formatBytes(state.file.size),
-    pages: pluralPages(state.pages),
-  });
+  const size = formatBytes(state.file.size);
+  fileSub.textContent =
+    state.pages > 0 ? t('file.sub', { size, pages: pluralPages(state.pages) }) : t('file.reading', { size });
 }
 
 function activeTarget(): number {
@@ -279,18 +278,11 @@ async function handleFile(file: File) {
   }
 
   const buffer = new Uint8Array(await file.arrayBuffer());
-  let pages = 0;
-  try {
-    pages = await previewer.load('original', buffer);
-  } catch (error) {
-    const name = (error as { name?: string })?.name;
-    showHeroError({ key: name === 'PasswordException' ? 'error.password' : 'error.unreadable' });
-    return;
-  }
 
+  // Show the workspace right away with a skeleton preview while pdf.js reads the file.
   state.file = file;
   state.bytes = buffer;
-  state.pages = pages;
+  state.pages = 0;
   fileName.textContent = file.name;
   renderFileSub();
 
@@ -299,7 +291,31 @@ async function handleFile(file: File) {
   workspace.classList.remove('hidden');
   resetResult();
   updateModeNote();
+  compressBtn.disabled = true;
+  previewStage.classList.add('is-loading');
   workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  let pages = 0;
+  try {
+    pages = await previewer.load('original', buffer);
+  } catch (error) {
+    previewStage.classList.remove('is-loading');
+    compressBtn.disabled = false;
+    state.file = null;
+    state.bytes = null;
+    state.pages = 0;
+    previewer.destroy();
+    workspace.classList.add('hidden');
+    hero.classList.remove('hidden');
+    features.classList.remove('hidden');
+    const name = (error as { name?: string })?.name;
+    showHeroError({ key: name === 'PasswordException' ? 'error.password' : 'error.unreadable' });
+    return;
+  }
+
+  state.pages = pages;
+  renderFileSub();
+  compressBtn.disabled = false;
 }
 
 async function runCompression() {

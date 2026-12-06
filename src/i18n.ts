@@ -58,6 +58,7 @@ const en: Dict = {
   'file.defaultName': 'document.pdf',
   'file.defaultSub': '0 KB · 0 pages',
   'file.sub': '{size} · {pages}',
+  'file.reading': '{size} · reading…',
   'pages.one': '1 page',
   'pages.other': '{count} pages',
 
@@ -241,6 +242,7 @@ const hi: Dict = {
   'file.defaultName': 'document.pdf',
   'file.defaultSub': '0 KB · 0 पेज',
   'file.sub': '{size} · {pages}',
+  'file.reading': '{size} · पढ़ा जा रहा है…',
   'pages.one': '1 पेज',
   'pages.other': '{count} पेज',
 
@@ -425,6 +427,7 @@ const es: Dict = {
   'file.defaultName': 'documento.pdf',
   'file.defaultSub': '0 KB · 0 páginas',
   'file.sub': '{size} · {pages}',
+  'file.reading': '{size} · leyendo…',
   'pages.one': '1 página',
   'pages.other': '{count} páginas',
 
@@ -613,6 +616,7 @@ const fr: Dict = {
   'file.defaultName': 'document.pdf',
   'file.defaultSub': '0 KB · 0 pages',
   'file.sub': '{size} · {pages}',
+  'file.reading': '{size} · lecture…',
   'pages.one': '1 page',
   'pages.other': '{count} pages',
 
@@ -802,6 +806,7 @@ const de: Dict = {
   'file.defaultName': 'dokument.pdf',
   'file.defaultSub': '0 KB · 0 Seiten',
   'file.sub': '{size} · {pages}',
+  'file.reading': '{size} · wird gelesen…',
   'pages.one': '1 Seite',
   'pages.other': '{count} Seiten',
 
@@ -991,6 +996,7 @@ const pt: Dict = {
   'file.defaultName': 'documento.pdf',
   'file.defaultSub': '0 KB · 0 páginas',
   'file.sub': '{size} · {pages}',
+  'file.reading': '{size} · lendo…',
   'pages.one': '1 página',
   'pages.other': '{count} páginas',
 
@@ -1180,6 +1186,7 @@ const ar: Dict = {
   'file.defaultName': 'document.pdf',
   'file.defaultSub': '0 KB · 0 صفحات',
   'file.sub': '{size} · {pages}',
+  'file.reading': '{size} · جارٍ القراءة…',
   'pages.one': 'صفحة واحدة',
   'pages.other': '{count} صفحات',
 
@@ -1366,6 +1373,7 @@ const zh: Dict = {
   'file.defaultName': 'document.pdf',
   'file.defaultSub': '0 KB · 0 页',
   'file.sub': '{size} · {pages}',
+  'file.reading': '{size} · 读取中…',
   'pages.one': '1 页',
   'pages.other': '{count} 页',
 

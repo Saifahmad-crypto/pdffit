@@ -1248,9 +1248,90 @@ button:disabled {
     0 12px 36px rgba(0, 0, 0, 0.08);
 }
 
+.preview-skeleton {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 430px);
+  aspect-ratio: 8.5 / 11;
+  padding: 32px 30px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--surface);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.08),
+    0 12px 36px rgba(0, 0, 0, 0.08);
+}
+
+.preview-stage.is-loading .preview-skeleton {
+  display: flex;
+}
+
+.preview-stage.is-loading #preview-canvas {
+  visibility: hidden;
+}
+
+.skeleton-line,
+.skeleton-block {
+  flex: none;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--surface-soft) 25%,
+    var(--border) 37%,
+    var(--surface-soft) 63%
+  );
+  background-size: 400% 100%;
+  animation: shimmer 1.5s ease infinite;
+}
+
+.skeleton-line {
+  height: 9px;
+}
+
+.skeleton-line.title {
+  width: 46%;
+  height: 15px;
+  margin-bottom: 6px;
+}
+
+.skeleton-line.w-90 {
+  width: 90%;
+}
+
+.skeleton-line.w-100 {
+  width: 100%;
+}
+
+.skeleton-line.w-85 {
+  width: 85%;
+}
+
+.skeleton-line.w-75 {
+  width: 75%;
+}
+
+.skeleton-line.w-60 {
+  width: 60%;
+}
+
+.skeleton-block {
+  min-height: 90px;
+  flex: 1;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
 .preview-loading {
   position: absolute;
-  top: 16px;
+  bottom: 16px;
   left: 50%;
   padding: 6px 10px;
   transform: translateX(-50%);

@@ -103,6 +103,8 @@ export class Previewer {
     this.task?.cancel();
     this.elements.loading.textContent = this.labels.rendering;
     this.elements.loading.classList.remove('hidden');
+    this.elements.stage.classList.add('is-loading');
+    this.elements.stage.setAttribute('aria-busy', 'true');
 
     try {
       const page = await doc.getPage(this.page);
@@ -129,6 +131,8 @@ export class Previewer {
       await this.task.promise;
       if (token === this.token) {
         this.elements.loading.classList.add('hidden');
+        this.elements.stage.classList.remove('is-loading');
+        this.elements.stage.setAttribute('aria-busy', 'false');
         this.updateNav();
       }
       page.cleanup();
@@ -136,6 +140,8 @@ export class Previewer {
       const name = (error as { name?: string })?.name;
       if (name !== 'RenderingCancelledException' && token === this.token) {
         this.elements.loading.textContent = this.labels.failed;
+        this.elements.stage.classList.remove('is-loading');
+        this.elements.stage.setAttribute('aria-busy', 'false');
       }
     }
   }
@@ -145,5 +151,8 @@ export class Previewer {
     for (const entry of this.docs.values()) void entry.task.destroy();
     this.docs.clear();
     this.token++;
+    this.elements.stage.classList.remove('is-loading');
+    this.elements.stage.setAttribute('aria-busy', 'false');
+    this.elements.loading.classList.add('hidden');
   }
 }

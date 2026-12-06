@@ -31,6 +31,12 @@ await page.waitForTimeout(600);
 await page.locator('.controls').screenshot({ path: path.join(outDir, 'v-controls.png') });
 await page.locator('.preview').screenshot({ path: path.join(outDir, 'v-preview.png') });
 
+// Force the loading state to inspect the skeleton styling.
+await page.evaluate(() => document.getElementById('preview-stage')?.classList.add('is-loading'));
+await page.waitForTimeout(250);
+await page.locator('.preview').screenshot({ path: path.join(outDir, 'v-skeleton.png') });
+await page.evaluate(() => document.getElementById('preview-stage')?.classList.remove('is-loading'));
+
 await page.locator('.chip[data-target="204800"]').click();
 await page.locator('#compress-btn').click();
 await page.locator('#result').waitFor({ state: 'visible', timeout: 300000 });
