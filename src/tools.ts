@@ -1366,6 +1366,8 @@ interface ImageCompressItem {
   resultHeight: number;
   sourceWidth: number;
   sourceHeight: number;
+  format: 'jpg' | 'webp' | 'png';
+  hasTransparency: boolean;
   refs: {
     row: HTMLElement;
     thumb: HTMLImageElement;
@@ -1599,6 +1601,8 @@ function addCompressImages(files: File[]) {
       resultHeight: 0,
       sourceWidth: 0,
       sourceHeight: 0,
+      format: 'jpg',
+      hasTransparency: false,
       refs: null,
     });
   }
