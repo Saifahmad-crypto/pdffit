@@ -18,10 +18,23 @@ export interface CompressionResult {
   originalBytes: number;
 }
 
-export interface ProgressUpdate {
-  message: string;
-  percent: number;
-}
+export type ProgressUpdate =
+  | { kind: 'preparing'; percent: number }
+  | { kind: 'optimize'; percent: number }
+  | { kind: 'alreadyFits'; percent: number }
+  | { kind: 'noSavings'; percent: number }
+  | { kind: 'losslessTarget'; percent: number }
+  | { kind: 'search'; dpi: number; quality: number; page: number; total: number; percent: number }
+  | {
+      kind: 'level';
+      level: Exclude<LevelId, 'light'>;
+      dpi: number;
+      page: number;
+      total: number;
+      percent: number;
+    }
+  | { kind: 'targetReached'; percent: number }
+  | { kind: 'done'; percent: number };
 
 export interface CompressRequest {
   bytes: Uint8Array;
@@ -40,10 +53,15 @@ export const LEVELS: Record<
   extreme: { dpi: 72, quality: 0.55, name: 'Extreme' },
 };
 
+export type PdfErrorCode = 'password' | 'unreadable' | 'canvas' | 'encode' | 'lossless';
+
 export class PdfFitError extends Error {
-  constructor(message: string) {
+  readonly code: PdfErrorCode;
+
+  constructor(code: PdfErrorCode, message: string) {
     super(message);
     this.name = 'PdfFitError';
+    this.code = code;
   }
 }
 
@@ -71,9 +89,15 @@ async function openDocument(
   } catch (error) {
     const name = (error as { name?: string })?.name;
     if (name === 'PasswordException') {
-      throw new PdfFitError('This PDF is password-protected. Remove the password, then try again.');
+      throw new PdfFitError(
+        'password',
+        'This PDF is password-protected. Remove the password, then try again.',
+      );
     }
-    throw new PdfFitError('This file could not be read as a PDF. It may be damaged or unsupported.');
+    throw new PdfFitError(
+      'unreadable',
+      'This file could not be read as a PDF. It may be damaged or unsupported.',
+    );
   }
 }
 
@@ -82,7 +106,7 @@ function canvasToJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Uint8
     canvas.toBlob(
       async (blob) => {
         if (!blob) {
-          reject(new PdfFitError('The browser could not encode one of the pages.'));
+          reject(new PdfFitError('encode', 'The browser could not encode one of the pages.'));
           return;
         }
         resolve(new Uint8Array(await blob.arrayBuffer()));
@@ -117,7 +141,9 @@ async function renderPage(
     canvas.width = Math.max(1, Math.round(viewport.width));
     canvas.height = Math.max(1, Math.round(viewport.height));
     const context = canvas.getContext('2d', { alpha: false });
-    if (!context) throw new PdfFitError('Canvas rendering is not available in this browser.');
+    if (!context) {
+      throw new PdfFitError('canvas', 'Canvas rendering is not available in this browser.');
+    }
 
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, canvas.width, canvas.height);
@@ -225,7 +251,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
   try {
     // Nothing to do when the document already fits the requested budget.
     if (targetBytes && originalBytes <= targetBytes) {
-      onProgress?.({ message: 'This PDF already fits your target.', percent: 1 });
+      onProgress?.({ kind: 'alreadyFits', percent: 1 });
       return {
         bytes,
         blob: new Blob([bytes as BlobPart], { type: 'application/pdf' }),
@@ -236,13 +262,14 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
       };
     }
 
-    onProgress?.({ message: 'Optimizing document structure…', percent: 0.04 });
+    onProgress?.({ kind: 'optimize', percent: 0.04 });
     let lossless: Uint8Array | null = null;
     try {
       lossless = await losslessPass(bytes);
     } catch {
       if (level === 'light') {
         throw new PdfFitError(
+          'lossless',
           'This PDF could not be optimized structurally. Try one of the raster compression levels instead.',
         );
       }
@@ -259,7 +286,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
 
     if (level === 'light') {
       if (!losslessResult) {
-        onProgress?.({ message: 'No structural savings were found.', percent: 1 });
+        onProgress?.({ kind: 'noSavings', percent: 1 });
         return {
           bytes,
           blob: new Blob([bytes as BlobPart], { type: 'application/pdf' }),
@@ -267,12 +294,12 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
           originalBytes,
         };
       }
-      onProgress?.({ message: 'Done.', percent: 1 });
+      onProgress?.({ kind: 'done', percent: 1 });
       return toResult(losslessResult, { mode: 'lossless', originalBytes });
     }
 
     if (targetBytes && losslessResult && losslessResult.bytes.length <= targetBytes) {
-      onProgress?.({ message: 'Target reached without rasterizing.', percent: 1 });
+      onProgress?.({ kind: 'losslessTarget', percent: 1 });
       return toResult(losslessResult, {
         mode: 'lossless',
         targetBytes,
@@ -305,7 +332,11 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
             (page, total) => {
               const overall = Math.min(0.95, (passIndex - 1 + page / total) / estimatedPasses);
               onProgress?.({
-                message: `Searching · ${dpi} DPI · quality ${Math.round(quality * 100)}% · page ${page}/${total}`,
+                kind: 'search',
+                dpi,
+                quality,
+                page,
+                total,
                 percent: overall,
               });
             },
@@ -326,7 +357,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
         }
 
         if (bestAtDpi) {
-          onProgress?.({ message: 'Target reached.', percent: 1 });
+          onProgress?.({ kind: 'targetReached', percent: 1 });
           return toResult(bestAtDpi, {
             mode: 'raster',
             dpi,
@@ -347,7 +378,11 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
         settings.quality,
         (page, total) => {
           onProgress?.({
-            message: `${settings.name} · ${settings.dpi} DPI · page ${page}/${total}`,
+            kind: 'level',
+            level: (level ?? 'balanced') as Exclude<LevelId, 'light'>,
+            dpi: settings.dpi,
+            page,
+            total,
             percent: Math.min(0.95, page / total),
           });
         },
@@ -376,7 +411,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
     });
 
     const best = candidates.reduce((a, b) => (b.bytes.length < a.bytes.length ? b : a));
-    onProgress?.({ message: 'Done.', percent: 1 });
+    onProgress?.({ kind: 'done', percent: 1 });
     return {
       bytes: best.bytes,
       blob: best.blob,
@@ -392,27 +427,4 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
   }
 }
 
-export function qualityLabel(result: CompressionResult): string {
-  if (result.mode === 'none') return 'Unchanged';
-  if (result.mode === 'lossless') return 'Text-preserving';
-  const dpi = result.dpi ?? 0;
-  if (dpi >= 170) return 'High quality';
-  if (dpi >= 130) return 'Good quality';
-  if (dpi >= 96) return 'Fair quality';
-  return 'Low quality';
-}
 
-export function qualityNote(result: CompressionResult): string {
-  const pages = result.dpi ? `Pages were re-rendered at ${result.dpi} DPI` : '';
-  const quality = result.quality ? ` with JPEG quality ${Math.round(result.quality * 100)}%` : '';
-  switch (result.mode) {
-    case 'lossless':
-      return 'Structure and metadata were cleaned up. Text stays sharp and selectable.';
-    case 'raster':
-      return `${pages}${quality}. Text, links and form fields are flattened into the page image and are no longer selectable.`;
-    case 'none':
-      return result.targetBytes && result.bytes.length <= result.targetBytes
-        ? 'This file already fits your target, so it was left untouched.'
-        : 'No smaller version was found. Your original file is unchanged.';
-  }
-}

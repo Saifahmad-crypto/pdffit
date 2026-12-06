@@ -1,6 +1,7 @@
-import './styles.css';
-import { compressPdf, qualityLabel, qualityNote } from './compressor';
-import type { CompressionResult, LevelId } from './compressor';
+import './site';
+import { compressPdf } from './compressor';
+import type { CompressionResult, LevelId, ProgressUpdate } from './compressor';
+import { onLanguageChange, t } from './i18n';
 import { Previewer } from './preview';
 import type { PreviewView } from './preview';
 
@@ -14,7 +15,6 @@ const $ = <T extends HTMLElement>(id: string): T => {
 
 const hero = $('hero');
 const features = $('features');
-const themeToggle = $<HTMLButtonElement>('theme-toggle');
 const dropzone = $('dropzone');
 const fileInput = $<HTMLInputElement>('file-input');
 const heroError = $('hero-error');
@@ -55,16 +55,21 @@ const pageIndicator = $('page-indicator');
 const prevPage = $<HTMLButtonElement>('prev-page');
 const nextPage = $<HTMLButtonElement>('next-page');
 
-const previewer = new Previewer({
-  canvas: previewCanvas,
-  stage: previewStage,
-  loading: previewLoading,
-  pageIndicator,
-  prev: prevPage,
-  next: nextPage,
-});
+const previewer = new Previewer(
+  {
+    canvas: previewCanvas,
+    stage: previewStage,
+    loading: previewLoading,
+    pageIndicator,
+    prev: prevPage,
+    next: nextPage,
+  },
+  { rendering: t('preview.rendering'), failed: t('preview.failed') },
+);
 
 type Mode = 'target' | 'level';
+
+type Message = { key: string; vars?: Record<string, string | number> };
 
 const state = {
   file: null as File | null,
@@ -79,6 +84,10 @@ const state = {
   view: 'original' as PreviewView,
 };
 
+let lastProgress: ProgressUpdate | null = null;
+let lastError: Message | null = null;
+let lastHeroError: Message | null = null;
+
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) {
@@ -89,27 +98,42 @@ function formatBytes(bytes: number): string {
 }
 
 function pluralPages(count: number): string {
-  return `${count} page${count === 1 ? '' : 's'}`;
+  return count === 1 ? t('pages.one') : t('pages.other', { count });
 }
 
-function showHeroError(message: string) {
-  heroError.textContent = message;
+function showHeroError(message: Message) {
+  lastHeroError = message;
+  heroError.textContent = t(message.key, message.vars);
   heroError.classList.remove('hidden');
 }
 
 function clearHeroError() {
+  lastHeroError = null;
   heroError.textContent = '';
   heroError.classList.add('hidden');
 }
 
-function showError(message: string) {
-  errorBox.textContent = message;
+function showError(message: Message) {
+  lastError = message;
+  errorBox.textContent = t(message.key, message.vars);
   errorBox.classList.remove('hidden');
 }
 
 function clearError() {
+  lastError = null;
   errorBox.textContent = '';
   errorBox.classList.add('hidden');
+}
+
+function renderFileSub() {
+  if (!state.file) {
+    fileSub.textContent = t('file.defaultSub');
+    return;
+  }
+  fileSub.textContent = t('file.sub', {
+    size: formatBytes(state.file.size),
+    pages: pluralPages(state.pages),
+  });
 }
 
 function activeTarget(): number {
@@ -119,15 +143,12 @@ function activeTarget(): number {
 
 function updateModeNote() {
   if (state.mode === 'target') {
-    modeNote.textContent = `Smart mode searches resolution and quality until your PDF fits ${formatBytes(state.targetBytes)}.`;
+    modeNote.textContent =
+      state.targetBytes > 0
+        ? t('note.target', { size: formatBytes(state.targetBytes) })
+        : t('note.invalidTarget');
   } else {
-    const copy: Record<LevelId, string> = {
-      light: 'Light cleans up structure only. Text stays selectable.',
-      balanced: 'Balanced re-renders pages at 150 DPI, then keeps whichever result is smaller.',
-      strong: 'Strong re-renders pages at 110 DPI for a smaller file.',
-      extreme: 'Extreme re-renders pages at 72 DPI. Best for size limits, not for fine print.',
-    };
-    modeNote.textContent = copy[state.level];
+    modeNote.textContent = t(`note.${state.level}`);
   }
 }
 
@@ -148,19 +169,15 @@ function selectTarget(chip: HTMLButtonElement | null) {
 function readCustomTarget() {
   const value = Number(customSize.value);
   const unit = Number(customUnit.value);
-  if (!Number.isFinite(value) || value <= 0) {
-    state.targetBytes = 0;
-    if (state.mode === 'target') modeNote.textContent = 'Enter a target size greater than 0.';
-    return;
-  }
-  state.targetBytes = Math.max(10 * 1024, Math.round(value * unit));
+  state.targetBytes =
+    Number.isFinite(value) && value > 0 ? Math.max(10 * 1024, Math.round(value * unit)) : 0;
   updateModeNote();
 }
 
 function setBusy(busy: boolean) {
   state.busy = busy;
   compressBtn.disabled = busy;
-  compressLabel.textContent = busy ? 'Compressing…' : 'Compress PDF';
+  compressLabel.textContent = busy ? t('btn.compressing') : t('btn.compress');
   spinner.classList.toggle('hidden', !busy);
   targetChips.querySelectorAll<HTMLButtonElement>('.chip').forEach((chip) => {
     chip.disabled = busy;
@@ -174,12 +191,39 @@ function setBusy(busy: boolean) {
   backBtn.disabled = busy;
 }
 
-function setProgress(message: string, percent: number) {
-  progress.classList.remove('hidden');
-  progressLabel.textContent = message;
-  const pct = Math.round(Math.min(1, Math.max(0, percent)) * 100);
+function progressMessage(update: ProgressUpdate): string {
+  switch (update.kind) {
+    case 'search':
+      return t('progress.search', {
+        dpi: update.dpi,
+        quality: Math.round(update.quality * 100),
+        page: update.page,
+        total: update.total,
+      });
+    case 'level':
+      return t('progress.level', {
+        level: t(`level.${update.level}.name`),
+        dpi: update.dpi,
+        page: update.page,
+        total: update.total,
+      });
+    default:
+      return t(`progress.${update.kind}`);
+  }
+}
+
+function renderProgress() {
+  if (!lastProgress || progress.classList.contains('hidden')) return;
+  progressLabel.textContent = progressMessage(lastProgress);
+  const pct = Math.round(Math.min(1, Math.max(0, lastProgress.percent)) * 100);
   progressPct.textContent = `${pct}%`;
   progressFill.style.width = `${pct}%`;
+}
+
+function setProgress(update: ProgressUpdate) {
+  lastProgress = update;
+  progress.classList.remove('hidden');
+  renderProgress();
 }
 
 function setView(view: PreviewView) {
@@ -210,6 +254,7 @@ function resetAll() {
   state.bytes = null;
   state.pages = 0;
   fileInput.value = '';
+  renderFileSub();
   workspace.classList.add('hidden');
   hero.classList.remove('hidden');
   features.classList.remove('hidden');
@@ -221,15 +266,15 @@ async function handleFile(file: File) {
   clearError();
   const looksLikePdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
   if (!looksLikePdf) {
-    showHeroError('That is not a PDF. Choose a file ending in .pdf.');
+    showHeroError({ key: 'error.notPdf' });
     return;
   }
   if (file.size === 0) {
-    showHeroError('That PDF is empty.');
+    showHeroError({ key: 'error.empty' });
     return;
   }
   if (file.size > MAX_FILE_BYTES) {
-    showHeroError(`That file is ${formatBytes(file.size)}. The limit is 100 MB.`);
+    showHeroError({ key: 'error.tooLarge', vars: { size: formatBytes(file.size) } });
     return;
   }
 
@@ -239,11 +284,7 @@ async function handleFile(file: File) {
     pages = await previewer.load('original', buffer);
   } catch (error) {
     const name = (error as { name?: string })?.name;
-    showHeroError(
-      name === 'PasswordException'
-        ? 'This PDF is password-protected. Remove the password, then try again.'
-        : 'This PDF could not be opened. It may be damaged or unsupported.',
-    );
+    showHeroError({ key: name === 'PasswordException' ? 'error.password' : 'error.unreadable' });
     return;
   }
 
@@ -251,7 +292,7 @@ async function handleFile(file: File) {
   state.bytes = buffer;
   state.pages = pages;
   fileName.textContent = file.name;
-  fileSub.textContent = `${formatBytes(file.size)} · ${pluralPages(pages)}`;
+  renderFileSub();
 
   hero.classList.add('hidden');
   features.classList.add('hidden');
@@ -264,20 +305,20 @@ async function handleFile(file: File) {
 async function runCompression() {
   if (!state.bytes || !state.file || state.busy) return;
   if (state.mode === 'target' && state.targetBytes <= 0) {
-    showError('Enter a target size greater than 0.');
+    showError({ key: 'note.invalidTarget' });
     return;
   }
   clearError();
   resetResult();
   setBusy(true);
-  setProgress('Preparing…', 0);
+  setProgress({ kind: 'preparing', percent: 0 });
 
   try {
     const result = await compressPdf({
       bytes: state.bytes,
       targetBytes: state.mode === 'target' ? activeTarget() : undefined,
       level: state.mode === 'level' ? state.level : undefined,
-      onProgress: (update) => setProgress(update.message, update.percent),
+      onProgress: (update) => setProgress(update),
     });
 
     state.result = result;
@@ -295,14 +336,39 @@ async function runCompression() {
     resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (error) {
     if ((error as { name?: string })?.name === 'AbortError') return;
-    showError((error as Error)?.message || 'Something went wrong while compressing this PDF.');
+    const code = (error as { code?: string })?.code;
+    const known = ['password', 'unreadable', 'canvas', 'encode', 'lossless'];
+    showError({ key: code && known.includes(code) ? `error.${code}` : 'error.unknown' });
   } finally {
     setBusy(false);
     progress.classList.add('hidden');
   }
 }
 
-function renderResult(result: CompressionResult) {
+function qualityBucket(result: CompressionResult): 'high' | 'good' | 'fair' | 'low' | 'unchanged' | 'text' {
+  if (result.mode === 'none') return 'unchanged';
+  if (result.mode === 'lossless') return 'text';
+  const dpi = result.dpi ?? 0;
+  if (dpi >= 170) return 'high';
+  if (dpi >= 130) return 'good';
+  if (dpi >= 96) return 'fair';
+  return 'low';
+}
+
+function resultNote(result: CompressionResult): string {
+  if (result.mode === 'lossless') return t('quality.lossless');
+  if (result.mode === 'raster') {
+    return t('quality.raster', {
+      dpi: result.dpi ?? 0,
+      quality: Math.round((result.quality ?? 0) * 100),
+    });
+  }
+  return result.targetBytes && result.bytes.length <= result.targetBytes
+    ? t('quality.noneFits')
+    : t('quality.none');
+}
+
+function renderResult(result: CompressionResult, animate = true) {
   const before = result.originalBytes;
   const after = result.bytes.length;
   const saved = before > 0 ? Math.max(0, 1 - after / before) : 0;
@@ -311,38 +377,39 @@ function renderResult(result: CompressionResult) {
   afterSize.textContent = formatBytes(after);
   savingsFill.style.width = `${Math.round(saved * 100)}%`;
   savingsLabel.textContent =
-    after >= before ? 'No size reduction' : `Saved ${Math.round(saved * 100)}% · ${formatBytes(before - after)} less`;
+    after >= before
+      ? t('result.noReduction')
+      : t('result.saved', { percent: Math.round(saved * 100), size: formatBytes(before - after) });
 
   const missedTarget = result.targetBytes !== undefined && result.reachedTarget === false;
-  qualityPill.textContent = missedTarget ? 'Target not reached' : qualityLabel(result);
-  const qualityClass = (() => {
-    if (missedTarget) return 'miss';
-    if (result.mode !== 'raster') return 'high';
-    const dpi = result.dpi ?? 0;
-    if (dpi >= 170) return 'high';
-    if (dpi >= 130) return 'good';
-    if (dpi >= 96) return 'fair';
-    return 'low';
-  })();
-  qualityPill.className = `quality-pill ${qualityClass}`;
+  const bucket = qualityBucket(result);
+  qualityPill.textContent = missedTarget ? t('result.targetMissed') : t(`quality.${bucket}`);
+  const pillClass = missedTarget
+    ? 'miss'
+    : bucket === 'high' || bucket === 'text' || bucket === 'unchanged'
+      ? 'high'
+      : bucket;
+  qualityPill.className = `quality-pill ${pillClass}`;
 
-  let note = qualityNote(result);
+  let note = resultNote(result);
   if (result.targetBytes !== undefined) {
-    if (result.reachedTarget) {
-      note = `Fits your ${formatBytes(result.targetBytes)} target. ${note}`;
-    } else {
-      note = `Could not reach ${formatBytes(result.targetBytes)}. The smallest version is ${formatBytes(
-        after,
-      )}. ${note}`;
-    }
+    note = result.reachedTarget
+      ? t('quality.targetFits', { size: formatBytes(result.targetBytes), note })
+      : t('quality.targetMiss', {
+          size: formatBytes(result.targetBytes),
+          actual: formatBytes(after),
+          note,
+        });
   }
   qualityNoteEl.textContent = note;
   qualityNoteEl.classList.toggle('warn', missedTarget);
 
   resultBox.classList.remove('hidden');
-  resultBox.classList.remove('reveal');
-  void resultBox.offsetWidth;
-  resultBox.classList.add('reveal');
+  if (animate) {
+    resultBox.classList.remove('reveal');
+    void resultBox.offsetWidth;
+    resultBox.classList.add('reveal');
+  }
 }
 
 function downloadResult() {
@@ -420,28 +487,18 @@ tabCompressed.addEventListener('click', () => {
   if (!tabCompressed.disabled) setView('compressed');
 });
 
-// Theme
-const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-
-function setTheme(theme: 'light' | 'dark', persist: boolean) {
-  document.documentElement.dataset.theme = theme;
-  themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-  themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
-  if (themeMeta) themeMeta.content = theme === 'dark' ? '#0a0a0a' : '#fafafa';
-  if (persist) {
-    try {
-      localStorage.setItem('pdffit-theme', theme);
-    } catch {
-      // Storage can be unavailable (for example in strict private modes); the toggle still works for this session.
-    }
-  }
-}
-
-const initialTheme: 'light' | 'dark' = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-setTheme(initialTheme, false);
-themeToggle.addEventListener('click', () => {
-  const next: 'light' | 'dark' = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  setTheme(next, true);
+// Keep dynamically rendered text in sync with the active language.
+onLanguageChange(() => {
+  renderFileSub();
+  updateModeNote();
+  renderProgress();
+  if (lastError) errorBox.textContent = t(lastError.key, lastError.vars);
+  if (lastHeroError) heroError.textContent = t(lastHeroError.key, lastHeroError.vars);
+  if (state.result) renderResult(state.result, false);
+  compressLabel.textContent = state.busy ? t('btn.compressing') : t('btn.compress');
+  previewer.setLabels({ rendering: t('preview.rendering'), failed: t('preview.failed') });
 });
 
+compressLabel.textContent = t('btn.compress');
+renderFileSub();
 selectTarget(targetChips.querySelector<HTMLButtonElement>('.chip.active'));

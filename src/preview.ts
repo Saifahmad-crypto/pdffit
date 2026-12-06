@@ -15,8 +15,14 @@ interface PreviewElements {
   next: HTMLButtonElement;
 }
 
+export interface PreviewLabels {
+  rendering: string;
+  failed: string;
+}
+
 export class Previewer {
   private elements: PreviewElements;
+  private labels: PreviewLabels;
   private docs = new Map<PreviewView, { doc: PDFDocumentProxy; task: PDFDocumentLoadingTask }>();
   private active: PreviewView = 'original';
   private page = 1;
@@ -24,8 +30,9 @@ export class Previewer {
   private token = 0;
   private resizeTimer: number | undefined;
 
-  constructor(elements: PreviewElements) {
+  constructor(elements: PreviewElements, labels: PreviewLabels) {
     this.elements = elements;
+    this.labels = labels;
     elements.prev.addEventListener('click', () => void this.go(-1));
     elements.next.addEventListener('click', () => void this.go(1));
 
@@ -38,6 +45,10 @@ export class Previewer {
 
   get hasDoc() {
     return this.docs.size > 0;
+  }
+
+  setLabels(labels: PreviewLabels) {
+    this.labels = labels;
   }
 
   async load(view: PreviewView, bytes: Uint8Array): Promise<number> {
@@ -90,7 +101,7 @@ export class Previewer {
 
     const token = ++this.token;
     this.task?.cancel();
-    this.elements.loading.textContent = 'Rendering page…';
+    this.elements.loading.textContent = this.labels.rendering;
     this.elements.loading.classList.remove('hidden');
 
     try {
@@ -124,7 +135,7 @@ export class Previewer {
     } catch (error) {
       const name = (error as { name?: string })?.name;
       if (name !== 'RenderingCancelledException' && token === this.token) {
-        this.elements.loading.textContent = 'This page could not be previewed.';
+        this.elements.loading.textContent = this.labels.failed;
       }
     }
   }
