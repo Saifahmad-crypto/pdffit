@@ -533,13 +533,21 @@ function setupCommandPalette(): void {
 function setupEmbedResize(): void {
   const embeds = document.querySelectorAll<HTMLIFrameElement>('iframe.compress-embed');
   if (!embeds.length) return;
+  for (const iframe of embeds) {
+    iframe.setAttribute('scrolling', 'no');
+    iframe.style.overflow = 'hidden';
+    iframe.addEventListener('load', () => {
+      iframe.contentWindow?.postMessage({ type: 'pdffit-embed-ping' }, location.origin);
+    });
+    iframe.contentWindow?.postMessage({ type: 'pdffit-embed-ping' }, location.origin);
+  }
   window.addEventListener('message', (event) => {
     if (event.origin !== location.origin) return;
     const data = event.data as { type?: string; height?: number } | null;
     if (data?.type !== 'pdffit-embed-height' || typeof data.height !== 'number') return;
     for (const iframe of embeds) {
       if (iframe.contentWindow === event.source) {
-        iframe.style.height = `${Math.max(360, Math.ceil(data.height))}px`;
+        iframe.style.height = `${Math.max(360, Math.ceil(data.height) + 4)}px`;
         break;
       }
     }

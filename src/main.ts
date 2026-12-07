@@ -1497,14 +1497,22 @@ void loadSharedTarget();
 if (document.documentElement.dataset.embed && window.self !== window.top) {
   const target = document.querySelector<HTMLElement>('main') ?? document.body;
   let lastHeight = 0;
-  const sendHeight = () => {
-    const height = Math.ceil(target.getBoundingClientRect().height);
-    if (height > 0 && height !== lastHeight) {
+  const sendHeight = (force = false) => {
+    const height = Math.ceil(Math.max(target.getBoundingClientRect().height, target.scrollHeight, document.body.scrollHeight));
+    if (height > 0 && (force || height !== lastHeight)) {
       lastHeight = height;
       window.parent.postMessage({ type: 'pdffit-embed-height', height }, location.origin);
     }
   };
-  sendHeight();
-  const observer = new ResizeObserver(sendHeight);
+  sendHeight(true);
+  requestAnimationFrame(() => sendHeight(true));
+  const observer = new ResizeObserver(() => sendHeight());
   observer.observe(target);
+  observer.observe(document.body);
+  window.addEventListener('load', () => sendHeight(true));
+  window.addEventListener('message', (event) => {
+    if (event.origin === location.origin && (event.data as { type?: string } | null)?.type === 'pdffit-embed-ping') {
+      sendHeight(true);
+    }
+  });
 }

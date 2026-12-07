@@ -3293,6 +3293,7 @@ html[data-embed],
 [data-embed] main {
   min-height: 0 !important;
   height: auto !important;
+  overflow: hidden !important;
 }
 
 [data-embed] .hero {
