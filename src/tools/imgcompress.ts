@@ -1,5 +1,6 @@
 import { $, ICONS, iconButton, formatBytes, setupDrop, hideToolError, showToolError, setStatus, downloadBlob } from './shared';
 import { onLanguageChange, t } from '../i18n';
+import { IMAGE_EXAM_PRESETS, findImageExamPreset, type ImageExamPreset } from '../exam-presets';
 
 export function setupImageCompressor() {
 interface ImageCompressItem {
@@ -36,6 +37,7 @@ let imageCompressItems: ImageCompressItem[] = [];
 let imageCompressNextId = 1;
 let imageCompressTarget = 102400;
 let imageCompressSelected: number | null = null;
+let activeExamPreset: ImageExamPreset | null = null;
 
 const imgcList = $('imgc-list');
 const imgcBtn = $<HTMLButtonElement>('imgc-btn');
@@ -51,6 +53,8 @@ const imgcOriginalMeta = $('imgc-original-meta');
 const imgcCompressed = $<HTMLImageElement>('imgc-compressed');
 const imgcCompressedMeta = $('imgc-compressed-meta');
 const imgcTransparencyNote = document.getElementById('imgc-transparency-note');
+const imgcExamSelect = document.getElementById('imgc-exam-preset') as HTMLSelectElement | null;
+const imgcExamNote = document.getElementById('imgc-exam-note');
 
 type ImageOutputFormat = 'jpg' | 'webp' | 'png';
 
@@ -89,7 +93,54 @@ async function compressImage(
   targetBytes: number,
   format: ImageOutputFormat,
   onProgress: (progress: number) => void,
+  targetDimensions?: { width: number; height: number } | null,
 ): Promise<ImageCompressResult> {
+  if (targetDimensions) {
+    const { width, height } = targetDimensions;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d', { alpha: false });
+    if (!context) throw new Error('Canvas is unavailable');
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, width, height);
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+    const fitScale = Math.min(width / bitmap.width, height / bitmap.height);
+    const drawW = Math.round(bitmap.width * fitScale);
+    const drawH = Math.round(bitmap.height * fitScale);
+    const drawX = Math.round((width - drawW) / 2);
+    const drawY = Math.round((height - drawH) / 2);
+    context.drawImage(bitmap, drawX, drawY, drawW, drawH);
+
+    let low = 0.12;
+    let high = 0.95;
+    let smallest: ImageCompressResult | null = null;
+    let best: ImageCompressResult | null = null;
+    const steps = 6;
+    for (let step = 1; step <= steps; step++) {
+      const quality = Math.round(((low + high) / 2) * 100) / 100;
+      const blob = await canvasToImageBlob(canvas, format, quality);
+      onProgress(Math.min(0.98, step / steps));
+      if (blob) {
+        if (!smallest || blob.size < smallest.blob.size) {
+          smallest = { blob, width, height, quality, reached: false };
+        }
+        if (blob.size <= targetBytes) {
+          best = { blob, width, height, quality, reached: true };
+          low = quality;
+        } else {
+          high = quality;
+        }
+      }
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    onProgress(1);
+    if (best) return best;
+    if (smallest) return smallest;
+    throw new Error('Could not encode image');
+  }
+
   const maxEdge = 4096;
   let scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
   let smallest: ImageCompressResult | null = null;
@@ -314,11 +365,17 @@ async function runImageCompression() {
       const bitmap = await createImageBitmap(item.file);
       item.sourceWidth = bitmap.width;
       item.sourceHeight = bitmap.height;
-      const result = await compressImage(bitmap, imageCompressTarget, format, (progress) => {
-        if (item.refs) {
-          item.refs.size.textContent = `${formatBytes(item.file.size)} → ${Math.round(progress * 100)}%`;
-        }
-      });
+      const result = await compressImage(
+        bitmap,
+        imageCompressTarget,
+        format,
+        (progress) => {
+          if (item.refs) {
+            item.refs.size.textContent = `${formatBytes(item.file.size)} → ${Math.round(progress * 100)}%`;
+          }
+        },
+        activeExamPreset ? { width: activeExamPreset.width, height: activeExamPreset.height } : null,
+      );
       bitmap.close();
       item.resultBlob = result.blob;
       item.resultUrl = URL.createObjectURL(result.blob);
@@ -358,18 +415,82 @@ async function downloadCompressedImagesZip() {
   downloadBlob(blob, 'pdffit-compressed-images.zip');
 }
 
+function clearImageExamPreset() {
+  activeExamPreset = null;
+  if (imgcExamSelect) imgcExamSelect.value = '';
+  if (imgcExamNote) {
+    imgcExamNote.textContent = '';
+    imgcExamNote.classList.add('hidden');
+  }
+}
+
+function populateImageExamPresets() {
+  if (!imgcExamSelect) return;
+  const groups = new Map<string, HTMLOptGroupElement>();
+  for (const preset of IMAGE_EXAM_PRESETS) {
+    let group = groups.get(preset.exam);
+    if (!group) {
+      group = document.createElement('optgroup');
+      group.label = preset.exam;
+      groups.set(preset.exam, group);
+      imgcExamSelect.append(group);
+    }
+    const option = document.createElement('option');
+    option.value = preset.id;
+    option.textContent = preset.label;
+    group.append(option);
+  }
+  const applyPreset = (id: string) => {
+    const preset = findImageExamPreset(id);
+    if (!preset) {
+      clearImageExamPreset();
+      return;
+    }
+    imgcExamSelect.value = preset.id;
+    activeExamPreset = preset;
+    const formatRadio = document.querySelector<HTMLInputElement>(
+      `input[name="imgc-format"][value="${preset.format}"]`,
+    );
+    if (formatRadio) formatRadio.checked = true;
+    updateTransparencyNote();
+    imgcChips.querySelectorAll('.chip').forEach((node) => node.classList.remove('active'));
+    const customChip = imgcChips.querySelector<HTMLButtonElement>('.chip[data-target="custom"]');
+    customChip?.classList.add('active');
+    imgcCustom.classList.remove('hidden');
+    imgcCustomSize.value = String(preset.targetKb);
+    readImageCustomTarget();
+    if (imgcExamNote) {
+      imgcExamNote.textContent = `${preset.exam}: ${preset.rangeLabel}. Verify latest official notification before upload.`;
+      imgcExamNote.classList.remove('hidden');
+    }
+  };
+  imgcExamSelect.addEventListener('change', () => applyPreset(imgcExamSelect.value));
+  const initialPreset = new URLSearchParams(location.search).get('preset');
+  if (initialPreset && findImageExamPreset(initialPreset)) {
+    applyPreset(initialPreset);
+  }
+}
+
+populateImageExamPresets();
 setupDrop($('imgc-drop'), $<HTMLInputElement>('imgc-input'), addCompressImages);
 document.querySelectorAll<HTMLInputElement>('input[name="imgc-format"]').forEach((radio) => {
   radio.addEventListener('change', () => {
+    if (activeExamPreset && selectedImageFormat() !== activeExamPreset.format) {
+      clearImageExamPreset();
+    }
     updateTransparencyNote();
   });
 });
 imgcBtn.addEventListener('click', () => void runImageCompression());
 imgcZip.addEventListener('click', () => void downloadCompressedImagesZip());
-imgcCustomSize.addEventListener('input', readImageCustomTarget);
+imgcCustomSize.addEventListener('input', () => {
+  clearImageExamPreset();
+  readImageCustomTarget();
+});
 imgcChips.addEventListener('click', (event) => {
   const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
   if (!chip || chip.disabled) return;
+  clearImageExamPreset();
   imgcChips.querySelectorAll('.chip').forEach((node) => node.classList.remove('active'));
   chip.classList.add('active');
   const isCustom = chip.dataset.target === 'custom';

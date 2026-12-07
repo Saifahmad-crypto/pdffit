@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Resize photos, signatures, and PDF documents for SSC, UPSC, NEET, JEE, IBPS, and GATE forms locally in your browser. Zero uploads." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/exam-presets" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it safe to compress exam photos, signatures, and documents on PDFFit?","acceptedAnswer":{"@type":"Answer","text":"Yes. Everything runs 100% locally in your browser. Your photos, signatures, Aadhaar, and marksheets are never uploaded to any server."}},{"@type":"Question","name":"Which Indian exam presets are included?","acceptedAnswer":{"@type":"Answer","text":"PDFFit includes presets for SSC (Photo 20-50 KB, Signature 10-20 KB, PDF < 200 KB), UPSC (Photo 20-300 KB, PDF < 300 KB), NEET/JEE (Passport, Postcard, Signature, PDF), IBPS/RRB (Photo, Signature, Handwritten Declaration), and GATE (< 500 KB)."}},{"@type":"Question","name":"Does it resize pixel dimensions as well as KB file size?","acceptedAnswer":{"@type":"Answer","text":"Yes. Image exam presets resize your photo or signature to the exact required pixel dimensions (such as 200x230 px or 140x60 px) while compressing to the target KB size."}}]}</script>
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>SSC, UPSC, NEET &amp; IBPS Photo, Signature &amp; PDF Size Resizer | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+
+      <main>
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>100% browser-side · Zero uploads</span></p>
+          <h1 class="page-title">Exam presets for SSC, UPSC, NEET &amp; IBPS.</h1>
+          <p class="tools-lede">1-click target size and pixel dimension presets for Indian exam portals. Your photo, signature, and marksheets never leave your device.</p>
+
+          <div class="page-actions" style="margin-top: 20px;">
+            <a class="btn primary" href="./tools.html?preset=ssc-photo#imgcompress">Resize Exam Photo / Sign</a>
+            <a class="btn ghost" href="./?preset=upsc-pdf">Compress Exam PDF</a>
+          </div>
+
+          <div class="prose" style="margin-top: 36px;">
+            <h2>Photo &amp; Signature Presets (Image Compressor)</h2>
+            <div class="faq-list">
+              <div class="faq-item" style="padding: 14px 16px;">
+                <strong>SSC Photo (CGL / CHSL / GD / MTS)</strong>
+                <p>20–50 KB · 200×230 px · JPG — <a href="./tools.html?preset=ssc-photo#imgcompress">Use SSC Photo Preset</a></p>
+              </div>
+              <div class="faq-item" style="padding: 14px 16px;">
+                <strong>SSC Signature</strong>
+                <p>10–20 KB · 140×60 px · JPG — <a href="./tools.html?preset=ssc-sign#imgcompress">Use SSC Signature Preset</a></p>
+              </div>
+              <div class="faq-item" style="padding: 14px 16px;">
+                <strong>UPSC Photo (IAS / NDA / CDS)</strong>
+                <p>20–300 KB · 350×350 px · JPG — <a href="./tools.html?preset=upsc-photo#imgcompress">Use UPSC Photo Preset</a></p>
+              </div>
+              <div class="faq-item" style="padding: 14px 16px;">
+                <strong>NEET / JEE Passport &amp; Postcard Photo</strong>
+                <p>10–200 KB · 413×531 px (Passport) or 600×900 px (Postcard) · JPG — <a href="./tools.html?preset=neet-passport#imgcompress">Passport</a> · <a href="./tools.html?preset=neet-postcard#imgcompress">Postcard</a> · <a href="./tools.html?preset=neet-sign#imgcompress">Signature (4–30 KB)</a></p>
+              </div>
+              <div class="faq-item" style="padding: 14px 16px;">
+                <strong>IBPS / RRB Photo, Signature &amp; Declaration</strong>
+                <p>Photo 20–50 KB (200×230 px) · Sign 10–20 KB (140×60 px) · Declaration 50–100 KB (800×400 px) — <a href="./tools.html?preset=ibps-photo#imgcompress">Photo</a> · <a href="./tools.html?preset=ibps-sign#imgcompress">Sign</a> · <a href="./tools.html?preset=ibps-declaration#imgcompress">Declaration</a></p>
+              </div>
+            </div>
+
+            <h2>Document PDF Presets (PDF Compressor)</h2>
+            <div class="faq-list">
+              <div class="faq-item" style="padding: 14px 16px;">
+                <strong>UPSC / NEET / JEE Document PDF</strong>
+                <p>Under 300 KB (targets 280 KB) — <a href="./?preset=upsc-pdf">Compress for UPSC</a> · <a href="./?preset=neet-pdf">Compress for NEET/JEE</a></p>
+              </div>
+              <div class="faq-item" style="padding: 14px 16px;">
+                <strong>SSC / DigiLocker / Passport / GATE PDFs</strong>
+                <p>Passport &lt; 100 KB · SSC &lt; 200 KB · GATE &lt; 500 KB — <a href="./?preset=passport-pdf">100 KB</a> · <a href="./?preset=ssc-pdf">200 KB</a> · <a href="./?preset=gate-pdf">500 KB</a></p>
+              </div>
+            </div>
+
+            <p class="compress-note" style="margin-top: 20px;">Note: Official portal specifications may vary slightly by notification year. Always verify the latest official exam notification before final submission.</p>
+
+            <h2>Frequently asked</h2>
+            <div class="faq-list">
+              <details class="faq-item"><summary>Is it safe to compress exam photos, signatures, and documents on PDFFit?</summary><p>Yes. Everything runs 100% locally in your browser. Your photos, signatures, Aadhaar, and marksheets are never uploaded to any server.</p></details>
+              <details class="faq-item"><summary>Which Indian exam presets are included?</summary><p>PDFFit includes presets for SSC, UPSC, NEET/JEE, IBPS/RRB, GATE, and Govt/Passport portals.</p></details>
+              <details class="faq-item"><summary>Does it resize pixel dimensions as well as KB file size?</summary><p>Yes. Image exam presets resize your photo or signature to the exact required pixel dimensions while compressing to the target KB size.</p></details>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>PDFFit</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span data-i18n="footer.tagline">Runs entirely in your browser</span>
+        <span class="footer-spacer"></span>
+        <span class="mono" data-i18n="footer.mono">no uploads / no accounts</span>
+      </footer>
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>

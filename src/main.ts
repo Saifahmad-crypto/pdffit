@@ -4,6 +4,7 @@ import { createFocusTrap } from './focus-trap';
 import { runCompression as runCompressionJob } from './compress-client';
 import type { CompressionJob } from './compress-client';
 import { onLanguageChange, t } from './i18n';
+import { PDF_EXAM_PRESETS, findPdfExamPreset } from './exam-presets';
 import { takeHandoffFile } from './handoff';
 import {
   askPassword,
@@ -1129,15 +1130,62 @@ document.addEventListener('paste', (event) => {
 });
 
 // Controls
+const pdfExamSelect = document.getElementById('pdf-exam-preset') as HTMLSelectElement | null;
+const pdfExamNote = document.getElementById('pdf-exam-note');
+
+function clearPdfExamPreset() {
+  if (pdfExamSelect) pdfExamSelect.value = '';
+  if (pdfExamNote) {
+    pdfExamNote.textContent = '';
+    pdfExamNote.classList.add('hidden');
+  }
+}
+
+function applyPdfExamPreset(presetId: string) {
+  const preset = findPdfExamPreset(presetId);
+  if (!preset) {
+    clearPdfExamPreset();
+    return;
+  }
+  if (pdfExamSelect) pdfExamSelect.value = preset.id;
+  customUnit.value = '1024';
+  customSize.value = String(preset.targetKb);
+  selectTarget(targetChips.querySelector<HTMLButtonElement>('.chip[data-target="custom"]'));
+  if (pdfExamNote) {
+    pdfExamNote.textContent = `${preset.exam}: ${preset.limitLabel}. Verify latest official notification before upload.`;
+    pdfExamNote.classList.remove('hidden');
+  }
+}
+
+if (pdfExamSelect) {
+  for (const preset of PDF_EXAM_PRESETS) {
+    const option = document.createElement('option');
+    option.value = preset.id;
+    option.textContent = preset.label;
+    pdfExamSelect.append(option);
+  }
+  pdfExamSelect.addEventListener('change', () => applyPdfExamPreset(pdfExamSelect.value));
+}
+
 targetChips.addEventListener('click', (event) => {
   const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
-  if (chip && !chip.disabled) selectTarget(chip);
+  if (chip && !chip.disabled) {
+    clearPdfExamPreset();
+    selectTarget(chip);
+  }
 });
-customSize.addEventListener('input', readCustomTarget);
-customUnit.addEventListener('change', readCustomTarget);
+customSize.addEventListener('input', () => {
+  clearPdfExamPreset();
+  readCustomTarget();
+});
+customUnit.addEventListener('change', () => {
+  clearPdfExamPreset();
+  readCustomTarget();
+});
 levelInputs.forEach((input) => {
   input.addEventListener('change', () => {
     if (!input.checked) return;
+    clearPdfExamPreset();
     state.mode = 'level';
     state.level = input.value as LevelId;
     targetChips.querySelectorAll('.chip').forEach((chip) => chip.classList.remove('active'));
@@ -1351,6 +1399,10 @@ onLanguageChange(() => {
 compressLabel.textContent = t('btn.compress');
 renderFileSub();
 selectTarget(targetChips.querySelector<HTMLButtonElement>('.chip.active'));
+const initialPreset = new URLSearchParams(location.search).get('preset');
+if (initialPreset && findPdfExamPreset(initialPreset)) {
+  applyPdfExamPreset(initialPreset);
+}
 
 const homeToolFilters = document.getElementById('home-tool-filters');
 homeToolFilters?.addEventListener('click', (event) => {

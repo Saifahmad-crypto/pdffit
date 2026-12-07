@@ -144,6 +144,22 @@ try {
   await page.locator('#imgc-preview:not(.hidden)').waitFor({ timeout: 30000 });
   check(await page.locator('#imgc-compressed').isVisible(), 'image compressor produced preview');
 
+  // 6b. Exam Preset (SSC Photo -> 200x230 px) + /exam-presets page
+  await page.selectOption('#imgc-exam-preset', 'ssc-photo');
+  await page.setInputFiles('#imgc-input', path.join(fixtures, 'noise.png'));
+  await page.locator('#imgc-btn').click();
+  await page.waitForFunction(() => {
+    const items = document.querySelectorAll('#imgc-list .imgc-item');
+    return items.length >= 2 && items[1].querySelector('button[aria-label*="Download"], button:not([disabled])') !== null && !document.getElementById('imgc-status')?.textContent?.trim();
+  }, { timeout: 30000 });
+  await page.locator('#imgc-list .imgc-item').nth(1).click();
+  const compressedMeta = await page.locator('#imgc-compressed-meta').textContent();
+  check(compressedMeta !== null && compressedMeta.includes('200'), 'SSC photo preset resized image dimensions');
+
+  await page.goto('http://127.0.0.1:4179/exam-presets', { waitUntil: 'networkidle' });
+  check((await page.locator('h1').textContent())?.includes('Exam presets'), 'exam-presets page renders');
+  await page.goto('http://127.0.0.1:4179/tools.html', { waitUntil: 'networkidle' });
+
   // 7. Unlock PDF
   const encryptedFixture = path.join(root, 'scripts', 'fixtures', 'encrypted.pdf');
   if (fs.existsSync(encryptedFixture)) {

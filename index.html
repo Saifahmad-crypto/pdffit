@@ -142,6 +142,7 @@
                 <span data-i18n="points.preview">Preview before you download</span>
               </li>
             </ul>
+            <p class="hero-exam-link"><a href="./exam-presets">Exam Presets: SSC · UPSC · NEET · IBPS · GATE →</a></p>
           </div>
         </section>
 
@@ -167,6 +168,16 @@
               <span class="tool-card-copy">
                 <span class="tool-card-title" data-i18n="home.compress.title">Compress PDF</span>
                 <span class="tool-card-desc" data-i18n="home.compress.desc">Hit an exact target size without uploading your file.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./exam-presets" data-category="optimize">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.6" /><path d="M8 9h8M8 13h5M8 17h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title">Exam Presets</span>
+                <span class="tool-card-desc">1-click SSC, UPSC, NEET, IBPS &amp; GATE photo, signature and PDF presets.</span>
               </span>
               <span class="tool-card-arrow" aria-hidden="true">→</span>
             </a>
@@ -471,6 +482,12 @@
                     <option value="1048576">MB</option>
                   </select>
                 </div>
+                <div class="exam-preset-row">
+                  <select class="exam-preset-select" id="pdf-exam-preset" aria-label="Exam preset for PDF size">
+                    <option value="">Exam preset (SSC, UPSC, NEET, GATE...)</option>
+                  </select>
+                </div>
+                <p class="compress-note hidden" id="pdf-exam-note"></p>
               </div>
 
               <div class="divider"><span data-i18n="levels.heading">or choose a level</span></div>

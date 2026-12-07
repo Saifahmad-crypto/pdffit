@@ -87,6 +87,7 @@ export default defineConfig({
         textToPdf: page('text-to-pdf.html'),
         flattenPdf: page('flatten-pdf.html'),
         metadataCleaner: page('metadata-cleaner.html'),
+        examPresets: page('exam-presets.html'),
       },
     },
   },
