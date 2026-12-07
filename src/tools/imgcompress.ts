@@ -61,6 +61,8 @@ const imgcBaRange = document.getElementById('imgc-ba-range') as HTMLInputElement
 const imgcTransparencyNote = document.getElementById('imgc-transparency-note');
 const imgcExamSelect = document.getElementById('imgc-exam-preset') as HTMLSelectElement | null;
 const imgcExamNote = document.getElementById('imgc-exam-note');
+const imgcWidthInput = document.getElementById('imgc-width') as HTMLInputElement | null;
+const imgcHeightInput = document.getElementById('imgc-height') as HTMLInputElement | null;
 
 type ImageOutputFormat = 'jpg' | 'webp' | 'png';
 
@@ -358,6 +360,28 @@ function readImageCustomTarget() {
   imageCompressTarget = Number.isFinite(kb) && kb > 0 ? Math.round(kb * 1024) : 0;
 }
 
+function resolveTargetDimensions(bitmap: ImageBitmap): { width: number; height: number } | null {
+  if (activeExamPreset) {
+    return { width: activeExamPreset.width, height: activeExamPreset.height };
+  }
+  const rawW = Number(imgcWidthInput?.value ?? '');
+  const rawH = Number(imgcHeightInput?.value ?? '');
+  const hasW = Number.isFinite(rawW) && rawW >= 16;
+  const hasH = Number.isFinite(rawH) && rawH >= 16;
+  if (!hasW && !hasH) return null;
+  if (hasW && hasH) return { width: Math.round(rawW), height: Math.round(rawH) };
+  if (hasW) {
+    return {
+      width: Math.round(rawW),
+      height: Math.max(16, Math.round((bitmap.height / bitmap.width) * rawW)),
+    };
+  }
+  return {
+    width: Math.max(16, Math.round((bitmap.width / bitmap.height) * rawH)),
+    height: Math.round(rawH),
+  };
+}
+
 async function runImageCompression() {
   const queue = imageCompressItems.filter((item) => item.status === 'queued');
   if (!queue.length) return;
@@ -386,7 +410,9 @@ async function runImageCompression() {
             item.refs.size.textContent = `${formatBytes(item.file.size)} → ${Math.round(progress * 100)}%`;
           }
         },
-        activeExamPreset ? { width: activeExamPreset.width, height: activeExamPreset.height } : null,
+        activeExamPreset
+          ? { width: activeExamPreset.width, height: activeExamPreset.height }
+          : resolveTargetDimensions(bitmap),
       );
       bitmap.close();
       item.resultBlob = result.blob;
@@ -437,12 +463,16 @@ async function downloadCompressedImagesZip() {
   downloadBlob(blob, 'pdffit-compressed-images.zip');
 }
 
-function clearImageExamPreset() {
+function clearImageExamPreset(clearDims = false) {
   activeExamPreset = null;
   if (imgcExamSelect) imgcExamSelect.value = '';
   if (imgcExamNote) {
     imgcExamNote.textContent = '';
     imgcExamNote.classList.add('hidden');
+  }
+  if (clearDims) {
+    if (imgcWidthInput) imgcWidthInput.value = '';
+    if (imgcHeightInput) imgcHeightInput.value = '';
   }
 }
 
@@ -465,11 +495,13 @@ function populateImageExamPresets() {
   const applyPreset = (id: string) => {
     const preset = findImageExamPreset(id);
     if (!preset) {
-      clearImageExamPreset();
+      clearImageExamPreset(true);
       return;
     }
     imgcExamSelect.value = preset.id;
     activeExamPreset = preset;
+    if (imgcWidthInput) imgcWidthInput.value = String(preset.width);
+    if (imgcHeightInput) imgcHeightInput.value = String(preset.height);
     const formatRadio = document.querySelector<HTMLInputElement>(
       `input[name="imgc-format"][value="${preset.format}"]`,
     );
@@ -519,6 +551,8 @@ imgcCustomSize.addEventListener('input', () => {
   clearImageExamPreset();
   readImageCustomTarget();
 });
+imgcWidthInput?.addEventListener('input', () => clearImageExamPreset(false));
+imgcHeightInput?.addEventListener('input', () => clearImageExamPreset(false));
 imgcChips.addEventListener('click', (event) => {
   const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
   if (!chip || chip.disabled) return;

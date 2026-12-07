@@ -159,6 +159,19 @@ try {
   const examBadge = await page.locator('#imgc-exam-note .exam-fit-badge').textContent();
   check(examBadge !== null && examBadge.includes('SSC'), 'SSC photo preset shows exam fit badge');
 
+  // 6c. Custom Width x Height resize
+  await page.fill('#imgc-width', '320');
+  await page.fill('#imgc-height', '240');
+  await page.setInputFiles('#imgc-input', path.join(fixtures, 'noise.png'));
+  await page.locator('#imgc-btn').click();
+  await page.waitForFunction(() => {
+    const items = document.querySelectorAll('#imgc-list .imgc-item');
+    return items.length >= 3 && items[2].querySelector('button:not([disabled])') !== null && !document.getElementById('imgc-status')?.textContent?.trim();
+  }, { timeout: 30000 });
+  await page.locator('#imgc-list .imgc-item').nth(2).click();
+  const customMeta = await page.locator('#imgc-compressed-meta').textContent();
+  check(customMeta !== null && customMeta.includes('320') && customMeta.includes('240'), 'custom width x height resized image');
+
   await page.goto('http://127.0.0.1:4179/', { waitUntil: 'networkidle' });
   await page.setInputFiles('#file-input', path.join(fixtures, 'noise.png'));
   await page.locator('.handoff-link').waitFor({ state: 'visible', timeout: 10000 });

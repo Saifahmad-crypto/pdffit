@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="अपनी पासवर्ड वाली PDF (बैंक स्टेटमेंट, आधार, ई-पेपर) का पासवर्ड हटाकर बिना पासवर्ड की कॉपी सेव करें — 100% ब्राउज़र में।" />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/hi-unlock-pdf" />
+    <link rel="alternate" hreflang="en" href="https://pdffit.vercel.app/unlock-pdf" />
+    <link rel="alternate" hreflang="hi" href="https://pdffit.vercel.app/hi-unlock-pdf" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="PDF से पासवर्ड हटाएं (Unlock PDF) — 100% प्राइवेट | PDFFit" />
+    <meta property="og:description" content="सही पासवर्ड डालकर बैंक स्टेटमेंट या दस्तावेज़ की अनलॉक्ड PDF कॉपी अपने डिवाइस पर सेव करें।" />
+    <meta property="og:url" content="https://pdffit.vercel.app/hi-unlock-pdf" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>PDF से पासवर्ड हटाएं (Unlock PDF) — 100% प्राइवेट | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+
+      <main>
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>100% ब्राउज़र में · कोई अपलोड नहीं</span></p>
+          <h1 class="page-title">PDF से पासवर्ड हटाएं (Unlock PDF)।</h1>
+          <p class="tools-lede">बैंक स्टेटमेंट या सैलरी स्लिप का पासवर्ड बार-बार डालने से बचें — सही पासवर्ड डालकर अपने ब्राउज़र में अनलॉक्ड कॉपी सेव करें।</p>
+          <iframe class="compress-embed" src="./tools.html#unlock" title="Unlock PDF" loading="eager"></iframe>
+          <div class="page-actions" style="margin-top: 20px;">
+            <a class="btn ghost" href="./tools.html#unlock">फुल वर्कस्पेस में खोलें</a>
+            <a class="btn ghost" href="./hi">PDFFit हिंदी होम</a>
+          </div>
+        </section>
+      </main>
+
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>

@@ -161,6 +161,21 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://pdffit.vercel.app/hi-split-pdf</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pdffit.vercel.app/hi-ocr-pdf</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pdffit.vercel.app/hi-unlock-pdf</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://pdffit.vercel.app/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

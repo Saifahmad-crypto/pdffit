@@ -3975,3 +3975,29 @@ body.has-dialog {
   object-fit: contain;
   background: var(--surface-soft);
 }
+
+.imgc-dims-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.imgc-dims-row input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.imgc-dims-row input:focus {
+  border-color: var(--text);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
