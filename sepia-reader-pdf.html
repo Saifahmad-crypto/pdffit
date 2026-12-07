@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Convert bright white PDFs into soothing Warm Sepia, Soft Cream, or High-Contrast Amber reader modes locally." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/sepia-reader-pdf" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Sepia &amp; Eye-Comfort Reader Mode PDF Free | PDFFit" />
+    <meta property="og:description" content="Convert bright white PDFs into soothing Warm Sepia, Soft Cream, or High-Contrast Amber reader modes locally." />
+    <meta property="og:url" content="https://pdffit.vercel.app/sepia-reader-pdf" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>Sepia &amp; Eye-Comfort Reader Mode PDF Free | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main>
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Eye-comfort PDF reader</span></p>
+          <h1 class="page-title">Convert PDFs to Sepia &amp; Cream reader mode.</h1>
+          <p class="tools-lede">Reduce harsh white glare for long study sessions with Kindle-style Warm Sepia, Soft Cream, or Amber modes.</p>
+          <iframe class="compress-embed" src="./tools.html#sepiapdf" title="Sepia Reader PDF | PDFFit" loading="eager"></iframe>
+          <div class="page-actions" style="margin-top: 20px;">
+            <a class="btn ghost" href="./tools.html#sepiapdf">Open in full workspace</a>
+            <a class="btn ghost" href="./">Back to PDFFit Home</a>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>

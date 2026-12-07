@@ -57,6 +57,12 @@ import { setupLinks } from './tools/links';
 import { setupFormFill } from './tools/formfill';
 import { setupAts } from './tools/ats';
 import { setupImgConvert } from './tools/imgconvert';
+import { setupExtractImages } from './tools/extractimg';
+import { setupCsv2Pdf } from './tools/csv2pdf';
+import { setupReversePdf } from './tools/reversepdf';
+import { setupPdf2Json } from './tools/pdf2json';
+import { setupBorderPdf } from './tools/borderpdf';
+import { setupSepiaPdf } from './tools/sepiapdf';
 
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
@@ -120,7 +126,13 @@ type Tool =
   | 'links'
   | 'formfill'
   | 'ats'
-  | 'imgconvert';
+  | 'imgconvert'
+  | 'extractimg'
+  | 'csv2pdf'
+  | 'reversepdf'
+  | 'pdf2json'
+  | 'borderpdf'
+  | 'sepiapdf';
 const TOOL_IDS: Tool[] = [
   'compress',
   'merge',
@@ -180,6 +192,12 @@ const TOOL_IDS: Tool[] = [
   'formfill',
   'ats',
   'imgconvert',
+  'extractimg',
+  'csv2pdf',
+  'reversepdf',
+  'pdf2json',
+  'borderpdf',
+  'sepiapdf',
 ];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
@@ -241,6 +259,12 @@ const panels: Record<Tool, HTMLElement> = {
   formfill: $('tool-formfill'),
   ats: $('tool-ats'),
   imgconvert: $('tool-imgconvert'),
+  extractimg: $('tool-extractimg'),
+  csv2pdf: $('tool-csv2pdf'),
+  reversepdf: $('tool-reversepdf'),
+  pdf2json: $('tool-pdf2json'),
+  borderpdf: $('tool-borderpdf'),
+  sepiapdf: $('tool-sepiapdf'),
 };
 
 const subtoolBar = document.getElementById('subtool-bar');
@@ -273,6 +297,7 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
     items: [
       { id: 'pdf2img', label: 'Individual Pages' },
       { id: 'pdf2long', label: 'Single Long Image' },
+      { id: 'extractimg', label: 'Extract Embedded Images' },
     ],
   },
   {
@@ -287,6 +312,7 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
     items: [
       { id: 'rotate', label: 'Rotate Pages' },
       { id: 'mirror', label: 'Mirror / Flip' },
+      { id: 'reversepdf', label: 'Reverse Order' },
     ],
   },
   {
@@ -318,6 +344,7 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
       { id: 'pdf2text', label: 'Plain Text (.txt)' },
       { id: 'md', label: 'Markdown / HTML' },
       { id: 'csv', label: 'Tables to CSV' },
+      { id: 'pdf2json', label: 'Structured JSON' },
     ],
   },
   {
@@ -334,6 +361,7 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
       { id: 'stamp', label: 'Rubber Stamp' },
       { id: 'qr', label: 'QR Stamp' },
       { id: 'letterhead', label: 'Letterhead' },
+      { id: 'borderpdf', label: 'Page Borders' },
     ],
   },
   {
@@ -362,6 +390,7 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
     items: [
       { id: 'text2pdf', label: 'Plain Text' },
       { id: 'html2pdf', label: 'HTML Markup' },
+      { id: 'csv2pdf', label: 'CSV Table' },
     ],
   },
   {
@@ -393,6 +422,7 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
       { id: 'scanfix', label: 'Scan Enhancer' },
       { id: 'grayscale', label: 'Grayscale / Ink-Saver' },
       { id: 'darkpdf', label: 'Dark Mode' },
+      { id: 'sepiapdf', label: 'Sepia / Eye-Comfort' },
     ],
   },
   {
@@ -601,6 +631,12 @@ setupLinks();
 setupFormFill();
 setupAts();
 setupImgConvert();
+setupExtractImages();
+setupCsv2Pdf();
+setupReversePdf();
+setupPdf2Json();
+setupBorderPdf();
+setupSepiaPdf();
 
 // ---------------------------------------------------------------------------
 // Paste from the clipboard into the active tool

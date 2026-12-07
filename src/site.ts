@@ -440,6 +440,12 @@ function setupCommandPalette(): void {
     { label: 'Interactive PDF Form Filler', href: './pdf-form-filler' },
     { label: 'ATS Resume Readiness Check', href: './ats-resume-check' },
     { label: 'Batch Image Format Converter', href: './batch-image-converter' },
+    { label: 'Extract Embedded Images from PDF', href: './extract-pdf-images' },
+    { label: 'CSV / Spreadsheet to PDF Table', href: './csv-to-pdf' },
+    { label: 'Reverse PDF Page Order', href: './reverse-pdf' },
+    { label: 'PDF to JSON (Structured Data)', href: './pdf-to-json' },
+    { label: 'Add Page Border & Frame', href: './pdf-page-border' },
+    { label: 'Eye-Comfort Sepia Reader Mode', href: './sepia-reader-pdf' },
     { label: 'Exam Presets (SSC, UPSC, NEET, PAN)', href: './exam-presets' },
     { label: 'Toggle Light / Dark Theme', action: () => document.getElementById('theme-toggle')?.click() },
   ];

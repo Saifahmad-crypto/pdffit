@@ -51,7 +51,7 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check((await page.locator('.tool-panel').count()) === 58, 'fifty-eight tool panels render');
+  check((await page.locator('.tool-panel').count()) === 64, 'sixty-four tool panels render');
 
   // 1. Merge PDFs
   await page.setInputFiles('#merge-input', [
@@ -564,6 +564,53 @@ try {
   await page.locator('#imgconvert-btn').click();
   await page.locator('#imgconvert-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#imgconvert-download').isVisible(), 'batch image converter exported ZIP');
+
+  // Test Extract Embedded Images
+  await page.locator('#tab-pdf2img').click();
+  await page.locator('.subtool-btn[data-subtool="extractimg"]').click();
+  await page.locator('#extractimg-input').setInputFiles(path.join(fixtures, 'jpeg-sample.pdf'));
+  await page.locator('#extractimg-btn').click();
+  await page.locator('#extractimg-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#extractimg-download').isVisible(), 'extract embedded images exported ZIP');
+
+  // Test CSV to PDF Table
+  await page.locator('#tab-text2pdf').click();
+  await page.locator('.subtool-btn[data-subtool="csv2pdf"]').click();
+  await page.locator('#csv2pdf-btn').click();
+  await page.locator('#csv2pdf-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#csv2pdf-download').isVisible(), 'CSV to PDF generated table');
+
+  // Test Reverse PDF Page Order
+  await page.locator('#tab-rotate').click();
+  await page.locator('.subtool-btn[data-subtool="reversepdf"]').click();
+  await page.locator('#reversepdf-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#reversepdf-btn').click();
+  await page.locator('#reversepdf-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#reversepdf-download').isVisible(), 'reverse PDF order generated output');
+
+  // Test PDF to JSON
+  await page.locator('#tab-pdf2text').click();
+  await page.locator('.subtool-btn[data-subtool="pdf2json"]').click();
+  await page.locator('#pdf2json-input').setInputFiles(path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#pdf2json-btn').click();
+  await page.locator('#pdf2json-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#pdf2json-download').isVisible(), 'PDF to JSON exported output');
+
+  // Test Page Border
+  await page.locator('#tab-watermark').click();
+  await page.locator('.subtool-btn[data-subtool="borderpdf"]').click();
+  await page.locator('#borderpdf-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#borderpdf-btn').click();
+  await page.locator('#borderpdf-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#borderpdf-download').isVisible(), 'page border generated PDF');
+
+  // Test Sepia Reader Mode
+  await page.locator('#tab-scanfix').click();
+  await page.locator('.subtool-btn[data-subtool="sepiapdf"]').click();
+  await page.locator('#sepiapdf-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#sepiapdf-btn').click();
+  await page.locator('#sepiapdf-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#sepiapdf-download').isVisible(), 'sepia reader mode generated PDF');
 
   await page.locator('#tab-compress').click();
   check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');
