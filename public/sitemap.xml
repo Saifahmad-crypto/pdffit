@@ -291,6 +291,36 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://pdffit.vercel.app/listen-pdf</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pdffit.vercel.app/highlight-pdf</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pdffit.vercel.app/pdf-cover-page</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pdffit.vercel.app/batch-pdf-counter</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pdffit.vercel.app/batch-pdf-renamer</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pdffit.vercel.app/pdf-crop-marks</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://pdffit.vercel.app/metadata-cleaner</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

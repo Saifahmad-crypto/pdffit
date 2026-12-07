@@ -446,6 +446,12 @@ function setupCommandPalette(): void {
     { label: 'PDF to JSON (Structured Data)', href: './pdf-to-json' },
     { label: 'Add Page Border & Frame', href: './pdf-page-border' },
     { label: 'Eye-Comfort Sepia Reader Mode', href: './sepia-reader-pdf' },
+    { label: 'Listen to PDF Aloud (Audio TTS)', href: './listen-pdf' },
+    { label: 'Auto-Highlight Keywords in PDF', href: './highlight-pdf' },
+    { label: 'Add Custom Cover Page', href: './pdf-cover-page' },
+    { label: 'Multi-PDF Batch Page Counter', href: './batch-pdf-counter' },
+    { label: 'Batch PDF Renamer (ZIP)', href: './batch-pdf-renamer' },
+    { label: 'Print Crop Marks & Bleed Adder', href: './pdf-crop-marks' },
     { label: 'Exam Presets (SSC, UPSC, NEET, PAN)', href: './exam-presets' },
     { label: 'Toggle Light / Dark Theme', action: () => document.getElementById('theme-toggle')?.click() },
   ];

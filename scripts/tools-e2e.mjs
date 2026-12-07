@@ -51,7 +51,7 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check((await page.locator('.tool-panel').count()) === 64, 'sixty-four tool panels render');
+  check((await page.locator('.tool-panel').count()) === 70, 'seventy tool panels render');
 
   // 1. Merge PDFs
   await page.setInputFiles('#merge-input', [
@@ -611,6 +611,60 @@ try {
   await page.locator('#sepiapdf-btn').click();
   await page.locator('#sepiapdf-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#sepiapdf-download').isVisible(), 'sepia reader mode generated PDF');
+
+  // Test Listen to PDF (Audio Reader)
+  await page.locator('#tab-pdf2text').click();
+  await page.locator('.subtool-btn[data-subtool="audiopdf"]').click();
+  await page.locator('#audiopdf-input').setInputFiles(path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#audiopdf-btn').click();
+  await page.locator('#audiopdf-text:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#audiopdf-text').isVisible(), 'audio reader extracted text');
+
+  // Test Auto-Highlight Keywords
+  await page.locator('#tab-edit').click();
+  await page.locator('.subtool-btn[data-subtool="highlightpdf"]').click();
+  await page.locator('#highlightpdf-input').setInputFiles(path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#highlightpdf-btn').click();
+  await page.locator('#highlightpdf-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#highlightpdf-download').isVisible(), 'keyword highlighter generated PDF');
+
+  // Test Custom Cover Page
+  await page.locator('#tab-toc').click();
+  await page.locator('.subtool-btn[data-subtool="coverpdf"]').click();
+  await page.locator('#coverpdf-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#coverpdf-btn').click();
+  await page.locator('#coverpdf-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#coverpdf-download').isVisible(), 'cover page adder generated PDF');
+
+  // Test Batch PDF Counter
+  await page.locator('#tab-inspect').click();
+  await page.locator('.subtool-btn[data-subtool="batchcount"]').click();
+  await page.locator('#batchcount-input').setInputFiles([
+    path.join(fixtures, 'batch-a.pdf'),
+    path.join(fixtures, 'batch-b.pdf'),
+  ]);
+  await page.locator('#batchcount-btn').click();
+  await page.locator('#batchcount-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#batchcount-download').isVisible(), 'batch PDF counter exported CSV');
+
+  // Test Batch PDF Renamer
+  await page.locator('#tab-merge').click();
+  await page.locator('.subtool-btn[data-subtool="batchrename"]').click();
+  await page.locator('#batchrename-input').setInputFiles([
+    path.join(fixtures, 'batch-a.pdf'),
+    path.join(fixtures, 'batch-b.pdf'),
+  ]);
+  await page.locator('#batchrename-btn').click();
+  await page.locator('#batchrename-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#batchrename-download').isVisible(), 'batch PDF renamer exported ZIP');
+
+  // Test Print Crop Marks
+  await page.locator('#tab-nup').click();
+  await page.locator('.subtool-btn[data-subtool="cropmarks"]').click();
+  await page.locator('#cropmarks-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#cropmarks-btn').click();
+  await page.locator('#cropmarks-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#cropmarks-download').isVisible(), 'crop marks adder generated PDF');
 
   await page.locator('#tab-compress').click();
   check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');

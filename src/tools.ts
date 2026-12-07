@@ -63,6 +63,12 @@ import { setupReversePdf } from './tools/reversepdf';
 import { setupPdf2Json } from './tools/pdf2json';
 import { setupBorderPdf } from './tools/borderpdf';
 import { setupSepiaPdf } from './tools/sepiapdf';
+import { setupAudioPdf } from './tools/audiopdf';
+import { setupHighlightPdf } from './tools/highlightpdf';
+import { setupCoverPdf } from './tools/coverpdf';
+import { setupBatchCount } from './tools/batchcount';
+import { setupBatchRename } from './tools/batchrename';
+import { setupCropMarks } from './tools/cropmarks';
 
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
@@ -132,7 +138,13 @@ type Tool =
   | 'reversepdf'
   | 'pdf2json'
   | 'borderpdf'
-  | 'sepiapdf';
+  | 'sepiapdf'
+  | 'audiopdf'
+  | 'highlightpdf'
+  | 'coverpdf'
+  | 'batchcount'
+  | 'batchrename'
+  | 'cropmarks';
 const TOOL_IDS: Tool[] = [
   'compress',
   'merge',
@@ -198,6 +210,12 @@ const TOOL_IDS: Tool[] = [
   'pdf2json',
   'borderpdf',
   'sepiapdf',
+  'audiopdf',
+  'highlightpdf',
+  'coverpdf',
+  'batchcount',
+  'batchrename',
+  'cropmarks',
 ];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
@@ -265,6 +283,12 @@ const panels: Record<Tool, HTMLElement> = {
   pdf2json: $('tool-pdf2json'),
   borderpdf: $('tool-borderpdf'),
   sepiapdf: $('tool-sepiapdf'),
+  audiopdf: $('tool-audiopdf'),
+  highlightpdf: $('tool-highlightpdf'),
+  coverpdf: $('tool-coverpdf'),
+  batchcount: $('tool-batchcount'),
+  batchrename: $('tool-batchrename'),
+  cropmarks: $('tool-cropmarks'),
 };
 
 const subtoolBar = document.getElementById('subtool-bar');
@@ -275,6 +299,7 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
     items: [
       { id: 'merge', label: 'Merge PDFs' },
       { id: 'interleave', label: 'Duplex Interleave (Odd+Even)' },
+      { id: 'batchrename', label: 'Batch Rename (ZIP)' },
     ],
   },
   {
@@ -336,6 +361,7 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
       { id: 'booklet', label: 'Booklet Maker' },
       { id: 'tile', label: 'Poster Tiler' },
       { id: 'margin', label: 'Study Margin' },
+      { id: 'cropmarks', label: 'Print Crop Marks' },
     ],
   },
   {
@@ -345,6 +371,7 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
       { id: 'md', label: 'Markdown / HTML' },
       { id: 'csv', label: 'Tables to CSV' },
       { id: 'pdf2json', label: 'Structured JSON' },
+      { id: 'audiopdf', label: 'Listen (Audio TTS)' },
     ],
   },
   {
@@ -376,6 +403,7 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
     items: [
       { id: 'edit', label: 'Annotate / Edit' },
       { id: 'formfill', label: 'Fill PDF Forms' },
+      { id: 'highlightpdf', label: 'Auto-Highlight Keywords' },
     ],
   },
   {
@@ -407,6 +435,7 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
       { id: 'wordcount', label: 'Word Counter' },
       { id: 'links', label: 'Links & Emails' },
       { id: 'ats', label: 'ATS Resume Check' },
+      { id: 'batchcount', label: 'Batch Page Counter' },
     ],
   },
   {
@@ -438,6 +467,13 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
       { id: 'redact', label: 'Permanent Redact' },
       { id: 'meta', label: 'Metadata Cleaner' },
       { id: 'flatten', label: 'Flatten PDF' },
+    ],
+  },
+  {
+    primary: 'toc',
+    items: [
+      { id: 'toc', label: 'Bookmarks & TOC' },
+      { id: 'coverpdf', label: 'Add Cover Page' },
     ],
   },
 ];
@@ -637,6 +673,12 @@ setupReversePdf();
 setupPdf2Json();
 setupBorderPdf();
 setupSepiaPdf();
+setupAudioPdf();
+setupHighlightPdf();
+setupCoverPdf();
+setupBatchCount();
+setupBatchRename();
+setupCropMarks();
 
 // ---------------------------------------------------------------------------
 // Paste from the clipboard into the active tool
