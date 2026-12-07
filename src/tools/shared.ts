@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { saveHandoffFile } from '../handoff';
 
 type PdfLib = typeof import('@cantoo/pdf-lib');
 let pdfLibReady: Promise<PdfLib> | null = null;
@@ -262,4 +263,46 @@ export async function copyText(text: string) {
 
 export function downloadText(text: string, name: string) {
   downloadBlob(new Blob([text], { type: 'text/plain' }), name);
+}
+
+export async function chainToTool(toolId: string, bytes: Uint8Array, fileName: string) {
+  if (toolId === 'compress') {
+    await saveHandoffFile(fileName, bytes);
+    window.location.href = './?handoff=1';
+    return;
+  }
+  const panel = document.getElementById(`tool-${toolId}`);
+  const input = panel?.querySelector<HTMLInputElement>('input[type="file"]');
+  if (!panel || !input) return;
+  window.location.hash = `#${toolId}`;
+  const transfer = new DataTransfer();
+  transfer.items.add(new File([bytes as BlobPart], fileName, { type: 'application/pdf' }));
+  input.files = transfer.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+export function attachToolChain(
+  resultEl: HTMLElement,
+  targets: Array<{ id: string; label: string }>,
+  getOutput: () => { bytes: Uint8Array; name: string } | null,
+) {
+  if (resultEl.querySelector('.tool-chain')) return;
+  const bar = document.createElement('div');
+  bar.className = 'tool-chain';
+  const label = document.createElement('span');
+  label.className = 'tool-chain-label';
+  label.textContent = 'Continue with:';
+  bar.append(label);
+  for (const target of targets) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn ghost small';
+    btn.textContent = target.label;
+    btn.addEventListener('click', () => {
+      const output = getOutput();
+      if (output) void chainToTool(target.id, output.bytes, output.name);
+    });
+    bar.append(btn);
+  }
+  resultEl.append(bar);
 }

@@ -360,6 +360,7 @@
                 </button>
               </div>
               <p class="file-warning hidden" id="file-warning" role="status"></p>
+              <div class="file-breakdown hidden" id="file-breakdown"></div>
 
               <div class="control-block">
                 <div class="control-heading">
@@ -475,6 +476,26 @@
               <div class="savings">
                 <div class="savings-bar"><span id="savings-fill"></span></div>
                 <div class="savings-label" id="savings-label">Saved 0%</div>
+              </div>
+              <div class="ba-compare hidden" id="ba-compare">
+                <div class="ba-frame" id="ba-frame">
+                  <canvas id="ba-before" aria-label="Original page" role="img"></canvas>
+                  <div class="ba-after">
+                    <canvas id="ba-after" aria-hidden="true"></canvas>
+                  </div>
+                  <span class="ba-divider" aria-hidden="true"></span>
+                  <span class="ba-tag ba-tag-before" data-i18n="preview.original">Original</span>
+                  <span class="ba-tag ba-tag-after" data-i18n="preview.compressed">Compressed</span>
+                  <input
+                    class="ba-range"
+                    id="ba-range"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="50"
+                    aria-label="Before and after comparison"
+                  />
+                </div>
               </div>
               <div class="result-miss hidden" id="result-miss">
                 <strong class="result-miss-size" id="smallest-size">—</strong>

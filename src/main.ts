@@ -4,13 +4,14 @@ import { createFocusTrap } from './focus-trap';
 import { runCompression as runCompressionJob } from './compress-client';
 import type { CompressionJob } from './compress-client';
 import { onLanguageChange, t } from './i18n';
+import { takeHandoffFile } from './handoff';
 import {
   askPassword,
   isIncorrectPassword,
   isPasswordDialogOpen,
   isPasswordError,
 } from './password';
-import { Previewer } from './preview';
+import { Previewer, renderPdfPage } from './preview';
 import type { PreviewView } from './preview';
 
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
@@ -31,6 +32,7 @@ const backBtn = $<HTMLButtonElement>('back-btn');
 const removeFileBtn = $<HTMLButtonElement>('remove-file');
 const fileName = $('file-name');
 const fileSub = $('file-sub');
+const fileBreakdown = $('file-breakdown');
 const fileWarning = $('file-warning');
 const targetChips = $('target-chips');
 const customTarget = $('custom-target');
@@ -81,6 +83,11 @@ const batchPanel = $('batch');
 const batchList = $('batch-list');
 const batchTitle = $('batch-title');
 const zipBtn = $<HTMLButtonElement>('zip-btn');
+const baCompare = $('ba-compare');
+const baFrame = $('ba-frame');
+const baRange = $<HTMLInputElement>('ba-range');
+const baBefore = $<HTMLCanvasElement>('ba-before');
+const baAfter = $<HTMLCanvasElement>('ba-after');
 
 const previewer = new Previewer(
   {
@@ -343,8 +350,40 @@ function setView(view: PreviewView) {
   void previewer.setView(view);
 }
 
+let compareToken = 0;
+
+function setComparePosition(value: number) {
+  baFrame.style.setProperty('--pos', `${Math.min(100, Math.max(0, value))}%`);
+}
+
+async function renderCompare(result: CompressionResult) {
+  const token = ++compareToken;
+  const original = await sourceBytes();
+  if (!original) {
+    baCompare.classList.add('hidden');
+    return;
+  }
+  try {
+    const [beforeOk, afterOk] = await Promise.all([
+      renderPdfPage(original, baBefore, { width: 900, password: state.password ?? undefined }),
+      renderPdfPage(result.bytes, baAfter, { width: 900 }),
+    ]);
+    if (token !== compareToken) return;
+    if (!beforeOk || !afterOk) {
+      baCompare.classList.add('hidden');
+      return;
+    }
+    setComparePosition(Number(baRange.value) || 50);
+    baCompare.classList.remove('hidden');
+  } catch {
+    if (token === compareToken) baCompare.classList.add('hidden');
+  }
+}
+
 function resetResult() {
   state.result = null;
+  compareToken++;
+  baCompare.classList.add('hidden');
   resultBox.classList.add('hidden');
   progress.classList.add('hidden');
   tabCompressed.disabled = true;
@@ -362,6 +401,8 @@ function resetAll() {
   state.pages = 0;
   fileInput.value = '';
   updateMemoryWarning(null);
+  fileBreakdown.replaceChildren();
+  fileBreakdown.classList.add('hidden');
   renderFileSub();
   workspace.classList.add('hidden');
   hero.classList.remove('hidden');
@@ -453,6 +494,33 @@ async function handleFile(file: File) {
   state.pages = pages;
   renderFileSub();
   compressBtn.disabled = false;
+  void renderBreakdown();
+}
+
+async function renderBreakdown() {
+  fileBreakdown.replaceChildren();
+  fileBreakdown.classList.add('hidden');
+  try {
+    const info = await previewer.inspectContent();
+    if (!info || !state.file) return;
+    const pills: string[] = [];
+    if (info.images > 0) {
+      const suffix = state.pages > info.sampledPages ? `+ (first ${info.sampledPages}p)` : '';
+      pills.push(`${info.images} embedded image${info.images === 1 ? '' : 's'}${suffix}`);
+    } else {
+      pills.push('No embedded images');
+    }
+    pills.push(info.hasText ? 'Selectable text' : 'Scanned / image-only');
+    for (const text of pills) {
+      const pill = document.createElement('span');
+      pill.className = 'breakdown-pill';
+      pill.textContent = text;
+      fileBreakdown.append(pill);
+    }
+    fileBreakdown.classList.remove('hidden');
+  } catch {
+    // Breakdown is informational only.
+  }
 }
 
 // Batch compression
@@ -802,6 +870,7 @@ async function runCompression() {
       setView('original');
       tabCompressed.disabled = true;
     }
+    void renderCompare(result);
     resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (error) {
     if ((error as { name?: string })?.name === 'AbortError') return;
@@ -1029,6 +1098,7 @@ cancelBtn.addEventListener('click', () => {
   activeJob?.cancel();
 });
 zipBtn.addEventListener('click', () => void downloadZip());
+baRange.addEventListener('input', () => setComparePosition(Number(baRange.value)));
 downloadBtn.addEventListener('click', downloadResult);
 againBtn.addEventListener('click', () => {
   // The label says "Compress again", so keep the current file loaded and let
@@ -1160,6 +1230,12 @@ selectTarget(targetChips.querySelector<HTMLButtonElement>('.chip.active'));
 // Web Share Target handoff: the service worker stored the shared file in a cache.
 async function loadSharedTarget(): Promise<void> {
   const params = new URLSearchParams(location.search);
+  if (params.has('handoff')) {
+    history.replaceState(null, '', location.pathname);
+    const file = await takeHandoffFile();
+    if (file) await handleFiles([file]);
+    return;
+  }
   if (!params.has('shared')) return;
   history.replaceState(null, '', location.pathname);
   if (!('caches' in window)) return;

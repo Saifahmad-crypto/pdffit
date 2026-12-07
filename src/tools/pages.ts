@@ -1,4 +1,4 @@
-import { $, ICONS, iconButton, formatBytes, validatePdfFile, getPdfjs, pdfErrorKey, setupDrop, hideToolError, showToolError, downloadBlob, getPdfLib } from './shared';
+import { $, ICONS, iconButton, formatBytes, validatePdfFile, getPdfjs, pdfErrorKey, setupDrop, hideToolError, showToolError, downloadBlob, getPdfLib, attachToolChain } from './shared';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import type { LevelId } from '../compressor';
 import { t } from '../i18n';
@@ -139,6 +139,10 @@ function refreshPageNumbers() {
     const label = entry.el.querySelector('.page-num');
     if (label) label.textContent = String(index + 1);
     entry.el.dataset.index = String(index);
+    const back = entry.el.querySelector<HTMLButtonElement>('[data-move="back"]');
+    const forward = entry.el.querySelector<HTMLButtonElement>('[data-move="forward"]');
+    if (back) back.disabled = index === 0;
+    if (forward) forward.disabled = index === pageEntries.length - 1;
   });
 }
 
@@ -186,8 +190,10 @@ function createPageCard(entry: PageEntry, pageNumber: number): HTMLElement {
   number.className = 'page-num';
   number.textContent = String(pageNumber);
   const up = iconButton(ICONS.up, 'Move back');
+  up.dataset.move = 'back';
   up.addEventListener('click', () => movePage(entry, -1));
   const down = iconButton(ICONS.down, 'Move forward');
+  down.dataset.move = 'forward';
   down.addEventListener('click', () => movePage(entry, 1));
   const rotate = iconButton(ICONS.rotate, 'Rotate 90°');
   rotate.addEventListener('click', () => {
@@ -430,6 +436,7 @@ async function loadPagesFile(file: File) {
   pagesInfo.textContent = `${total} page${total === 1 ? '' : 's'}`;
   pagesSave.disabled = false;
   attachPageDrag();
+  refreshPageNumbers();
   updateSelectionInfo();
   updatePageBadges();
   scheduleEstimate();
@@ -486,6 +493,18 @@ async function savePages() {
     pagesOutput = bytes;
     pagesResultInfo.textContent = `${formatBytes(bytes.length)} · ${pageEntries.length} pages`;
     pagesResult.classList.remove('hidden');
+    attachToolChain(
+      pagesResult,
+      [
+        { id: 'compress', label: 'Compress PDF' },
+        { id: 'split', label: 'Split' },
+        { id: 'protect', label: 'Protect' },
+      ],
+      () =>
+        pagesOutput && pagesFile
+          ? { bytes: pagesOutput, name: `${pagesFile.name.replace(/\.pdf$/i, '')}-edited.pdf` }
+          : null,
+    );
   } catch {
     showToolError('pages-error', 'Could not save this PDF. It may be encrypted or damaged.');
   } finally {

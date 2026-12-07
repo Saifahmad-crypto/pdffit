@@ -85,6 +85,11 @@ function selectTool(tool: Tool, updateHash = true) {
   for (const key of Object.keys(panels) as Tool[]) {
     panels[key].classList.toggle('hidden', key !== tool);
   }
+  tabs.find((tab) => tab.dataset.tool === tool)?.scrollIntoView({
+    behavior: 'smooth',
+    block: 'nearest',
+    inline: 'center',
+  });
   if (updateHash) history.replaceState(null, '', `#${tool}`);
 }
 

@@ -1,4 +1,4 @@
-import { $, ICONS, iconButton, formatBytes, validatePdfFile, setupDrop, hideToolError, showToolError, setStatus, getPdfLib, downloadBlob } from './shared';
+import { $, ICONS, iconButton, formatBytes, validatePdfFile, setupDrop, hideToolError, showToolError, setStatus, getPdfLib, downloadBlob, attachToolChain } from './shared';
 
 export function setupMerge() {
 interface MergeFile {
@@ -139,6 +139,15 @@ async function mergePdfs() {
     mergeOutput = bytes;
     mergeResultInfo.textContent = `${formatBytes(bytes.length)} · ${pageCount} pages`;
     mergeResult.classList.remove('hidden');
+    attachToolChain(
+      mergeResult,
+      [
+        { id: 'compress', label: 'Compress PDF' },
+        { id: 'pages', label: 'Page Manager' },
+        { id: 'protect', label: 'Protect' },
+      ],
+      () => (mergeOutput ? { bytes: mergeOutput, name: 'pdffit-merged.pdf' } : null),
+    );
   } catch {
     showToolError(
       'merge-error',

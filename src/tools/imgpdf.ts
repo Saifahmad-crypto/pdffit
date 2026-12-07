@@ -1,4 +1,4 @@
-import { $, ICONS, iconButton, formatBytes, setupDrop, hideToolError, showToolError, setStatus, getPdfLib, downloadBlob } from './shared';
+import { $, ICONS, iconButton, formatBytes, setupDrop, hideToolError, showToolError, setStatus, getPdfLib, downloadBlob, attachToolChain } from './shared';
 
 export function setupImagesToPdf() {
 interface ImageItem {
@@ -145,6 +145,15 @@ async function createImagePdf() {
     imgpdfResultInfo.textContent = `${formatBytes(bytes.length)} · ${imageItems.length} page${imageItems.length === 1 ? '' : 's'}`;
     imgpdfResult.classList.remove('hidden');
     imgpdfCompress.classList.remove('hidden');
+    attachToolChain(
+      imgpdfResult,
+      [
+        { id: 'compress', label: 'Compress PDF' },
+        { id: 'pages', label: 'Page Manager' },
+        { id: 'protect', label: 'Protect' },
+      ],
+      () => (imagePdfBytes ? { bytes: imagePdfBytes, name: 'pdffit-images.pdf' } : null),
+    );
   } catch {
     showToolError('imgpdf-error', 'Could not build a PDF from these images. Use JPG or PNG files.');
   } finally {

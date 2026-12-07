@@ -19,6 +19,41 @@ function ensurePdfjs(): Promise<typeof import('pdfjs-dist')> {
 
 export type PreviewView = 'original' | 'compressed';
 
+/**
+ * Render one page of a PDF into a canvas. Used for thumbnails and the
+ * before/after comparison, where a full preview instance would be overkill.
+ */
+export async function renderPdfPage(
+  bytes: Uint8Array,
+  canvas: HTMLCanvasElement,
+  options: { page?: number; width?: number; password?: string } = {},
+): Promise<boolean> {
+  const pdfjs = await ensurePdfjs();
+  const task = pdfjs.getDocument({ data: bytes.slice(), password: options.password });
+  try {
+    const doc = await task.promise;
+    const pageNumber = Math.min(Math.max(1, options.page ?? 1), doc.numPages);
+    const page = await doc.getPage(pageNumber);
+    const base = page.getViewport({ scale: 1 });
+    const cssWidth = options.width ?? 900;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const viewport = page.getViewport({ scale: (cssWidth / base.width) * dpr });
+    canvas.width = Math.max(1, Math.round(viewport.width));
+    canvas.height = Math.max(1, Math.round(viewport.height));
+    const context = canvas.getContext('2d', { alpha: false });
+    if (!context) return false;
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvas, canvasContext: context, viewport }).promise;
+    page.cleanup();
+    return true;
+  } catch {
+    return false;
+  } finally {
+    void task.destroy();
+  }
+}
+
 interface PreviewElements {
   canvas: HTMLCanvasElement;
   stage: HTMLElement;
@@ -83,6 +118,33 @@ export class Previewer {
 
   has(view: PreviewView) {
     return this.docs.has(view);
+  }
+
+  async inspectContent(): Promise<{ images: number; hasText: boolean; sampledPages: number } | null> {
+    const doc = this.docs.get('original')?.doc;
+    if (!doc) return null;
+    const pdfjs = await ensurePdfjs();
+    const sampleCount = Math.min(doc.numPages, 10);
+    let images = 0;
+    let hasText = false;
+    const imageOps = new Set<number>([
+      pdfjs.OPS.paintImageXObject,
+      pdfjs.OPS.paintInlineImageXObject,
+      pdfjs.OPS.paintImageMaskXObject,
+    ]);
+    for (let i = 1; i <= sampleCount; i++) {
+      const page = await doc.getPage(i);
+      const ops = await page.getOperatorList();
+      for (const fn of ops.fnArray) {
+        if (imageOps.has(fn)) images++;
+      }
+      if (!hasText) {
+        const text = await page.getTextContent();
+        hasText = text.items.some((item) => 'str' in item && item.str.trim().length > 0);
+      }
+      page.cleanup();
+    }
+    return { images, hasText, sampledPages: sampleCount };
   }
 
   async setView(view: PreviewView) {
