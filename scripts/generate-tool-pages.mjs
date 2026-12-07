@@ -88,6 +88,30 @@ const PAGES = [
 ];
 
 function renderPage(p) {
+  const faqItems = [
+    {
+      q: `Is ${p.h1.replace(/\.$/, '')} really private?`,
+      a: 'Yes. Everything runs locally in your browser. Your PDFs and passwords are never uploaded to any server.',
+    },
+    {
+      q: 'Is there a file size limit or daily cap?',
+      a: 'There is no daily limit, watermark, or account required. Standard PDFs up to 100 MB run smoothly in modern browsers.',
+    },
+    {
+      q: 'Does it work on mobile phones and tablets?',
+      a: 'Yes. PDFFit is responsive and works on Chrome, Safari, Firefox, and Edge across desktop, tablet, and mobile.',
+    },
+  ];
+  const faqSchema = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  });
+
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -96,6 +120,7 @@ function renderPage(p) {
     <meta name="description" content="${p.desc}" />
     <meta name="theme-color" content="#fafafa" />
     <link rel="canonical" href="https://pdffit.vercel.app/${p.slug}" />
+    <script type="application/ld+json">${faqSchema}</script>
     <script>
       (function () {
         try {
@@ -167,6 +192,20 @@ function renderPage(p) {
           <div class="page-actions" style="margin-top: 20px;">
             <a class="btn ghost" href="./tools.html#${p.tool}">Open in full workspace</a>
             <a class="btn ghost" href="./">Back to PDFFit Home</a>
+          </div>
+          <div class="prose" style="margin-top: 32px;">
+            <h2>How it works</h2>
+            <ol class="steps">
+              <li><strong>Add your file</strong> <span>Drop your PDF or select it from your device.</span></li>
+              <li><strong>Adjust options</strong> <span>Pick your settings and preview everything locally.</span></li>
+              <li><strong>Download</strong> <span>Save the result instantly with zero server uploads.</span></li>
+            </ol>
+            <h2>Frequently asked</h2>
+            <div class="faq-list">
+              <details class="faq-item"><summary>${faqItems[0].q}</summary><p>${faqItems[0].a}</p></details>
+              <details class="faq-item"><summary>${faqItems[1].q}</summary><p>${faqItems[1].a}</p></details>
+              <details class="faq-item"><summary>${faqItems[2].q}</summary><p>${faqItems[2].a}</p></details>
+            </div>
           </div>
         </section>
       </main>

@@ -46,33 +46,43 @@
             client-side and private.
           </p>
 
-          <div class="tool-search-wrap">
-            <input class="tool-input tool-search" id="tool-search" type="search" placeholder="Filter tools… (e.g. merge, rotate, ocr)" aria-label="Filter PDF tools" data-i18n-attr="placeholder:tools.searchPlaceholder" />
+          <div class="tools-filter-bar">
+            <div class="chips" id="tools-cat-filters" role="group" aria-label="Filter by category">
+              <button class="chip active" type="button" data-cat="all">All</button>
+              <button class="chip" type="button" data-cat="organize">Organize</button>
+              <button class="chip" type="button" data-cat="optimize">Optimize</button>
+              <button class="chip" type="button" data-cat="convert">Convert</button>
+              <button class="chip" type="button" data-cat="edit">Edit &amp; Sign</button>
+              <button class="chip" type="button" data-cat="security">Security</button>
+            </div>
+            <div class="tool-search-wrap">
+              <input class="tool-input tool-search" id="tool-search" type="search" placeholder="Filter tools… (e.g. merge, rotate, ocr)" aria-label="Filter PDF tools" data-i18n-attr="placeholder:tools.searchPlaceholder" />
+            </div>
           </div>
 
           <div class="tool-tabs" role="tablist" aria-label="PDF tools">
-            <button class="tool-tab" id="tab-compress" type="button" role="tab" aria-selected="false" aria-controls="tool-compress" data-tool="compress" data-i18n="tools.tab.compress">Compress</button>
-            <button class="tool-tab active" id="tab-merge" type="button" role="tab" aria-selected="true" aria-controls="tool-merge" data-tool="merge" data-i18n="tools.tab.merge">Merge</button>
-            <button class="tool-tab" id="tab-split" type="button" role="tab" aria-selected="false" aria-controls="tool-split" data-tool="split" data-i18n="tools.tab.split">Split</button>
-            <button class="tool-tab" id="tab-pages" type="button" role="tab" aria-selected="false" aria-controls="tool-pages" data-tool="pages" data-i18n="tools.tab.pages">Page Manager</button>
-            <button class="tool-tab" id="tab-img2pdf" type="button" role="tab" aria-selected="false" aria-controls="tool-img2pdf" data-tool="img2pdf" data-i18n="tools.tab.img2pdf">Images to PDF</button>
-            <button class="tool-tab" id="tab-pdf2img" type="button" role="tab" aria-selected="false" aria-controls="tool-pdf2img" data-tool="pdf2img" data-i18n="tools.tab.pdf2img">PDF to Images</button>
-            <button class="tool-tab" id="tab-imgcompress" type="button" role="tab" aria-selected="false" aria-controls="tool-imgcompress" data-tool="imgcompress" data-i18n="tools.tab.imgcompress">Image Compressor</button>
-            <button class="tool-tab" id="tab-rotate" type="button" role="tab" aria-selected="false" aria-controls="tool-rotate" data-tool="rotate" data-i18n="tools.tab.rotate">Rotate</button>
-            <button class="tool-tab" id="tab-extract" type="button" role="tab" aria-selected="false" aria-controls="tool-extract" data-tool="extract" data-i18n="tools.tab.extract">Extract</button>
-            <button class="tool-tab" id="tab-headerfooter" type="button" role="tab" aria-selected="false" aria-controls="tool-headerfooter" data-tool="headerfooter" data-i18n="tools.tab.hf">Header/Footer</button>
-            <button class="tool-tab" id="tab-crop" type="button" role="tab" aria-selected="false" aria-controls="tool-crop" data-tool="crop" data-i18n="tools.tab.crop">Crop/Resize</button>
-            <button class="tool-tab" id="tab-nup" type="button" role="tab" aria-selected="false" aria-controls="tool-nup" data-tool="nup" data-i18n="tools.tab.nup">N-up</button>
-            <button class="tool-tab" id="tab-pdf2text" type="button" role="tab" aria-selected="false" aria-controls="tool-pdf2text" data-tool="pdf2text" data-i18n="tools.tab.pdf2text">PDF to Text</button>
-            <button class="tool-tab" id="tab-pdf2long" type="button" role="tab" aria-selected="false" aria-controls="tool-pdf2long" data-tool="pdf2long" data-i18n="tools.tab.pdf2long">Long Image</button>
-            <button class="tool-tab" id="tab-ocr" type="button" role="tab" aria-selected="false" aria-controls="tool-ocr" data-tool="ocr" data-i18n="tools.tab.ocr">OCR</button>
-            <button class="tool-tab" id="tab-protect" type="button" role="tab" aria-selected="false" aria-controls="tool-protect" data-tool="protect" data-i18n="tools.tab.protect">Protect</button>
-            <button class="tool-tab" id="tab-unlock" type="button" role="tab" aria-selected="false" aria-controls="tool-unlock" data-tool="unlock" data-i18n="tools.tab.unlock">Unlock</button>
-            <button class="tool-tab" id="tab-watermark" type="button" role="tab" aria-selected="false" aria-controls="tool-watermark" data-tool="watermark" data-i18n="tools.tab.watermark">Watermark</button>
-            <button class="tool-tab" id="tab-sign" type="button" role="tab" aria-selected="false" aria-controls="tool-sign" data-tool="sign" data-i18n="tools.tab.sign">Sign</button>
-            <button class="tool-tab" id="tab-edit" type="button" role="tab" aria-selected="false" aria-controls="tool-edit" data-tool="edit" data-i18n="tools.tab.edit">Edit PDF</button>
-            <button class="tool-tab" id="tab-comparepdfs" type="button" role="tab" aria-selected="false" aria-controls="tool-comparepdfs" data-tool="comparepdfs" data-i18n="tools.tab.comparepdfs">Compare PDFs</button>
-            <button class="tool-tab" id="tab-text2pdf" type="button" role="tab" aria-selected="false" aria-controls="tool-text2pdf" data-tool="text2pdf" data-i18n="tools.tab.text2pdf">Text to PDF</button>
+            <button class="tool-tab" id="tab-compress" type="button" role="tab" aria-selected="false" aria-controls="tool-compress" data-tool="compress" data-cat="optimize" data-i18n="tools.tab.compress">Compress</button>
+            <button class="tool-tab active" id="tab-merge" type="button" role="tab" aria-selected="true" aria-controls="tool-merge" data-tool="merge" data-cat="organize" data-i18n="tools.tab.merge">Merge</button>
+            <button class="tool-tab" id="tab-split" type="button" role="tab" aria-selected="false" aria-controls="tool-split" data-tool="split" data-cat="organize" data-i18n="tools.tab.split">Split</button>
+            <button class="tool-tab" id="tab-pages" type="button" role="tab" aria-selected="false" aria-controls="tool-pages" data-tool="pages" data-cat="organize" data-i18n="tools.tab.pages">Page Manager</button>
+            <button class="tool-tab" id="tab-img2pdf" type="button" role="tab" aria-selected="false" aria-controls="tool-img2pdf" data-tool="img2pdf" data-cat="convert" data-i18n="tools.tab.img2pdf">Images to PDF</button>
+            <button class="tool-tab" id="tab-pdf2img" type="button" role="tab" aria-selected="false" aria-controls="tool-pdf2img" data-tool="pdf2img" data-cat="convert" data-i18n="tools.tab.pdf2img">PDF to Images</button>
+            <button class="tool-tab" id="tab-imgcompress" type="button" role="tab" aria-selected="false" aria-controls="tool-imgcompress" data-tool="imgcompress" data-cat="optimize" data-i18n="tools.tab.imgcompress">Image Compressor</button>
+            <button class="tool-tab" id="tab-rotate" type="button" role="tab" aria-selected="false" aria-controls="tool-rotate" data-tool="rotate" data-cat="organize" data-i18n="tools.tab.rotate">Rotate</button>
+            <button class="tool-tab" id="tab-extract" type="button" role="tab" aria-selected="false" aria-controls="tool-extract" data-tool="extract" data-cat="organize" data-i18n="tools.tab.extract">Extract</button>
+            <button class="tool-tab" id="tab-headerfooter" type="button" role="tab" aria-selected="false" aria-controls="tool-headerfooter" data-tool="headerfooter" data-cat="edit" data-i18n="tools.tab.hf">Header/Footer</button>
+            <button class="tool-tab" id="tab-crop" type="button" role="tab" aria-selected="false" aria-controls="tool-crop" data-tool="crop" data-cat="edit" data-i18n="tools.tab.crop">Crop/Resize</button>
+            <button class="tool-tab" id="tab-nup" type="button" role="tab" aria-selected="false" aria-controls="tool-nup" data-tool="nup" data-cat="organize" data-i18n="tools.tab.nup">N-up</button>
+            <button class="tool-tab" id="tab-pdf2text" type="button" role="tab" aria-selected="false" aria-controls="tool-pdf2text" data-tool="pdf2text" data-cat="convert" data-i18n="tools.tab.pdf2text">PDF to Text</button>
+            <button class="tool-tab" id="tab-pdf2long" type="button" role="tab" aria-selected="false" aria-controls="tool-pdf2long" data-tool="pdf2long" data-cat="convert" data-i18n="tools.tab.pdf2long">Long Image</button>
+            <button class="tool-tab" id="tab-ocr" type="button" role="tab" aria-selected="false" aria-controls="tool-ocr" data-tool="ocr" data-cat="convert" data-i18n="tools.tab.ocr">OCR</button>
+            <button class="tool-tab" id="tab-protect" type="button" role="tab" aria-selected="false" aria-controls="tool-protect" data-tool="protect" data-cat="security" data-i18n="tools.tab.protect">Protect</button>
+            <button class="tool-tab" id="tab-unlock" type="button" role="tab" aria-selected="false" aria-controls="tool-unlock" data-tool="unlock" data-cat="security" data-i18n="tools.tab.unlock">Unlock</button>
+            <button class="tool-tab" id="tab-watermark" type="button" role="tab" aria-selected="false" aria-controls="tool-watermark" data-tool="watermark" data-cat="edit" data-i18n="tools.tab.watermark">Watermark</button>
+            <button class="tool-tab" id="tab-sign" type="button" role="tab" aria-selected="false" aria-controls="tool-sign" data-tool="sign" data-cat="edit" data-i18n="tools.tab.sign">Sign</button>
+            <button class="tool-tab" id="tab-edit" type="button" role="tab" aria-selected="false" aria-controls="tool-edit" data-tool="edit" data-cat="edit" data-i18n="tools.tab.edit">Edit PDF</button>
+            <button class="tool-tab" id="tab-comparepdfs" type="button" role="tab" aria-selected="false" aria-controls="tool-comparepdfs" data-tool="comparepdfs" data-cat="organize" data-i18n="tools.tab.comparepdfs">Compare PDFs</button>
+            <button class="tool-tab" id="tab-text2pdf" type="button" role="tab" aria-selected="false" aria-controls="tool-text2pdf" data-tool="text2pdf" data-cat="convert" data-i18n="tools.tab.text2pdf">Text to PDF</button>
           </div>
 
           <div class="tool-panel hidden" id="tool-compress" role="tabpanel" aria-labelledby="tab-compress">

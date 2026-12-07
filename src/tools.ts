@@ -149,14 +149,29 @@ if (initialTab) selectTool(initialTab.dataset.tool as Tool, false);
 window.addEventListener('hashchange', applyHashTool);
 
 const toolSearch = document.getElementById('tool-search') as HTMLInputElement | null;
+const catFilters = document.getElementById('tools-cat-filters');
+let activeCat = 'all';
+
+const filterTabs = () => {
+  const query = (toolSearch?.value ?? '').trim().toLowerCase();
+  for (const tab of tabs) {
+    const label = `${tab.textContent ?? ''} ${tab.dataset.tool ?? ''}`.toLowerCase();
+    const matchesQuery = query.length === 0 || label.includes(query);
+    const matchesCat = activeCat === 'all' || tab.dataset.cat === activeCat;
+    tab.classList.toggle('hidden', !(matchesQuery && matchesCat));
+  }
+};
+
+catFilters?.addEventListener('click', (event) => {
+  const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
+  if (!chip) return;
+  activeCat = chip.dataset.cat ?? 'all';
+  catFilters.querySelectorAll('.chip').forEach((node) => node.classList.remove('active'));
+  chip.classList.add('active');
+  filterTabs();
+});
+
 if (toolSearch) {
-  const filterTabs = () => {
-    const query = toolSearch.value.trim().toLowerCase();
-    for (const tab of tabs) {
-      const label = `${tab.textContent ?? ''} ${tab.dataset.tool ?? ''}`.toLowerCase();
-      tab.classList.toggle('hidden', query.length > 0 && !label.includes(query));
-    }
-  };
   toolSearch.addEventListener('input', filterTabs);
   toolSearch.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter') return;

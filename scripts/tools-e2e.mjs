@@ -67,6 +67,20 @@ try {
   await page.fill('#tool-search', '');
   check(await page.locator('#tab-split').isVisible(), 'clearing tool search restores tabs');
 
+  // Category filter pills on tools.html
+  await page.locator('#tools-cat-filters button[data-cat="security"]').click();
+  check(await page.locator('#tab-unlock').isVisible(), 'category filter shows security tab');
+  check(!(await page.locator('#tab-split').isVisible()), 'category filter hides non-security tabs');
+  await page.locator('#tools-cat-filters button[data-cat="all"]').click();
+  check(await page.locator('#tab-split').isVisible(), 'category All restores tabs');
+
+  // Global Ctrl+K command palette
+  await page.keyboard.press('Control+k');
+  await page.locator('#cmd-backdrop:not(.hidden)').waitFor({ state: 'visible', timeout: 5000 });
+  check(true, 'Ctrl+K opens command palette');
+  await page.keyboard.press('Escape');
+  check(!(await page.locator('#cmd-backdrop:not(.hidden)').isVisible()), 'Escape closes command palette');
+
   // Tool chaining from Merge -> Page Manager
   await page.locator('#merge-result .tool-chain button', { hasText: 'Page Manager' }).click();
   await page.locator('#tool-pages').waitFor({ state: 'visible', timeout: 10000 });

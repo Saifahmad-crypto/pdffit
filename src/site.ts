@@ -380,6 +380,126 @@ function setupInstallButton(): void {
   });
 }
 
+function setupCommandPalette(): void {
+  const items = [
+    { label: 'Compress PDF (Home)', href: './' },
+    { label: 'Merge PDFs', href: './tools.html#merge' },
+    { label: 'Split PDF', href: './tools.html#split' },
+    { label: 'Page Manager', href: './tools.html#pages' },
+    { label: 'Images to PDF', href: './tools.html#img2pdf' },
+    { label: 'PDF to Images', href: './tools.html#pdf2img' },
+    { label: 'Image Compressor', href: './tools.html#imgcompress' },
+    { label: 'Rotate PDF', href: './tools.html#rotate' },
+    { label: 'Extract Pages', href: './tools.html#extract' },
+    { label: 'Header & Footer', href: './tools.html#headerfooter' },
+    { label: 'Crop & Resize', href: './tools.html#crop' },
+    { label: 'N-up Pages', href: './tools.html#nup' },
+    { label: 'PDF to Text', href: './tools.html#pdf2text' },
+    { label: 'PDF to Long Image', href: './tools.html#pdf2long' },
+    { label: 'OCR (Scanned PDF to Text)', href: './tools.html#ocr' },
+    { label: 'Protect PDF (Password)', href: './tools.html#protect' },
+    { label: 'Unlock PDF', href: './tools.html#unlock' },
+    { label: 'Add Watermark', href: './tools.html#watermark' },
+    { label: 'Sign PDF', href: './tools.html#sign' },
+    { label: 'Edit PDF', href: './tools.html#edit' },
+    { label: 'Compare PDFs', href: './tools.html#comparepdfs' },
+    { label: 'Text / Markdown to PDF', href: './tools.html#text2pdf' },
+    { label: 'Toggle Light / Dark Theme', action: () => document.getElementById('theme-toggle')?.click() },
+  ];
+
+  let backdrop: HTMLElement | null = null;
+  let input: HTMLInputElement | null = null;
+  let list: HTMLElement | null = null;
+  let filtered = items;
+  let activeIdx = 0;
+
+  const close = () => {
+    backdrop?.classList.add('hidden');
+  };
+
+  const runItem = (item: (typeof items)[number]) => {
+    close();
+    if (item.action) item.action();
+    else if (item.href) window.location.href = item.href;
+  };
+
+  const renderList = () => {
+    if (!list) return;
+    list.replaceChildren();
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'cmd-empty';
+      empty.textContent = 'No matching tools';
+      list.append(empty);
+      return;
+    }
+    filtered.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `cmd-item${idx === activeIdx ? ' active' : ''}`;
+      btn.textContent = item.label;
+      btn.addEventListener('click', () => runItem(item));
+      list!.append(btn);
+    });
+  };
+
+  const open = () => {
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.className = 'cmd-backdrop hidden';
+      backdrop.id = 'cmd-backdrop';
+      backdrop.innerHTML = `
+        <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Quick command palette">
+          <input class="cmd-input" type="search" placeholder="Jump to any PDF tool or action…" aria-label="Search tools" />
+          <div class="cmd-list"></div>
+        </div>`;
+      document.body.append(backdrop);
+      input = backdrop.querySelector('.cmd-input');
+      list = backdrop.querySelector('.cmd-list');
+      backdrop.addEventListener('click', (event) => {
+        if (event.target === backdrop) close();
+      });
+      input?.addEventListener('input', () => {
+        const q = (input?.value ?? '').trim().toLowerCase();
+        filtered = q ? items.filter((it) => it.label.toLowerCase().includes(q)) : items;
+        activeIdx = 0;
+        renderList();
+      });
+      input?.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          close();
+        } else if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          activeIdx = filtered.length ? (activeIdx + 1) % filtered.length : 0;
+          renderList();
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          activeIdx = filtered.length ? (activeIdx - 1 + filtered.length) % filtered.length : 0;
+          renderList();
+        } else if (event.key === 'Enter' && filtered[activeIdx]) {
+          event.preventDefault();
+          runItem(filtered[activeIdx]);
+        }
+      });
+    }
+    filtered = items;
+    activeIdx = 0;
+    if (input) input.value = '';
+    renderList();
+    backdrop.classList.remove('hidden');
+    input?.focus();
+  };
+
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (backdrop && !backdrop.classList.contains('hidden')) close();
+      else open();
+    }
+  });
+}
+
 initI18n();
 updateTitle();
 setupTheme();
@@ -389,5 +509,6 @@ setupDropdowns();
 setupMobileNav();
 setupShortcuts();
 setupInstallButton();
+setupCommandPalette();
 registerServiceWorker();
 onLanguageChange(updateTitle);
