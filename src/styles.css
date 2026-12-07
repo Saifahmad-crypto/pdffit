@@ -2099,6 +2099,42 @@ button:disabled {
   box-shadow: var(--shadow-sm);
 }
 
+.subtool-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -8px 0 16px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.subtool-btn {
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.subtool-btn:hover {
+  color: var(--text);
+}
+
+.subtool-btn.active {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
 [data-theme="dark"] .tool-drop {
   background: var(--surface-raised);
   border-color: var(--border-strong);

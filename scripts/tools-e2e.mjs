@@ -296,7 +296,8 @@ try {
   check(await page.locator('#photosheet-download-pdf').isVisible(), 'passport photo sheet generated PDF & JPG');
 
   // 18. QR Code Stamp
-  await page.locator('#tab-qr').click();
+  await page.locator('#tab-watermark').click();
+  await page.locator('.subtool-btn[data-subtool="qr"]').click();
   await page.setInputFiles('#qr-input', path.join(fixtures, 'small-text.pdf'));
   await page.fill('#qr-content', 'https://pdffit.vercel.app');
   await page.locator('#qr-btn').click();
@@ -318,14 +319,16 @@ try {
   check(await page.locator('#blank-download').isVisible(), 'blank page remover scanned PDF');
 
   // 21. PDF Booklet Maker
-  await page.locator('#tab-booklet').click();
+  await page.locator('#tab-nup').click();
+  await page.locator('.subtool-btn[data-subtool="booklet"]').click();
   await page.setInputFiles('#booklet-input', path.join(fixtures, 'small-text.pdf'));
   await page.locator('#booklet-btn').click();
   await page.locator('#booklet-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#booklet-download').isVisible(), 'booklet maker arranged PDF');
 
   // 22. Dark Mode PDF
-  await page.locator('#tab-darkpdf').click();
+  await page.locator('#tab-scanfix').click();
+  await page.locator('.subtool-btn[data-subtool="darkpdf"]').click();
   await page.setInputFiles('#darkpdf-input', path.join(fixtures, 'small-text.pdf'));
   await page.locator('#darkpdf-btn').click();
   await page.locator('#darkpdf-result:not(.hidden)').waitFor({ timeout: 20000 });
@@ -362,7 +365,8 @@ try {
   check(await page.locator('#chapters-download').isVisible(), 'chapter splitter generated ZIP');
 
   // Test Letterhead Overlay
-  await page.locator('#tab-letterhead').click();
+  await page.locator('#tab-watermark').click();
+  await page.locator('.subtool-btn[data-subtool="letterhead"]').click();
   await page.locator('#lh-doc').setInputFiles(path.join(fixtures, 'batch-b.pdf'));
   await page.locator('#lh-bg').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
   await page.locator('#lh-btn').click();
@@ -370,7 +374,8 @@ try {
   check(await page.locator('#lh-download').isVisible(), 'letterhead overlay generated PDF');
 
   // Test Mirror / Flip PDF
-  await page.locator('#tab-mirror').click();
+  await page.locator('#tab-rotate').click();
+  await page.locator('.subtool-btn[data-subtool="mirror"]').click();
   await page.locator('#mirror-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
   await page.locator('#mirror-btn').click();
   await page.locator('#mirror-result:not(.hidden)').waitFor({ timeout: 20000 });
@@ -399,21 +404,24 @@ try {
   check(await page.locator('#scanfix-download').isVisible(), 'scan enhancer generated PDF');
 
   // Test Grayscale PDF
-  await page.locator('#tab-grayscale').click();
+  await page.locator('#tab-scanfix').click();
+  await page.locator('.subtool-btn[data-subtool="grayscale"]').click();
   await page.locator('#grayscale-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
   await page.locator('#grayscale-btn').click();
   await page.locator('#grayscale-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#grayscale-download').isVisible(), 'grayscale PDF generated output');
 
   // Test Study Margin PDF
-  await page.locator('#tab-margin').click();
+  await page.locator('#tab-nup').click();
+  await page.locator('.subtool-btn[data-subtool="margin"]').click();
   await page.locator('#margin-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
   await page.locator('#margin-btn').click();
   await page.locator('#margin-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#margin-download').isVisible(), 'study margin PDF generated output');
 
   // Test Rubber Stamp PDF
-  await page.locator('#tab-stamp').click();
+  await page.locator('#tab-watermark').click();
+  await page.locator('.subtool-btn[data-subtool="stamp"]').click();
   await page.locator('#stamp-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
   await page.locator('#stamp-btn').click();
   await page.locator('#stamp-result:not(.hidden)').waitFor({ timeout: 20000 });
@@ -427,7 +435,8 @@ try {
   check(await page.locator('#toc-download').isVisible(), 'bookmarks & TOC PDF generated output');
 
   // Test Photo Collage PDF
-  await page.locator('#tab-collage').click();
+  await page.locator('#tab-img2pdf').click();
+  await page.locator('.subtool-btn[data-subtool="collage"]').click();
   await page.locator('#collage-input').setInputFiles([
     path.join(fixtures, 'noise.png'),
     path.join(fixtures, 'noise.png'),
@@ -437,14 +446,16 @@ try {
   check(await page.locator('#collage-download').isVisible(), 'photo collage PDF generated output');
 
   // Test PDF to Markdown
-  await page.locator('#tab-md').click();
+  await page.locator('#tab-pdf2text').click();
+  await page.locator('.subtool-btn[data-subtool="md"]').click();
   await page.locator('#md-input').setInputFiles(path.join(fixtures, 'small-text.pdf'));
   await page.locator('#md-btn').click();
   await page.locator('#md-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#md-download').isVisible(), 'PDF to Markdown extracted output');
 
   // Test PDF Text Diff
-  await page.locator('#tab-textdiff').click();
+  await page.locator('#tab-comparepdfs').click();
+  await page.locator('.subtool-btn[data-subtool="textdiff"]').click();
   await page.locator('#textdiff-a').setInputFiles(path.join(fixtures, 'small-text.pdf'));
   await page.locator('#textdiff-b').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
   await page.locator('#textdiff-btn').click();
@@ -452,21 +463,24 @@ try {
   check(await page.locator('#textdiff-download').isVisible(), 'PDF text diff compared files');
 
   // Test Signature BG Remover
-  await page.locator('#tab-sigclean').click();
+  await page.locator('#tab-sign').click();
+  await page.locator('.subtool-btn[data-subtool="sigclean"]').click();
   await page.locator('#sigclean-input').setInputFiles(path.join(fixtures, 'noise.png'));
   await page.locator('#sigclean-btn').click();
   await page.locator('#sigclean-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#sigclean-download').isVisible(), 'signature BG remover exported PNG');
 
   // Test Poster Tiler
-  await page.locator('#tab-tile').click();
+  await page.locator('#tab-nup').click();
+  await page.locator('.subtool-btn[data-subtool="tile"]').click();
   await page.locator('#tile-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
   await page.locator('#tile-btn').click();
   await page.locator('#tile-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#tile-download').isVisible(), 'poster tiler generated PDF');
 
   // Test Word Counter
-  await page.locator('#tab-wordcount').click();
+  await page.locator('#tab-inspect').click();
+  await page.locator('.subtool-btn[data-subtool="wordcount"]').click();
   await page.locator('#wordcount-input').setInputFiles(path.join(fixtures, 'small-text.pdf'));
   await page.locator('#wordcount-btn').click();
   await page.locator('#wordcount-result:not(.hidden)').waitFor({ timeout: 20000 });

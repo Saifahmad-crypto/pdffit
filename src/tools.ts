@@ -215,9 +215,114 @@ const panels: Record<Tool, HTMLElement> = {
   html2pdf: $('tool-html2pdf'),
 };
 
+const subtoolBar = document.getElementById('subtool-bar');
+
+const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string }> }> = [
+  {
+    primary: 'img2pdf',
+    items: [
+      { id: 'img2pdf', label: 'Images to PDF' },
+      { id: 'collage', label: 'Photo Collage Grid' },
+    ],
+  },
+  {
+    primary: 'rotate',
+    items: [
+      { id: 'rotate', label: 'Rotate Pages' },
+      { id: 'mirror', label: 'Mirror / Flip' },
+    ],
+  },
+  {
+    primary: 'nup',
+    items: [
+      { id: 'nup', label: 'N-up Grid' },
+      { id: 'booklet', label: 'Booklet Maker' },
+      { id: 'tile', label: 'Poster Tiler' },
+      { id: 'margin', label: 'Study Margin' },
+    ],
+  },
+  {
+    primary: 'pdf2text',
+    items: [
+      { id: 'pdf2text', label: 'Plain Text (.txt)' },
+      { id: 'md', label: 'Markdown / HTML' },
+    ],
+  },
+  {
+    primary: 'watermark',
+    items: [
+      { id: 'watermark', label: 'Watermark' },
+      { id: 'stamp', label: 'Rubber Stamp' },
+      { id: 'qr', label: 'QR Stamp' },
+      { id: 'letterhead', label: 'Letterhead' },
+    ],
+  },
+  {
+    primary: 'sign',
+    items: [
+      { id: 'sign', label: 'Sign PDF' },
+      { id: 'sigclean', label: 'Clean Signature BG' },
+    ],
+  },
+  {
+    primary: 'comparepdfs',
+    items: [
+      { id: 'comparepdfs', label: 'Visual Layout Diff' },
+      { id: 'textdiff', label: 'Line-by-Line Text Diff' },
+    ],
+  },
+  {
+    primary: 'inspect',
+    items: [
+      { id: 'inspect', label: 'PDF Inspector' },
+      { id: 'wordcount', label: 'Word Counter' },
+    ],
+  },
+  {
+    primary: 'scanfix',
+    items: [
+      { id: 'scanfix', label: 'Scan Enhancer' },
+      { id: 'grayscale', label: 'Grayscale / Ink-Saver' },
+      { id: 'darkpdf', label: 'Dark Mode' },
+    ],
+  },
+];
+
+const TOOL_GROUP_BY_ID = new Map<Tool, (typeof TOOL_GROUPS)[number]>();
+for (const group of TOOL_GROUPS) {
+  for (const item of group.items) {
+    TOOL_GROUP_BY_ID.set(item.id, group);
+  }
+}
+
+function renderSubtoolBar(activeTool: Tool) {
+  if (!subtoolBar) return;
+  const group = TOOL_GROUP_BY_ID.get(activeTool);
+  if (!group) {
+    subtoolBar.classList.add('hidden');
+    subtoolBar.innerHTML = '';
+    return;
+  }
+  subtoolBar.innerHTML = '';
+  for (const item of group.items) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `subtool-btn${item.id === activeTool ? ' active' : ''}`;
+    btn.dataset.subtool = item.id;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(item.id === activeTool));
+    btn.textContent = item.label;
+    btn.addEventListener('click', () => selectTool(item.id));
+    subtoolBar.appendChild(btn);
+  }
+  subtoolBar.classList.remove('hidden');
+}
+
 function selectTool(tool: Tool, updateHash = true) {
+  const group = TOOL_GROUP_BY_ID.get(tool);
+  const activeTabTool = group ? group.primary : tool;
   for (const tab of tabs) {
-    const active = tab.dataset.tool === tool;
+    const active = tab.dataset.tool === activeTabTool;
     tab.classList.toggle('active', active);
     tab.setAttribute('aria-selected', String(active));
     tab.tabIndex = active ? 0 : -1;
@@ -225,7 +330,8 @@ function selectTool(tool: Tool, updateHash = true) {
   for (const key of Object.keys(panels) as Tool[]) {
     panels[key].classList.toggle('hidden', key !== tool);
   }
-  tabs.find((tab) => tab.dataset.tool === tool)?.scrollIntoView({
+  renderSubtoolBar(tool);
+  tabs.find((tab) => tab.dataset.tool === activeTabTool)?.scrollIntoView({
     behavior: 'smooth',
     block: 'nearest',
     inline: 'center',
@@ -271,7 +377,7 @@ let activeCat = 'all';
 const filterTabs = () => {
   const query = (toolSearch?.value ?? '').trim().toLowerCase();
   for (const tab of tabs) {
-    const label = `${tab.textContent ?? ''} ${tab.dataset.tool ?? ''}`.toLowerCase();
+    const label = `${tab.textContent ?? ''} ${tab.dataset.tool ?? ''} ${tab.dataset.keywords ?? ''}`.toLowerCase();
     const matchesQuery = query.length === 0 || label.includes(query);
     const matchesCat = activeCat === 'all' || tab.dataset.cat === activeCat;
     tab.classList.toggle('hidden', !(matchesQuery && matchesCat));
