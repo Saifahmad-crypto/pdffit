@@ -346,7 +346,7 @@ const hi: Dict = {
   'tools.pdf2img.dpi': 'रिज़ॉल्यूशन',
   'tools.pdf2img.btn': 'इमेज एक्सपोर्ट करें',
   'tools.imgc.title': 'इमेज कंप्रेसर',
-  'tools.imgc.desc': 'JPG, PNG और WebP इमेज को टारगेट साइज तक छोटा करें।',
+  'tools.imgc.desc': 'JPG, PNG और WebP का सटीक KB व पिक्सल सेट करें, Name/Date जोड़ें या फ़ोटो + सिग्नेचर मर्ज करें।',
   'tools.imgc.btn': 'इमेज कंप्रेस करें',
   'tools.imgc.original': 'ओरिजिनल',
   'tools.imgc.compressed': 'कंप्रेस्ड',

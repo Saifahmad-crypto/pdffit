@@ -349,7 +349,7 @@ const en: Dict = {
   'tools.pdf2img.dpi': 'Resolution',
   'tools.pdf2img.btn': 'Export images',
   'tools.imgc.title': 'Image Compressor',
-  'tools.imgc.desc': 'Shrink JPG, PNG and WebP images to a target size.',
+  'tools.imgc.desc': 'Shrink JPG, PNG & WebP to exact KB, resize px, add Name & Date strip, or join Photo + Sign.',
   'tools.imgc.btn': 'Compress images',
   'tools.imgc.original': 'Original',
   'tools.imgc.compressed': 'Compressed',

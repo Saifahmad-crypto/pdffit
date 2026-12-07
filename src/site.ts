@@ -406,6 +406,8 @@ function setupCommandPalette(): void {
     { label: 'Text / Markdown to PDF', href: './tools.html#text2pdf' },
     { label: 'Metadata Viewer & Cleaner', href: './tools.html#meta' },
     { label: 'Flatten PDF', href: './tools.html#flatten' },
+    { label: 'Repair PDF', href: './tools.html#repair' },
+    { label: 'Exam Presets (SSC, UPSC, NEET, PAN)', href: './exam-presets' },
     { label: 'Toggle Light / Dark Theme', action: () => document.getElementById('theme-toggle')?.click() },
   ];
 
