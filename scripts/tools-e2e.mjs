@@ -48,7 +48,7 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check((await page.locator('.tool-panel').count()) === 16, 'sixteen tool panels render');
+  check((await page.locator('.tool-panel').count()) === 19, 'nineteen tool panels render');
 
   // 1. Merge PDFs
   await page.setInputFiles('#merge-input', [
@@ -119,6 +119,34 @@ try {
   await page.locator('#imgc-btn').click();
   await page.locator('#imgc-preview:not(.hidden)').waitFor({ timeout: 30000 });
   check(await page.locator('#imgc-compressed').isVisible(), 'image compressor produced preview');
+
+  // 7. Unlock PDF
+  const encryptedFixture = path.join(root, 'scripts', 'fixtures', 'encrypted.pdf');
+  if (fs.existsSync(encryptedFixture)) {
+    await page.locator('#tab-unlock').click();
+    await page.setInputFiles('#unlock-input', encryptedFixture);
+    await page.fill('#unlock-password', 'secret');
+    await page.locator('#unlock-btn').click();
+    await page.locator('#unlock-result:not(.hidden)').waitFor({ timeout: 20000 });
+    check(await page.locator('#unlock-download').isVisible(), 'unlock PDF decrypted file');
+  }
+
+  // 8. Add Watermark
+  await page.locator('#tab-watermark').click();
+  await page.setInputFiles('#watermark-input', path.join(fixtures, 'small-text.pdf'));
+  await page.fill('#watermark-text', 'DRAFT');
+  await page.locator('#watermark-btn').click();
+  await page.locator('#watermark-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#watermark-download').isVisible(), 'watermark PDF produced output');
+
+  // 9. Sign PDF
+  await page.locator('#tab-sign').click();
+  await page.setInputFiles('#sign-input', path.join(fixtures, 'small-text.pdf'));
+  await page.setInputFiles('#sign-upload', path.join(fixtures, 'noise.png'));
+  await page.waitForTimeout(300);
+  await page.locator('#sign-btn').click();
+  await page.locator('#sign-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#sign-download').isVisible(), 'sign PDF placed signature');
 
   await page.locator('#tab-compress').click();
   check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');

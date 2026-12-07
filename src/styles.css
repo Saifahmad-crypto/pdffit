@@ -3542,3 +3542,32 @@ body.has-dialog {
   color: var(--text);
   background: var(--surface-soft);
 }
+
+.sign-pad-wrap {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.sign-pad-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sign-pad-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.sign-pad {
+  width: 100%;
+  max-width: 480px;
+  height: 150px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  background: #ffffff;
+  touch-action: none;
+  cursor: crosshair;
+}

@@ -15,6 +15,9 @@ import { setupPdfToText } from './tools/pdf2text';
 import { setupPdfToLong } from './tools/pdf2long';
 import { setupOcr } from './tools/ocr';
 import { setupProtect } from './tools/protect';
+import { setupUnlock } from './tools/unlock';
+import { setupWatermark } from './tools/watermark';
+import { setupSign } from './tools/sign';
 
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
@@ -36,7 +39,10 @@ type Tool =
   | 'pdf2text'
   | 'pdf2long'
   | 'ocr'
-  | 'protect';
+  | 'protect'
+  | 'unlock'
+  | 'watermark'
+  | 'sign';
 const TOOL_IDS: Tool[] = [
   'compress',
   'merge',
@@ -54,6 +60,9 @@ const TOOL_IDS: Tool[] = [
   'pdf2long',
   'ocr',
   'protect',
+  'unlock',
+  'watermark',
+  'sign',
 ];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
@@ -73,6 +82,9 @@ const panels: Record<Tool, HTMLElement> = {
   pdf2long: $('tool-pdf2long'),
   ocr: $('tool-ocr'),
   protect: $('tool-protect'),
+  unlock: $('tool-unlock'),
+  watermark: $('tool-watermark'),
+  sign: $('tool-sign'),
 };
 
 function selectTool(tool: Tool, updateHash = true) {
@@ -159,6 +171,9 @@ setupPdfToText();
 setupPdfToLong();
 setupOcr();
 setupProtect();
+setupUnlock();
+setupWatermark();
+setupSign();
 
 // ---------------------------------------------------------------------------
 // Paste from the clipboard into the active tool

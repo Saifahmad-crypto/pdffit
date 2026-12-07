@@ -67,6 +67,9 @@
             <button class="tool-tab" id="tab-pdf2long" type="button" role="tab" aria-selected="false" aria-controls="tool-pdf2long" data-tool="pdf2long" data-i18n="tools.tab.pdf2long">Long Image</button>
             <button class="tool-tab" id="tab-ocr" type="button" role="tab" aria-selected="false" aria-controls="tool-ocr" data-tool="ocr" data-i18n="tools.tab.ocr">OCR</button>
             <button class="tool-tab" id="tab-protect" type="button" role="tab" aria-selected="false" aria-controls="tool-protect" data-tool="protect" data-i18n="tools.tab.protect">Protect</button>
+            <button class="tool-tab" id="tab-unlock" type="button" role="tab" aria-selected="false" aria-controls="tool-unlock" data-tool="unlock" data-i18n="tools.tab.unlock">Unlock</button>
+            <button class="tool-tab" id="tab-watermark" type="button" role="tab" aria-selected="false" aria-controls="tool-watermark" data-tool="watermark" data-i18n="tools.tab.watermark">Watermark</button>
+            <button class="tool-tab" id="tab-sign" type="button" role="tab" aria-selected="false" aria-controls="tool-sign" data-tool="sign" data-i18n="tools.tab.sign">Sign</button>
           </div>
 
           <div class="tool-panel hidden" id="tool-compress" role="tabpanel" aria-labelledby="tab-compress">
@@ -832,6 +835,162 @@
               <div class="tool-result hidden" id="pages-result">
                 <span id="pages-result-info"></span>
                 <button class="btn ghost small" id="pages-download" type="button" data-i18n="tools.pages.download">Download edited PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-unlock" role="tabpanel" aria-labelledby="tab-unlock">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2 data-i18n="tools.unlock.title">Unlock PDF</h2>
+                <p data-i18n="tools.unlock.desc">Remove password protection from a PDF locally in your browser.</p>
+              </div>
+              <div class="tool-drop" id="unlock-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="unlock-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="unlock-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="unlock-file-name"></span>
+                <span class="merge-size" id="unlock-file-size"></span>
+                <button class="icon-btn" id="unlock-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="option-grid">
+                <label class="tool-field">
+                  <span data-i18n="tools.unlock.password">PDF password</span>
+                  <input class="tool-input" id="unlock-password" type="password" placeholder="Enter password" autocomplete="off" />
+                </label>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="unlock-btn" type="button" disabled data-i18n="tools.unlock.btn">Unlock PDF</button>
+                <span class="tool-status" id="unlock-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="unlock-error" role="alert"></div>
+              <div class="tool-result hidden" id="unlock-result">
+                <span id="unlock-result-info"></span>
+                <button class="btn ghost small" id="unlock-download" type="button" data-i18n="btn.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-watermark" role="tabpanel" aria-labelledby="tab-watermark">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2 data-i18n="tools.watermark.title">Add Watermark</h2>
+                <p data-i18n="tools.watermark.desc">Stamp custom text across every page with adjustable size, opacity and angle.</p>
+              </div>
+              <div class="tool-drop" id="watermark-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="watermark-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="watermark-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="watermark-file-name"></span>
+                <span class="merge-size" id="watermark-file-pages"></span>
+                <button class="icon-btn" id="watermark-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="option-grid">
+                <label class="tool-field">
+                  <span data-i18n="tools.watermark.text">Watermark text</span>
+                  <input class="tool-input" id="watermark-text" type="text" value="CONFIDENTIAL" />
+                </label>
+                <label class="tool-field">
+                  <span data-i18n="tools.watermark.size">Font size</span>
+                  <input class="tool-input" id="watermark-size" type="number" min="12" max="120" value="48" />
+                </label>
+                <label class="tool-field">
+                  <span data-i18n="tools.watermark.opacity">Opacity (0.05–0.9)</span>
+                  <input class="tool-input" id="watermark-opacity" type="number" min="0.05" max="0.9" step="0.05" value="0.2" />
+                </label>
+                <label class="tool-field">
+                  <span data-i18n="tools.watermark.angle">Angle (°)</span>
+                  <input class="tool-input" id="watermark-angle" type="number" min="-90" max="90" value="45" />
+                </label>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="watermark-btn" type="button" disabled data-i18n="tools.watermark.btn">Add Watermark</button>
+                <span class="tool-status" id="watermark-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="watermark-error" role="alert"></div>
+              <div class="tool-result hidden" id="watermark-result">
+                <span id="watermark-result-info"></span>
+                <button class="btn ghost small" id="watermark-download" type="button" data-i18n="btn.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-sign" role="tabpanel" aria-labelledby="tab-sign">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2 data-i18n="tools.sign.title">Sign PDF</h2>
+                <p data-i18n="tools.sign.desc">Draw your signature or upload a PNG, then place it onto a page.</p>
+              </div>
+              <div class="tool-drop" id="sign-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="sign-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="sign-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="sign-file-name"></span>
+                <span class="merge-size" id="sign-file-pages"></span>
+                <button class="icon-btn" id="sign-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="sign-pad-wrap">
+                <div class="sign-pad-head">
+                  <span class="tool-field-label" data-i18n="tools.sign.draw">Draw signature</span>
+                  <div class="sign-pad-actions">
+                    <label class="btn ghost small" for="sign-upload" data-i18n="tools.sign.upload">Upload PNG</label>
+                    <input id="sign-upload" type="file" accept="image/png,image/*" hidden />
+                    <button class="btn ghost small" id="sign-clear-pad" type="button" data-i18n="tools.pages.clear">Clear</button>
+                  </div>
+                </div>
+                <canvas id="sign-pad" class="sign-pad" width="480" height="160"></canvas>
+              </div>
+              <div class="option-grid">
+                <label class="tool-field">
+                  <span data-i18n="tools.sign.page">Page</span>
+                  <input class="tool-input" id="sign-page" type="number" min="1" value="1" />
+                </label>
+                <label class="tool-field">
+                  <span data-i18n="tools.sign.position">Position</span>
+                  <select class="tool-input" id="sign-position">
+                    <option value="bottom-right">Bottom right</option>
+                    <option value="bottom-left">Bottom left</option>
+                    <option value="bottom-center">Bottom center</option>
+                    <option value="center">Center</option>
+                  </select>
+                </label>
+                <label class="tool-field">
+                  <span data-i18n="tools.sign.width">Width (mm)</span>
+                  <input class="tool-input" id="sign-size" type="number" min="15" max="140" value="45" />
+                </label>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="sign-btn" type="button" disabled data-i18n="tools.sign.btn">Sign PDF</button>
+                <span class="tool-status" id="sign-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="sign-error" role="alert"></div>
+              <div class="tool-result hidden" id="sign-result">
+                <span id="sign-result-info"></span>
+                <button class="btn ghost small" id="sign-download" type="button" data-i18n="btn.download">Download PDF</button>
               </div>
             </div>
           </div>
