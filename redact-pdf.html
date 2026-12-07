@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Permanently redact and blackout sensitive text, Aadhaar, PAN, or bank details from PDFs locally in your browser. Zero uploads." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/redact-pdf" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Redact PDF Online Free — Permanent Blackout | PDFFit" />
+    <meta property="og:description" content="Permanently redact and blackout sensitive text, Aadhaar, PAN, or bank details from PDFs locally in your browser. Zero uploads." />
+    <meta property="og:url" content="https://pdffit.vercel.app/redact-pdf" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>Redact PDF Online Free — Permanent Blackout | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main>
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Permanent local PDF redaction</span></p>
+          <h1 class="page-title">Permanently blackout sensitive PDF info.</h1>
+          <p class="tools-lede">Draw redaction boxes over private numbers, names, or addresses. Redacted pages are flattened so underlying text cannot be copied.</p>
+          <iframe class="compress-embed" src="./tools.html#redact" title="PDF Redact Tool | PDFFit" loading="eager"></iframe>
+          <div class="page-actions" style="margin-top: 20px;">
+            <a class="btn ghost" href="./tools.html#redact">Open in full workspace</a>
+            <a class="btn ghost" href="./">Back to PDFFit Home</a>
+          </div>
+          <div class="prose" style="margin-top: 32px;">
+            <h2>Why true redaction matters</h2>
+            <ol class="steps">
+              <li><strong>Destroys hidden text</strong> <span>Unlike simple shapes, redacted pages are rasterized so no one can select or extract hidden text underneath.</span></li>
+              <li><strong>100% offline privacy</strong> <span>Your bank statements, IDs, and legal documents never leave your device.</span></li>
+            </ol>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>

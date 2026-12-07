@@ -37,6 +37,14 @@ import { setupCertificates } from './tools/certificates';
 import { setupChapters } from './tools/chapters';
 import { setupLetterhead } from './tools/letterhead';
 import { setupMirror } from './tools/mirror';
+import { setupRedact } from './tools/redact';
+import { setupScanFix } from './tools/scanfix';
+import { setupGrayscale } from './tools/grayscale';
+import { setupMargin } from './tools/margin';
+import { setupStamp } from './tools/stamp';
+import { setupToc } from './tools/toc';
+import { setupCollage } from './tools/collage';
+import { setupMarkdown } from './tools/markdown';
 
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
@@ -80,7 +88,15 @@ type Tool =
   | 'cert'
   | 'chapters'
   | 'letterhead'
-  | 'mirror';
+  | 'mirror'
+  | 'redact'
+  | 'scanfix'
+  | 'grayscale'
+  | 'margin'
+  | 'stamp'
+  | 'toc'
+  | 'collage'
+  | 'md';
 const TOOL_IDS: Tool[] = [
   'compress',
   'merge',
@@ -120,6 +136,14 @@ const TOOL_IDS: Tool[] = [
   'chapters',
   'letterhead',
   'mirror',
+  'redact',
+  'scanfix',
+  'grayscale',
+  'margin',
+  'stamp',
+  'toc',
+  'collage',
+  'md',
 ];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
@@ -161,6 +185,14 @@ const panels: Record<Tool, HTMLElement> = {
   chapters: $('tool-chapters'),
   letterhead: $('tool-letterhead'),
   mirror: $('tool-mirror'),
+  redact: $('tool-redact'),
+  scanfix: $('tool-scanfix'),
+  grayscale: $('tool-grayscale'),
+  margin: $('tool-margin'),
+  stamp: $('tool-stamp'),
+  toc: $('tool-toc'),
+  collage: $('tool-collage'),
+  md: $('tool-md'),
 };
 
 function selectTool(tool: Tool, updateHash = true) {
@@ -284,6 +316,14 @@ setupCertificates();
 setupChapters();
 setupLetterhead();
 setupMirror();
+setupRedact();
+setupScanFix();
+setupGrayscale();
+setupMargin();
+setupStamp();
+setupToc();
+setupCollage();
+setupMarkdown();
 
 // ---------------------------------------------------------------------------
 // Paste from the clipboard into the active tool

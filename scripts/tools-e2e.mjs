@@ -51,7 +51,7 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check((await page.locator('.tool-panel').count()) === 38, 'thirty-eight tool panels render');
+  check((await page.locator('.tool-panel').count()) === 46, 'forty-six tool panels render');
 
   // 1. Merge PDFs
   await page.setInputFiles('#merge-input', [
@@ -375,6 +375,73 @@ try {
   await page.locator('#mirror-btn').click();
   await page.locator('#mirror-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#mirror-download').isVisible(), 'mirror PDF generated output');
+
+  // Test Redact PDF (render preview + draw box + apply)
+  await page.locator('#tab-redact').click();
+  await page.locator('#redact-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#redact-stage:not(.hidden)').waitFor({ timeout: 20000 });
+  const rBox = await page.locator('#redact-canvas').boundingBox();
+  if (rBox) {
+    await page.mouse.move(rBox.x + 20, rBox.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(rBox.x + 120, rBox.y + 60);
+    await page.mouse.up();
+  }
+  await page.locator('#redact-btn').click();
+  await page.locator('#redact-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#redact-download').isVisible(), 'redact PDF applied blackout');
+
+  // Test Scan Enhancer
+  await page.locator('#tab-scanfix').click();
+  await page.locator('#scanfix-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#scanfix-btn').click();
+  await page.locator('#scanfix-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#scanfix-download').isVisible(), 'scan enhancer generated PDF');
+
+  // Test Grayscale PDF
+  await page.locator('#tab-grayscale').click();
+  await page.locator('#grayscale-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#grayscale-btn').click();
+  await page.locator('#grayscale-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#grayscale-download').isVisible(), 'grayscale PDF generated output');
+
+  // Test Study Margin PDF
+  await page.locator('#tab-margin').click();
+  await page.locator('#margin-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#margin-btn').click();
+  await page.locator('#margin-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#margin-download').isVisible(), 'study margin PDF generated output');
+
+  // Test Rubber Stamp PDF
+  await page.locator('#tab-stamp').click();
+  await page.locator('#stamp-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#stamp-btn').click();
+  await page.locator('#stamp-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#stamp-download').isVisible(), 'rubber stamp PDF generated output');
+
+  // Test Bookmarks / TOC
+  await page.locator('#tab-toc').click();
+  await page.locator('#toc-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#toc-btn').click();
+  await page.locator('#toc-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#toc-download').isVisible(), 'bookmarks & TOC PDF generated output');
+
+  // Test Photo Collage PDF
+  await page.locator('#tab-collage').click();
+  await page.locator('#collage-input').setInputFiles([
+    path.join(fixtures, 'noise.png'),
+    path.join(fixtures, 'noise.png'),
+  ]);
+  await page.locator('#collage-btn').click();
+  await page.locator('#collage-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#collage-download').isVisible(), 'photo collage PDF generated output');
+
+  // Test PDF to Markdown
+  await page.locator('#tab-md').click();
+  await page.locator('#md-input').setInputFiles(path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#md-btn').click();
+  await page.locator('#md-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#md-download').isVisible(), 'PDF to Markdown extracted output');
 
   await page.locator('#tab-compress').click();
   check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');
