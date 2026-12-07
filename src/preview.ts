@@ -1,8 +1,21 @@
-import * as pdfjs from 'pdfjs-dist';
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 
-pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+let pdfjsReady: Promise<typeof import('pdfjs-dist')> | null = null;
+let workerReady: Promise<void> | null = null;
+
+// Load pdf.js and its worker only when a document is actually previewed.
+function ensurePdfjs(): Promise<typeof import('pdfjs-dist')> {
+  if (!pdfjsReady) {
+    pdfjsReady = import('pdfjs-dist').then(async (pdfjs) => {
+      workerReady ??= import('pdfjs-dist/build/pdf.worker.min.mjs?url').then((module) => {
+        pdfjs.GlobalWorkerOptions.workerSrc = module.default;
+      });
+      await workerReady;
+      return pdfjs;
+    });
+  }
+  return pdfjsReady;
+}
 
 export type PreviewView = 'original' | 'compressed';
 
@@ -52,6 +65,7 @@ export class Previewer {
   }
 
   async load(view: PreviewView, bytes: Uint8Array, password?: string): Promise<number> {
+    const pdfjs = await ensurePdfjs();
     const previous = this.docs.get(view);
     if (previous) {
       this.docs.delete(view);

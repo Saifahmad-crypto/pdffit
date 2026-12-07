@@ -33,6 +33,7 @@ const en: Dict = {
   'nav.privacy': 'Privacy',
   'nav.faq': 'FAQ',
   'nav.brand': 'PDFFit home',
+  'nav.menu': 'Menu',
 
   'privacy.badge': 'Files never leave your device',
   'lang.label': 'Language',
@@ -202,6 +203,11 @@ const en: Dict = {
   'about.step3.desc':
     'Each pass is measured. Resolution and quality are adjusted until your target fits or the smallest version is found.',
   'about.cta': 'Compress a PDF',
+  'about.creator.title': 'Creator',
+  'about.creator.role': 'Designer & developer',
+  'about.creator.bio':
+    'I built PDFFit to make everyday PDF work fast, private and free — no uploads, no accounts, no limits.',
+  'footer.creator': 'Created by Saif Ahmad',
 
   'privacy.eyebrow': 'Privacy',
   'privacy.heading': 'Your files stay yours',
@@ -253,6 +259,7 @@ const en: Dict = {
   'tools.heading': 'Merge, split and rearrange PDFs.',
   'tools.lede':
     'All your PDF tools in one place. Merge, split, compress, convert, and more — all client-side and private.',
+  'tools.tab.compress': 'Compress',
   'tools.tab.merge': 'Merge',
   'tools.tab.split': 'Split',
   'tools.tab.pages': 'Page Manager',
@@ -328,6 +335,7 @@ const hi: Dict = {
   'nav.privacy': 'प्राइवेसी',
   'nav.faq': 'सवाल-जवाब',
   'nav.brand': 'PDFFit होम',
+  'nav.menu': 'मेन्यू',
 
   'privacy.badge': 'आपकी फ़ाइलें कभी डिवाइस से बाहर नहीं जातीं',
   'lang.label': 'भाषा',
@@ -500,6 +508,11 @@ const hi: Dict = {
   'about.step3.desc':
     'हर प्रयास मापा जाता है। रिज़ॉल्यूशन और क्वालिटी तब तक बदली जाती है जब तक लक्ष्य पूरा हो या सबसे छोटा वर्ज़न मिल जाए।',
   'about.cta': 'PDF कम्प्रेस करें',
+  'about.creator.title': 'निर्माता',
+  'about.creator.role': 'डिज़ाइनर और डेवलपर',
+  'about.creator.bio':
+    'मैंने PDFFit बनाया ताकि रोज़मर्रा का PDF काम तेज़, निजी और मुफ़्त हो — कोई अपलोड नहीं, कोई अकाउंट नहीं, कोई सीमा नहीं।',
+  'footer.creator': 'Saif Ahmad द्वारा बनाया गया',
 
   'privacy.eyebrow': 'प्राइवेसी',
   'privacy.heading': 'आपकी फ़ाइलें आपकी ही रहती हैं',
@@ -545,6 +558,7 @@ const hi: Dict = {
   'batch.zipEmpty': 'अभी कोई कम्प्रेस्ड फ़ाइल नहीं।',
 
   'nav.tools': 'टूल्स',
+  'tools.tab.compress': 'कंप्रेस',
   'tools.tab.merge': 'मर्ज',
   'tools.tab.split': 'स्प्लिट',
   'tools.tab.pages': 'पेज मैनेजर',
@@ -615,6 +629,7 @@ const es: Dict = {
   'nav.privacy': 'Privacidad',
   'nav.faq': 'FAQ',
   'nav.brand': 'Inicio de PDFFit',
+  'nav.menu': 'Menú',
 
   'privacy.badge': 'Tus archivos nunca salen de tu dispositivo',
   'lang.label': 'Idioma',
@@ -789,6 +804,11 @@ const es: Dict = {
   'about.step3.desc':
     'Cada intento se mide. La resolución y la calidad se ajustan hasta alcanzar tu objetivo o encontrar la versión más pequeña.',
   'about.cta': 'Comprimir un PDF',
+  'about.creator.title': 'Creador',
+  'about.creator.role': 'Diseñador y desarrollador',
+  'about.creator.bio':
+    'Creé PDFFit para que el trabajo diario con PDF sea rápido, privado y gratis: sin subidas, sin cuentas y sin límites.',
+  'footer.creator': 'Creado por Saif Ahmad',
 
   'privacy.eyebrow': 'Privacidad',
   'privacy.heading': 'Tus archivos siguen siendo tuyos',
@@ -836,6 +856,7 @@ const es: Dict = {
   'batch.zipEmpty': 'Aún no hay archivos comprimidos.',
 
   'nav.tools': 'Herramientas',
+  'tools.tab.compress': 'Comprimir',
   'tools.tab.merge': 'Unir',
   'tools.tab.split': 'Dividir',
   'tools.tab.pages': 'Páginas',
@@ -870,6 +891,7 @@ const fr: Dict = {
   'nav.privacy': 'Confidentialité',
   'nav.faq': 'FAQ',
   'nav.brand': 'Accueil PDFFit',
+  'nav.menu': 'Menu',
 
   'privacy.badge': 'Vos fichiers ne quittent jamais votre appareil',
   'lang.label': 'Langue',
@@ -1045,6 +1067,11 @@ const fr: Dict = {
   'about.step3.desc':
     'Chaque essai est mesuré. La résolution et la qualité sont ajustées jusqu’à atteindre votre cible ou la plus petite version.',
   'about.cta': 'Compresser un PDF',
+  'about.creator.title': 'Créateur',
+  'about.creator.role': 'Designer et développeur',
+  'about.creator.bio':
+    "J'ai créé PDFFit pour rendre le travail quotidien sur les PDF rapide, privé et gratuit — sans envoi, sans compte et sans limite.",
+  'footer.creator': 'Créé par Saif Ahmad',
 
   'privacy.eyebrow': 'Confidentialité',
   'privacy.heading': 'Vos fichiers restent les vôtres',
@@ -1092,6 +1119,7 @@ const fr: Dict = {
   'batch.zipEmpty': 'Aucun fichier compressé pour l’instant.',
 
   'nav.tools': 'Outils',
+  'tools.tab.compress': 'Compresser',
   'tools.tab.merge': 'Fusionner',
   'tools.tab.split': 'Diviser',
   'tools.tab.pages': 'Pages',
@@ -1126,6 +1154,7 @@ const de: Dict = {
   'nav.privacy': 'Datenschutz',
   'nav.faq': 'FAQ',
   'nav.brand': 'PDFFit Startseite',
+  'nav.menu': 'Menü',
 
   'privacy.badge': 'Dateien verlassen nie dein Gerät',
   'lang.label': 'Sprache',
@@ -1301,6 +1330,11 @@ const de: Dict = {
   'about.step3.desc':
     'Jeder Durchlauf wird gemessen. Auflösung und Qualität werden angepasst, bis dein Ziel passt oder die kleinste Version gefunden ist.',
   'about.cta': 'PDF komprimieren',
+  'about.creator.title': 'Ersteller',
+  'about.creator.role': 'Designer und Entwickler',
+  'about.creator.bio':
+    'Ich habe PDFFit entwickelt, damit alltägliche PDF-Arbeit schnell, privat und kostenlos ist – ohne Uploads, ohne Konten, ohne Limits.',
+  'footer.creator': 'Erstellt von Saif Ahmad',
 
   'privacy.eyebrow': 'Datenschutz',
   'privacy.heading': 'Deine Dateien bleiben deine',
@@ -1348,6 +1382,7 @@ const de: Dict = {
   'batch.zipEmpty': 'Noch keine komprimierten Dateien.',
 
   'nav.tools': 'Werkzeuge',
+  'tools.tab.compress': 'Komprimieren',
   'tools.tab.merge': 'Zusammenführen',
   'tools.tab.split': 'Teilen',
   'tools.tab.pages': 'Seiten',
@@ -1382,6 +1417,7 @@ const pt: Dict = {
   'nav.privacy': 'Privacidade',
   'nav.faq': 'FAQ',
   'nav.brand': 'Início do PDFFit',
+  'nav.menu': 'Menu',
 
   'privacy.badge': 'Seus arquivos nunca saem do seu dispositivo',
   'lang.label': 'Idioma',
@@ -1557,6 +1593,11 @@ const pt: Dict = {
   'about.step3.desc':
     'Cada tentativa é medida. Resolução e qualidade são ajustadas até o alvo caber ou a menor versão ser encontrada.',
   'about.cta': 'Comprimir um PDF',
+  'about.creator.title': 'Criador',
+  'about.creator.role': 'Designer e desenvolvedor',
+  'about.creator.bio':
+    'Criei o PDFFit para tornar o trabalho diário com PDF rápido, privado e gratuito — sem uploads, sem contas e sem limites.',
+  'footer.creator': 'Criado por Saif Ahmad',
 
   'privacy.eyebrow': 'Privacidade',
   'privacy.heading': 'Seus arquivos continuam seus',
@@ -1604,6 +1645,7 @@ const pt: Dict = {
   'batch.zipEmpty': 'Ainda não há arquivos comprimidos.',
 
   'nav.tools': 'Ferramentas',
+  'tools.tab.compress': 'Compactar',
   'tools.tab.merge': 'Juntar',
   'tools.tab.split': 'Dividir',
   'tools.tab.pages': 'Páginas',
@@ -1638,6 +1680,7 @@ const ar: Dict = {
   'nav.privacy': 'الخصوصية',
   'nav.faq': 'الأسئلة الشائعة',
   'nav.brand': 'الصفحة الرئيسية لـ PDFFit',
+  'nav.menu': 'القائمة',
 
   'privacy.badge': 'ملفاتك لا تغادر جهازك أبدًا',
   'lang.label': 'اللغة',
@@ -1811,6 +1854,11 @@ const ar: Dict = {
   'about.step3.desc':
     'تُقاس كل محاولة. تُعدّل الدقة والجودة حتى يدخل الهدف أو تُوجد أصغر نسخة.',
   'about.cta': 'اضغط ملف PDF',
+  'about.creator.title': 'المُنشئ',
+  'about.creator.role': 'مصمم ومطوّر',
+  'about.creator.bio':
+    'أنشأت PDFFit ليكون العمل اليومي على ملفات PDF سريعًا وخاصًا ومجانيًا — بلا رفع، بلا حسابات، وبلا حدود.',
+  'footer.creator': 'أنشأه Saif Ahmad',
 
   'privacy.eyebrow': 'الخصوصية',
   'privacy.heading': 'ملفاتك تبقى لك',
@@ -1857,6 +1905,7 @@ const ar: Dict = {
   'batch.zipEmpty': 'لا توجد ملفات مضغوطة بعد.',
 
   'nav.tools': 'الأدوات',
+  'tools.tab.compress': 'ضغط',
   'tools.tab.merge': 'دمج',
   'tools.tab.split': 'تقسيم',
   'tools.tab.pages': 'إدارة الصفحات',
@@ -1891,6 +1940,7 @@ const zh: Dict = {
   'nav.privacy': '隐私',
   'nav.faq': '常见问题',
   'nav.brand': 'PDFFit 首页',
+  'nav.menu': '菜单',
 
   'privacy.badge': '文件绝不离开你的设备',
   'lang.label': '语言',
@@ -2057,6 +2107,11 @@ const zh: Dict = {
   'about.step3.desc':
     '每次尝试都会被测量。调整分辨率和质量，直到达到目标或找到最小版本。',
   'about.cta': '压缩一个 PDF',
+  'about.creator.title': '创作者',
+  'about.creator.role': '设计师与开发者',
+  'about.creator.bio':
+    '我开发了 PDFFit，让日常 PDF 处理快速、私密且免费——无需上传、无需账户、没有限制。',
+  'footer.creator': '由 Saif Ahmad 创建',
 
   'privacy.eyebrow': '隐私',
   'privacy.heading': '你的文件始终属于你',
@@ -2102,6 +2157,7 @@ const zh: Dict = {
   'batch.zipEmpty': '还没有压缩好的文件。',
 
   'nav.tools': '工具',
+  'tools.tab.compress': '压缩',
   'tools.tab.merge': '合并',
   'tools.tab.split': '拆分',
   'tools.tab.pages': '页面管理',

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pdffit-v1';
+const CACHE_NAME = 'pdffit-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',

@@ -1,13 +1,22 @@
 import './site';
-import * as pdfjs from 'pdfjs-dist';
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import { PDFDocument, degrees } from 'pdf-lib';
-import { compressPdf, LEVELS } from './compressor';
 import type { LevelId } from './compressor';
 import { onLanguageChange, t } from './i18n';
 
-pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+let pdfjsReady: Promise<typeof import('pdfjs-dist')> | null = null;
+
+// Load pdf.js and its worker only when a tool actually needs to read a PDF.
+function getPdfjs(): Promise<typeof import('pdfjs-dist')> {
+  if (!pdfjsReady) {
+    pdfjsReady = import('pdfjs-dist').then(async (pdfjs) => {
+      const workerUrl = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
+      pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+      return pdfjs;
+    });
+  }
+  return pdfjsReady;
+}
 
 const $ = <T extends HTMLElement>(id: string): T => {
   const element = document.getElementById(id);
@@ -127,10 +136,11 @@ document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
 
 // Tabs
-type Tool = 'merge' | 'split' | 'pages' | 'img2pdf' | 'pdf2img' | 'imgcompress';
-const TOOL_IDS: Tool[] = ['merge', 'split', 'pages', 'img2pdf', 'pdf2img', 'imgcompress'];
+type Tool = 'compress' | 'merge' | 'split' | 'pages' | 'img2pdf' | 'pdf2img' | 'imgcompress';
+const TOOL_IDS: Tool[] = ['compress', 'merge', 'split', 'pages', 'img2pdf', 'pdf2img', 'imgcompress'];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
+  compress: $('tool-compress'),
   merge: $('tool-merge'),
   split: $('tool-split'),
   pages: $('tool-pages'),
@@ -365,6 +375,7 @@ async function loadSplitFile(file: File) {
     return;
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
+  const pdfjs = await getPdfjs();
   const task = pdfjs.getDocument({ data: bytes.slice() });
   try {
     const doc = await task.promise;
@@ -770,6 +781,7 @@ async function runEstimate() {
       total += baseline;
     } else {
       pagesEstimate.textContent = `Estimating ${index + 1}/${pageEntries.length}…`;
+      const { LEVELS } = await import('./compressor');
       const settings = LEVELS[level];
       const rendered = await renderPageJpeg(
         doc,
@@ -797,6 +809,7 @@ async function loadPagesFile(file: File) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   pagesBytes = bytes;
   pagesFile = file;
+  const pdfjs = await getPdfjs();
   pagesTask = pdfjs.getDocument({ data: bytes.slice() });
   try {
     pagesDoc = await pagesTask.promise;
@@ -864,6 +877,7 @@ async function savePages() {
       } else {
         const doc = pagesDoc;
         if (!doc) throw new Error('PDF is no longer loaded');
+        const { LEVELS } = await import('./compressor');
         const settings = LEVELS[level];
         const rendered = await renderPageJpeg(
           doc,
@@ -1117,6 +1131,7 @@ async function compressImagePdf() {
   setStatus('imgpdf-compress-status', 'Compressing…');
   imgpdfCompressNote.textContent = '';
   try {
+    const { compressPdf } = await import('./compressor');
     const result = await compressPdf({ bytes: imagePdfOriginal, targetBytes: imageTargetBytes });
     imagePdfBytes = result.bytes;
     const before = formatBytes(imagePdfOriginal.length);
@@ -1246,6 +1261,7 @@ async function loadPdfImageFile(file: File) {
     return;
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
+  const pdfjs = await getPdfjs();
   const task = pdfjs.getDocument({ data: bytes.slice() });
   try {
     const doc = await task.promise;
@@ -1299,6 +1315,7 @@ async function exportPdfImages() {
   const mime = isPng ? 'image/png' : 'image/jpeg';
   const extension = isPng ? 'png' : 'jpg';
   const base = pdfImageFile.name.replace(/\.pdf$/i, '');
+  const pdfjs = await getPdfjs();
   const task = pdfjs.getDocument({ data: pdfImageBytes.slice() });
   try {
     const doc = await task.promise;

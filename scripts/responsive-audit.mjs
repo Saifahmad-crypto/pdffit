@@ -136,6 +136,58 @@ try {
   }
   await page.close();
 
+  // RTL layouts for the home page and tools page at mobile and desktop widths.
+  for (const [url, name] of [
+    ['/', 'home'],
+    ['/tools.html', 'tools'],
+  ]) {
+    const rtlPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await rtlPage.goto(`${base}${url}`, { waitUntil: 'networkidle' });
+    await rtlPage.locator('#lang-select').selectOption('ar');
+    await rtlPage.waitForTimeout(300);
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+      { width: 1440, height: 900 },
+    ]) {
+      await rtlPage.setViewportSize(viewport);
+      if (await inspect(rtlPage, `${name}-ar @ ${viewport.width}`)) problems++;
+    }
+    await rtlPage.close();
+  }
+
+  // Mobile hamburger navigation: opens, shows links, closes.
+  const navPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await navPage.goto(`${base}/`, { waitUntil: 'networkidle' });
+  const navToggle = navPage.locator('#nav-toggle');
+  if (await navToggle.isVisible()) {
+    console.log('ok mobile nav toggle visible');
+  } else {
+    console.log('PROBLEM mobile nav toggle hidden');
+    problems++;
+  }
+  await navToggle.click();
+  if (await navPage.locator('#site-nav.open').isVisible()) {
+    console.log('ok mobile nav opens');
+  } else {
+    console.log('PROBLEM mobile nav did not open');
+    problems++;
+  }
+  if (await navPage.locator('#site-nav .nav-link[href="./about.html"]').isVisible()) {
+    console.log('ok mobile nav links visible');
+  } else {
+    console.log('PROBLEM mobile nav links hidden');
+    problems++;
+  }
+  await navToggle.click();
+  if (!(await navPage.locator('#site-nav.open').isVisible())) {
+    console.log('ok mobile nav closes');
+  } else {
+    console.log('PROBLEM mobile nav did not close');
+    problems++;
+  }
+  await navPage.close();
+
   console.log(problems === 0 ? '\nNo responsive problems found.' : `\n${problems} problem(s) found.`);
 } finally {
   await browser.close();

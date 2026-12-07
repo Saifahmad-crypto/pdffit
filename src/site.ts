@@ -1,5 +1,13 @@
 import './styles.css';
-import { LANGUAGES, getLang, initI18n, onLanguageChange, setLang, t } from './i18n';
+import {
+  LANGUAGES,
+  applyTranslations,
+  getLang,
+  initI18n,
+  onLanguageChange,
+  setLang,
+  t,
+} from './i18n';
 import type { LangCode } from './i18n';
 
 function isDark(): boolean {
@@ -52,26 +60,37 @@ function setupLanguage(): void {
   });
 }
 
+function closeNavMenus(except?: HTMLElement): void {
+  for (const dropdown of document.querySelectorAll<HTMLElement>('.nav-dropdown')) {
+    if (dropdown === except) continue;
+    dropdown.querySelector('.nav-dropdown-menu')?.classList.remove('show');
+    dropdown.querySelector('.nav-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+  }
+}
+
 function setupDropdowns(): void {
   const dropdowns = Array.from(document.querySelectorAll<HTMLElement>('.nav-dropdown'));
   if (!dropdowns.length) return;
 
-  const closeAll = (except?: HTMLElement) => {
-    for (const dropdown of dropdowns) {
-      if (dropdown === except) continue;
-      dropdown.querySelector('.nav-dropdown-menu')?.classList.remove('show');
-      dropdown.querySelector('.nav-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
-    }
-  };
+  const closeAll = (except?: HTMLElement) => closeNavMenus(except);
 
   for (const dropdown of dropdowns) {
     const trigger = dropdown.querySelector<HTMLElement>('.nav-dropdown-trigger');
     const menu = dropdown.querySelector<HTMLElement>('.nav-dropdown-menu');
     if (!trigger || !menu) continue;
 
+    const items = () =>
+      Array.from(menu.querySelectorAll<HTMLElement>('.nav-dropdown-item'));
+
     const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
     let closeTimer: number | undefined;
     let openedByHover = false;
+
+    const openMenu = () => {
+      closeAll(dropdown);
+      menu.classList.add('show');
+      trigger.setAttribute('aria-expanded', 'true');
+    };
 
     trigger.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -84,6 +103,38 @@ function setupDropdowns(): void {
       closeAll(dropdown);
       menu.classList.toggle('show', willOpen);
       trigger.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    // Keyboard support: ArrowDown opens the menu and focuses the first item.
+    trigger.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
+      openMenu();
+      const list = items();
+      const target = event.key === 'ArrowDown' ? list[0] : list[list.length - 1];
+      target?.focus();
+    });
+
+    menu.addEventListener('keydown', (event) => {
+      const list = items();
+      const index = list.indexOf(document.activeElement as HTMLElement);
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        list[(index + 1) % list.length]?.focus();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        list[(index - 1 + list.length) % list.length]?.focus();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        list[0]?.focus();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        list[list.length - 1]?.focus();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        closeAll();
+        trigger.focus();
+      }
     });
 
     menu.addEventListener('click', (event) => {
@@ -99,9 +150,7 @@ function setupDropdowns(): void {
         window.clearTimeout(closeTimer);
         closeTimer = undefined;
       }
-      closeAll(dropdown);
-      menu.classList.add('show');
-      trigger.setAttribute('aria-expanded', 'true');
+      openMenu();
       openedByHover = true;
     });
 
@@ -128,6 +177,139 @@ function setupDropdowns(): void {
   });
 }
 
+function setupMobileNav(): void {
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('site-nav');
+  if (!toggle || !nav) return;
+
+  const setOpen = (open: boolean, restoreFocus = false) => {
+    nav.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (!open) {
+      closeNavMenus();
+      if (restoreFocus) toggle.focus();
+    }
+  };
+
+  toggle.addEventListener('click', () => {
+    setOpen(!nav.classList.contains('open'));
+  });
+
+  nav.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('a')) setOpen(false);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && nav.classList.contains('open')) {
+      event.preventDefault();
+      setOpen(false, true);
+    }
+  });
+
+  const desktop = window.matchMedia('(min-width: 721px)');
+  desktop.addEventListener('change', (event) => {
+    if (event.matches) setOpen(false);
+  });
+}
+
+function setupShortcuts(): void {
+  // The home page ships its own dialog and wires it from main.ts.
+  if (document.getElementById('shortcut-backdrop')) return;
+  const button = document.getElementById('shortcut-btn');
+  if (!button) return;
+
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    `
+    <div class="shortcut-backdrop hidden" id="shortcut-backdrop">
+      <div class="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title">
+        <div class="shortcut-head">
+          <h2 id="shortcut-title" data-i18n="shortcuts.title">Keyboard shortcuts</h2>
+          <button class="icon-btn" id="shortcut-close" type="button" aria-label="Close" data-i18n-attr="aria-label:shortcuts.closeAria">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+          </button>
+        </div>
+        <dl class="shortcut-list">
+          <div class="shortcut-row">
+            <dt class="shortcut-keys"><kbd data-mod-key>Ctrl</kbd><kbd>O</kbd></dt>
+            <dd data-i18n="shortcuts.open">Open a file</dd>
+          </div>
+          <div class="shortcut-row">
+            <dt class="shortcut-keys"><kbd data-mod-key>Ctrl</kbd><kbd>Enter</kbd></dt>
+            <dd data-i18n="shortcuts.compress">Compress</dd>
+          </div>
+          <div class="shortcut-row">
+            <dt class="shortcut-keys"><kbd data-mod-key>Ctrl</kbd><kbd>S</kbd></dt>
+            <dd data-i18n="shortcuts.download">Download result</dd>
+          </div>
+          <div class="shortcut-row">
+            <dt class="shortcut-keys"><kbd>←</kbd><kbd>→</kbd></dt>
+            <dd data-i18n="shortcuts.pages">Preview pages</dd>
+          </div>
+          <div class="shortcut-row">
+            <dt class="shortcut-keys"><kbd>Esc</kbd></dt>
+            <dd data-i18n="shortcuts.esc">Close or start over</dd>
+          </div>
+          <div class="shortcut-row">
+            <dt class="shortcut-keys"><kbd>?</kbd></dt>
+            <dd data-i18n="shortcuts.help">Show shortcuts</dd>
+          </div>
+        </dl>
+        <p class="shortcut-hint" data-i18n="shortcuts.hint">Press ? anytime</p>
+      </div>
+    </div>`,
+  );
+  applyTranslations(document);
+
+  const backdrop = document.getElementById('shortcut-backdrop') as HTMLElement;
+  const closeButton = document.getElementById('shortcut-close') as HTMLButtonElement;
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  document
+    .querySelectorAll<HTMLElement>('[data-mod-key]')
+    .forEach((element) => {
+      element.textContent = isMac ? '⌘' : 'Ctrl';
+    });
+
+  const isOpen = () => !backdrop.classList.contains('hidden');
+  const open = () => {
+    backdrop.classList.remove('hidden');
+    document.body.classList.add('has-dialog');
+    closeButton.focus();
+  };
+  const close = (restoreFocus = true) => {
+    if (!isOpen()) return;
+    backdrop.classList.add('hidden');
+    document.body.classList.remove('has-dialog');
+    if (restoreFocus) button.focus();
+  };
+
+  button.addEventListener('click', open);
+  closeButton.addEventListener('click', () => close());
+  backdrop.addEventListener('click', (event) => {
+    if (event.target === backdrop) close();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const target = event.target as HTMLElement;
+    const typing = target.matches('input, select, textarea') || target.isContentEditable;
+    if (event.key === 'Escape' && isOpen()) {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (
+      !typing &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      (event.key === '?' || (event.key === '/' && event.shiftKey))
+    ) {
+      event.preventDefault();
+      if (isOpen()) close(false);
+      else open();
+    }
+  });
+}
+
 function updateTitle(): void {
   const page = document.body.dataset.page ?? 'home';
   document.title = t(`meta.${page}.title`);
@@ -148,5 +330,7 @@ updateTitle();
 setupTheme();
 setupLanguage();
 setupDropdowns();
+setupMobileNav();
+setupShortcuts();
 registerServiceWorker();
 onLanguageChange(updateTitle);

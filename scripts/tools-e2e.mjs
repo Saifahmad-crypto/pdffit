@@ -48,7 +48,7 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check((await page.locator('.tool-panel').count()) === 6, 'six tool panels visible');
+  check((await page.locator('.tool-panel').count()) === 7, 'seven tool panels visible');
 
   // 1. Merge PDFs
   await page.setInputFiles('#merge-input', [
@@ -105,6 +105,23 @@ try {
   await page.locator('#imgc-btn').click();
   await page.locator('#imgc-preview:not(.hidden)').waitFor({ timeout: 30000 });
   check(await page.locator('#imgc-compressed').isVisible(), 'image compressor produced preview');
+
+  await page.locator('#tab-compress').click();
+  check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');
+  check(
+    (await page.locator('#tool-compress a.btn').getAttribute('href')) === './',
+    'compress panel links to the home compressor',
+  );
+
+  check((await page.locator('.footer-nav a').count()) === 4, 'footer has four navigation links');
+
+  await page.locator('#shortcut-btn').click();
+  check(await page.locator('#shortcut-backdrop:not(.hidden)').isVisible(), 'shortcuts dialog opens on tools page');
+  await page.keyboard.press('Escape');
+  check(
+    !(await page.locator('#shortcut-backdrop:not(.hidden)').isVisible()),
+    'shortcuts dialog closes with Escape',
+  );
 
   await page.screenshot({ path: path.join(root, 'scripts', 'screenshots', '07-tools.png'), fullPage: true });
   check(consoleErrors.length === 0, `no console errors (${consoleErrors.join('; ')})`);

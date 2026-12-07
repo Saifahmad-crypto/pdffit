@@ -60,6 +60,37 @@ await page.setViewportSize({ width: 390, height: 844 });
 await page.waitForTimeout(500);
 await page.screenshot({ path: path.join(outDir, 'v-mobile.png') });
 
+// Full-page visual regression snapshots for every page.
+const pagesPage = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
+for (const [url, name] of [
+  ['/', 'home'],
+  ['/tools.html', 'tools'],
+  ['/about.html', 'about'],
+  ['/faq.html', 'faq'],
+  ['/privacy.html', 'privacy'],
+]) {
+  await pagesPage.goto(`http://localhost:4175${url}`, { waitUntil: 'networkidle' });
+  await pagesPage.evaluate(() => {
+    document.documentElement.dataset.theme = 'light';
+    try {
+      localStorage.setItem('pdffit-theme', 'light');
+      localStorage.setItem('pdffit-lang', 'en');
+    } catch {
+      // Storage is optional for screenshots.
+    }
+  });
+  await pagesPage.waitForTimeout(300);
+  await pagesPage.screenshot({ path: path.join(outDir, `page-${name}.png`) });
+}
+
+// Mobile navigation open state.
+await pagesPage.setViewportSize({ width: 390, height: 844 });
+await pagesPage.goto('http://localhost:4175/', { waitUntil: 'networkidle' });
+await pagesPage.locator('#nav-toggle').click();
+await pagesPage.waitForTimeout(250);
+await pagesPage.screenshot({ path: path.join(outDir, 'page-home-menu.png') });
+await pagesPage.close();
+
 await browser.close();
 server.close();
 console.log('done');
