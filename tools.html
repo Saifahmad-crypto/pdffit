@@ -70,6 +70,9 @@
             <button class="tool-tab" id="tab-unlock" type="button" role="tab" aria-selected="false" aria-controls="tool-unlock" data-tool="unlock" data-i18n="tools.tab.unlock">Unlock</button>
             <button class="tool-tab" id="tab-watermark" type="button" role="tab" aria-selected="false" aria-controls="tool-watermark" data-tool="watermark" data-i18n="tools.tab.watermark">Watermark</button>
             <button class="tool-tab" id="tab-sign" type="button" role="tab" aria-selected="false" aria-controls="tool-sign" data-tool="sign" data-i18n="tools.tab.sign">Sign</button>
+            <button class="tool-tab" id="tab-edit" type="button" role="tab" aria-selected="false" aria-controls="tool-edit" data-tool="edit" data-i18n="tools.tab.edit">Edit PDF</button>
+            <button class="tool-tab" id="tab-comparepdfs" type="button" role="tab" aria-selected="false" aria-controls="tool-comparepdfs" data-tool="comparepdfs" data-i18n="tools.tab.comparepdfs">Compare PDFs</button>
+            <button class="tool-tab" id="tab-text2pdf" type="button" role="tab" aria-selected="false" aria-controls="tool-text2pdf" data-tool="text2pdf" data-i18n="tools.tab.text2pdf">Text to PDF</button>
           </div>
 
           <div class="tool-panel hidden" id="tool-compress" role="tabpanel" aria-labelledby="tab-compress">
@@ -1001,6 +1004,141 @@
               <div class="tool-result hidden" id="sign-result">
                 <span id="sign-result-info"></span>
                 <button class="btn ghost small" id="sign-download" type="button" data-i18n="btn.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-edit" role="tabpanel" aria-labelledby="tab-edit">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2 data-i18n="tools.edit.title">Edit PDF</h2>
+                <p data-i18n="tools.edit.desc">Click on any page to add text, highlights, or black redaction boxes.</p>
+              </div>
+              <div class="tool-drop" id="edit-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="edit-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="edit-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="edit-file-name"></span>
+                <span class="merge-size" id="edit-file-pages"></span>
+                <button class="icon-btn" id="edit-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="edit-workspace hidden" id="edit-workspace">
+                <div class="option-grid">
+                  <label class="tool-field">
+                    <span>Tool</span>
+                    <select class="tool-input" id="edit-mode">
+                      <option value="text">Add text</option>
+                      <option value="highlight">Highlight</option>
+                      <option value="redact">Redact box</option>
+                    </select>
+                  </label>
+                  <label class="tool-field">
+                    <span>Text</span>
+                    <input class="tool-input" id="edit-text" type="text" placeholder="Type text, then click page" />
+                  </label>
+                  <label class="tool-field">
+                    <span>Size</span>
+                    <input class="tool-input" id="edit-size" type="number" min="8" max="48" value="14" />
+                  </label>
+                  <label class="tool-field">
+                    <span>Page</span>
+                    <input class="tool-input" id="edit-page" type="number" min="1" value="1" />
+                  </label>
+                </div>
+                <div class="edit-canvas-wrap">
+                  <canvas id="edit-canvas" class="edit-canvas"></canvas>
+                </div>
+              </div>
+              <div class="tool-actions">
+                <button class="btn ghost small" id="edit-undo" type="button" disabled>Undo</button>
+                <button class="btn primary" id="edit-btn" type="button" disabled data-i18n="tools.edit.btn">Save PDF</button>
+                <span class="tool-status" id="edit-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="edit-error" role="alert"></div>
+              <div class="tool-result hidden" id="edit-result">
+                <span id="edit-result-info"></span>
+                <button class="btn ghost small" id="edit-download" type="button" data-i18n="btn.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-comparepdfs" role="tabpanel" aria-labelledby="tab-comparepdfs">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2 data-i18n="tools.comparepdfs.title">Compare PDFs</h2>
+                <p data-i18n="tools.comparepdfs.desc">Upload two PDFs to compare pages side-by-side and spot visual differences.</p>
+              </div>
+              <div class="option-grid">
+                <div>
+                  <div class="tool-drop" id="cmp-drop-a" tabindex="0" role="button" aria-label="Add first PDF">
+                    <input id="cmp-input-a" type="file" accept="application/pdf,.pdf" hidden />
+                    <span id="cmp-name-a">Drop first PDF (A)</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="tool-drop" id="cmp-drop-b" tabindex="0" role="button" aria-label="Add second PDF">
+                    <input id="cmp-input-b" type="file" accept="application/pdf,.pdf" hidden />
+                    <span id="cmp-name-b">Drop second PDF (B)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="error hidden" id="cmp-error" role="alert"></div>
+              <div class="cmp-view hidden" id="cmp-view">
+                <div class="cmp-bar">
+                  <label class="tool-field inline">
+                    <span>Page</span>
+                    <input class="tool-input" id="cmp-page" type="number" min="1" value="1" />
+                  </label>
+                  <span class="tool-status" id="cmp-diff-info" role="status"></span>
+                </div>
+                <div class="cmp-grid">
+                  <canvas id="cmp-canvas-a" class="cmp-canvas"></canvas>
+                  <canvas id="cmp-canvas-b" class="cmp-canvas"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-text2pdf" role="tabpanel" aria-labelledby="tab-text2pdf">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2 data-i18n="tools.text2pdf.title">Text / Markdown to PDF</h2>
+                <p data-i18n="tools.text2pdf.desc">Paste text or Markdown (or upload a .txt / .md file) and export a clean PDF.</p>
+              </div>
+              <div class="tool-actions" style="margin-top: 0; margin-bottom: 10px;">
+                <label class="btn ghost small" for="text2pdf-file">Upload .txt / .md</label>
+                <input id="text2pdf-file" type="file" accept=".txt,.md,text/plain,text/markdown" hidden />
+              </div>
+              <textarea class="tool-input text2pdf-area" id="text2pdf-input" rows="8" placeholder="# Heading&#10;&#10;Write or paste your text here…"></textarea>
+              <div class="option-grid">
+                <label class="tool-field">
+                  <span>Page size</span>
+                  <select class="tool-input" id="text2pdf-page-size">
+                    <option value="a4">A4</option>
+                    <option value="letter">US Letter</option>
+                  </select>
+                </label>
+                <label class="tool-field">
+                  <span>Font size</span>
+                  <input class="tool-input" id="text2pdf-font-size" type="number" min="9" max="20" value="12" />
+                </label>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="text2pdf-btn" type="button" data-i18n="tools.text2pdf.btn">Create PDF</button>
+                <span class="tool-status" id="text2pdf-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="text2pdf-error" role="alert"></div>
+              <div class="tool-result hidden" id="text2pdf-result">
+                <span id="text2pdf-result-info"></span>
+                <button class="btn ghost small" id="text2pdf-download" type="button" data-i18n="btn.download">Download PDF</button>
               </div>
             </div>
           </div>

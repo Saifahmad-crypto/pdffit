@@ -2817,6 +2817,10 @@ button:disabled {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
+.tool-grid .tool-card.hidden {
+  display: none;
+}
+
 .tool-grid .tool-card:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
@@ -3648,4 +3652,104 @@ body.has-dialog {
   object-fit: cover;
   border-radius: 6px;
   display: block;
+}
+
+.home-tool-filters {
+  margin-bottom: 16px;
+}
+
+.tool-card[data-category="optimize"] .tool-card-icon {
+  color: #16a34a;
+  background: rgba(22, 163, 74, 0.1);
+  border-color: rgba(22, 163, 74, 0.22);
+}
+
+.tool-card[data-category="organize"] .tool-card-icon {
+  color: #ea580c;
+  background: rgba(234, 88, 12, 0.1);
+  border-color: rgba(234, 88, 12, 0.22);
+}
+
+.tool-card[data-category="convert"] .tool-card-icon {
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.1);
+  border-color: rgba(37, 99, 235, 0.22);
+}
+
+.tool-card[data-category="edit"] .tool-card-icon {
+  color: #9333ea;
+  background: rgba(147, 51, 234, 0.1);
+  border-color: rgba(147, 51, 234, 0.22);
+}
+
+.tool-card[data-category="security"] .tool-card-icon {
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.22);
+}
+
+[data-theme="dark"] .tool-card[data-category="optimize"] .tool-card-icon {
+  color: #4ade80;
+}
+[data-theme="dark"] .tool-card[data-category="organize"] .tool-card-icon {
+  color: #fb923c;
+}
+[data-theme="dark"] .tool-card[data-category="convert"] .tool-card-icon {
+  color: #60a5fa;
+}
+[data-theme="dark"] .tool-card[data-category="edit"] .tool-card-icon {
+  color: #c084fc;
+}
+[data-theme="dark"] .tool-card[data-category="security"] .tool-card-icon {
+  color: #f87171;
+}
+
+.edit-canvas-wrap {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--stage-bg);
+  overflow: auto;
+  text-align: center;
+}
+
+.edit-canvas {
+  max-width: 100%;
+  border-radius: 6px;
+  box-shadow: var(--shadow-sm);
+  cursor: crosshair;
+}
+
+.cmp-view {
+  margin-top: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.cmp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cmp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.cmp-canvas {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.text2pdf-area {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  line-height: 1.5;
+  resize: vertical;
 }

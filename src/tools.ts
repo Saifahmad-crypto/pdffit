@@ -18,6 +18,9 @@ import { setupProtect } from './tools/protect';
 import { setupUnlock } from './tools/unlock';
 import { setupWatermark } from './tools/watermark';
 import { setupSign } from './tools/sign';
+import { setupEditPdf } from './tools/editpdf';
+import { setupComparePdfs } from './tools/comparepdfs';
+import { setupTextToPdf } from './tools/text2pdf';
 
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
@@ -42,7 +45,10 @@ type Tool =
   | 'protect'
   | 'unlock'
   | 'watermark'
-  | 'sign';
+  | 'sign'
+  | 'edit'
+  | 'comparepdfs'
+  | 'text2pdf';
 const TOOL_IDS: Tool[] = [
   'compress',
   'merge',
@@ -63,6 +69,9 @@ const TOOL_IDS: Tool[] = [
   'unlock',
   'watermark',
   'sign',
+  'edit',
+  'comparepdfs',
+  'text2pdf',
 ];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
@@ -85,6 +94,9 @@ const panels: Record<Tool, HTMLElement> = {
   unlock: $('tool-unlock'),
   watermark: $('tool-watermark'),
   sign: $('tool-sign'),
+  edit: $('tool-edit'),
+  comparepdfs: $('tool-comparepdfs'),
+  text2pdf: $('tool-text2pdf'),
 };
 
 function selectTool(tool: Tool, updateHash = true) {
@@ -174,6 +186,9 @@ setupProtect();
 setupUnlock();
 setupWatermark();
 setupSign();
+setupEditPdf();
+setupComparePdfs();
+setupTextToPdf();
 
 // ---------------------------------------------------------------------------
 // Paste from the clipboard into the active tool

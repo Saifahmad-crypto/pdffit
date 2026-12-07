@@ -411,6 +411,17 @@ const hi: Dict = {
   'tools.sign.position': 'स्थान',
   'tools.sign.width': 'चौड़ाई (mm)',
   'tools.sign.btn': 'PDF साइन करें',
+  'tools.tab.edit': 'PDF एडिट करें',
+  'tools.tab.comparepdfs': 'PDF तुलना',
+  'tools.tab.text2pdf': 'टेक्स्ट से PDF',
+  'tools.edit.title': 'PDF एडिट करें',
+  'tools.edit.desc': 'किसी भी पेज पर क्लिक करके टेक्स्ट, हाइलाइट या ब्लैक रेडैक्शन बॉक्स जोड़ें।',
+  'tools.edit.btn': 'PDF सेव करें',
+  'tools.comparepdfs.title': 'दो PDF की तुलना करें',
+  'tools.comparepdfs.desc': 'दो PDF अपलोड करें और पेजों की साइड-बाय-साइड तुलना करें।',
+  'tools.text2pdf.title': 'टेक्स्ट / मार्कडाउन से PDF',
+  'tools.text2pdf.desc': 'टेक्स्ट या मार्कडाउन पेस्ट करें (या .txt/.md अपलोड करें) और साफ़ PDF बनाएँ।',
+  'tools.text2pdf.btn': 'PDF बनाएँ',
 };
 
 export default hi;

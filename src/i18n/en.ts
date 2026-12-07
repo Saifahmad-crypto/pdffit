@@ -410,6 +410,17 @@ const en: Dict = {
   'tools.sign.position': 'Position',
   'tools.sign.width': 'Width (mm)',
   'tools.sign.btn': 'Sign PDF',
+  'tools.tab.edit': 'Edit PDF',
+  'tools.tab.comparepdfs': 'Compare PDFs',
+  'tools.tab.text2pdf': 'Text to PDF',
+  'tools.edit.title': 'Edit PDF',
+  'tools.edit.desc': 'Click on any page to add text, highlights, or black redaction boxes.',
+  'tools.edit.btn': 'Save PDF',
+  'tools.comparepdfs.title': 'Compare PDFs',
+  'tools.comparepdfs.desc': 'Upload two PDFs to compare pages side-by-side and spot visual differences.',
+  'tools.text2pdf.title': 'Text / Markdown to PDF',
+  'tools.text2pdf.desc': 'Paste text or Markdown (or upload a .txt / .md file) and export a clean PDF.',
+  'tools.text2pdf.btn': 'Create PDF',
 };
 
 export default en;

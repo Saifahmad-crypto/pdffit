@@ -48,7 +48,7 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check((await page.locator('.tool-panel').count()) === 19, 'nineteen tool panels render');
+  check((await page.locator('.tool-panel').count()) === 22, 'twenty-two tool panels render');
 
   // 1. Merge PDFs
   await page.setInputFiles('#merge-input', [
@@ -150,6 +150,31 @@ try {
   await page.locator('#sign-btn').click();
   await page.locator('#sign-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#sign-download').isVisible(), 'sign PDF placed signature');
+
+  // 10. Edit PDF
+  await page.locator('#tab-edit').click();
+  await page.setInputFiles('#edit-input', path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#edit-workspace:not(.hidden)').waitFor({ timeout: 20000 });
+  await page.fill('#edit-text', 'Approved');
+  await page.locator('#edit-canvas').click({ position: { x: 100, y: 100 } });
+  await page.locator('#edit-btn').click();
+  await page.locator('#edit-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#edit-download').isVisible(), 'edit PDF saved annotation');
+
+  // 11. Compare PDFs
+  await page.locator('#tab-comparepdfs').click();
+  await page.setInputFiles('#cmp-input-a', path.join(fixtures, 'small-text.pdf'));
+  await page.setInputFiles('#cmp-input-b', path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#cmp-view:not(.hidden)').waitFor({ timeout: 20000 });
+  const cmpText = (await page.locator('#cmp-diff-info').textContent()) ?? '';
+  check(cmpText.includes('Identical'), `compare PDFs detected layout (${cmpText})`);
+
+  // 12. Text / Markdown to PDF
+  await page.locator('#tab-text2pdf').click();
+  await page.fill('#text2pdf-input', '# Hello PDFFit\n\nThis is a client-side PDF.');
+  await page.locator('#text2pdf-btn').click();
+  await page.locator('#text2pdf-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#text2pdf-download').isVisible(), 'text to PDF created PDF');
 
   await page.locator('#tab-compress').click();
   check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');

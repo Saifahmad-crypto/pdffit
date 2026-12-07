@@ -57,6 +57,11 @@ try {
   await page.screenshot({ path: path.join(outDir, '01-hero.png'), fullPage: true });
   check(await page.locator('h1').isVisible(), 'hero renders');
 
+  await page.locator('#home-tool-filters button[data-cat="security"]').click();
+  const visibleSec = await page.locator('#home-tools .tool-card:not(.hidden)').count();
+  check(visibleSec === 2, `home category filter shows security tools (${visibleSec})`);
+  await page.locator('#home-tool-filters button[data-cat="all"]').click();
+
   // Slow the CPU down slightly so the skeleton state is observable while pdf.js renders.
   const client = await page.context().newCDPSession(page);
   await client.send('Emulation.setCPUThrottlingRate', { rate: 10 });

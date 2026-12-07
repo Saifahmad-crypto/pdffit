@@ -92,56 +92,7 @@ function bumpLocalStats() {
   try {
     const count = Number(localStorage.getItem('pdffit-count') || '0') + 1;
     localStorage.setItem('pdffit-count', String(count));
-    sampleBtn?.addEventListener('click', async () => {
-  if (state.busy) return;
-  sampleBtn.disabled = true;
-  try {
-    const { PDFDocument, StandardFonts, rgb } = await import('@cantoo/pdf-lib');
-    const doc = await PDFDocument.create();
-    const font = await doc.embedFont(StandardFonts.Helvetica);
-
-    const canvas = document.createElement('canvas');
-    canvas.width = 960;
-    canvas.height = 540;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      const grad = ctx.createLinearGradient(0, 0, 960, 540);
-      grad.addColorStop(0, '#1e293b');
-      grad.addColorStop(1, '#3b82f6');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 960, 540);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 42px sans-serif';
-      ctx.fillText('PDFFit Sample Document', 56, 120);
-      ctx.font = '24px sans-serif';
-      ctx.fillText('Client-side compression preview with embedded image & text.', 56, 172);
-    }
-    const jpgBytes = await new Promise<Uint8Array>((resolve) =>
-      canvas.toBlob(
-        async (blob) => resolve(new Uint8Array(await (blob ?? new Blob()).arrayBuffer())),
-        'image/jpeg',
-        0.95,
-      ),
-    );
-    const img = await doc.embedJpg(jpgBytes);
-    for (let i = 1; i <= 2; i++) {
-      const page = doc.addPage([595, 842]);
-      page.drawText(`PDFFit Sample PDF — Page ${i}`, { x: 48, y: 780, size: 18, font, color: rgb(0.1, 0.1, 0.1) });
-      page.drawText(
-        'This sample PDF combines selectable text and an embedded high-resolution image.',
-        { x: 48, y: 748, size: 11, font, color: rgb(0.3, 0.3, 0.3) },
-      );
-      page.drawImage(img, { x: 48, y: 420, width: 499, height: 280 });
-    }
-    const bytes = await doc.save();
-    const sampleFile = new File([bytes as BlobPart], 'pdffit-sample.pdf', { type: 'application/pdf' });
-    await handleFiles([sampleFile]);
-  } finally {
-    sampleBtn.disabled = false;
-  }
-});
-
-renderLocalStats();
+    renderLocalStats();
   } catch {
     // Storage unavailable.
   }
@@ -1400,6 +1351,18 @@ onLanguageChange(() => {
 compressLabel.textContent = t('btn.compress');
 renderFileSub();
 selectTarget(targetChips.querySelector<HTMLButtonElement>('.chip.active'));
+
+const homeToolFilters = document.getElementById('home-tool-filters');
+homeToolFilters?.addEventListener('click', (event) => {
+  const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
+  if (!chip) return;
+  const cat = chip.dataset.cat ?? 'all';
+  homeToolFilters.querySelectorAll('.chip').forEach((node) => node.classList.remove('active'));
+  chip.classList.add('active');
+  document.querySelectorAll<HTMLElement>('#home-tools .tool-card').forEach((card) => {
+    card.classList.toggle('hidden', cat !== 'all' && card.dataset.category !== cat);
+  });
+});
 
 // Web Share Target handoff: the service worker stored the shared file in a cache.
 async function loadSharedTarget(): Promise<void> {
