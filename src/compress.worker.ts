@@ -33,8 +33,8 @@ scope.onmessage = async (event) => {
       ...request,
       onProgress: (update) => scope.postMessage({ channel: 'pdffit', id, type: 'progress', update }),
     });
-    // Copy so the whole backing buffer can be transferred safely.
-    const bytes = result.bytes.slice();
+    // Transfer the result buffer instead of cloning it back to the main thread.
+    const bytes = result.bytes;
     scope.postMessage(
       {
         channel: 'pdffit',

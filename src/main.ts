@@ -148,6 +148,15 @@ let cancelled = false;
 let lastError: Message | null = null;
 let lastHeroError: Message | null = null;
 
+// The worker takes ownership of the request buffer (transferable), so the
+// original bytes can be detached after a run. Re-read the file when needed.
+async function sourceBytes(): Promise<Uint8Array | null> {
+  if (state.bytes && state.bytes.byteLength > 0) return state.bytes;
+  if (!state.file) return null;
+  state.bytes = new Uint8Array(await state.file.arrayBuffer());
+  return state.bytes;
+}
+
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) {
@@ -734,11 +743,13 @@ async function downloadZip() {
 }
 
 async function runCompression() {
-  if (!state.bytes || !state.file || state.busy) return;
+  if (!state.file || state.busy) return;
   if (state.mode === 'target' && state.targetBytes <= 0) {
     showError({ key: 'note.invalidTarget' });
     return;
   }
+  const bytes = await sourceBytes();
+  if (!bytes) return;
   clearError();
   resetResult();
   cancelled = false;
@@ -747,7 +758,7 @@ async function runCompression() {
 
   const job = runCompressionJob(
     {
-      bytes: state.bytes,
+      bytes,
       targetBytes: state.mode === 'target' ? activeTarget() : undefined,
       level: state.mode === 'level' ? state.level : undefined,
       colorMode: state.colorMode,

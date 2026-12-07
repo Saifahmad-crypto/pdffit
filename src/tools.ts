@@ -1,8 +1,17 @@
 import './site';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
-import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
 import type { LevelId } from './compressor';
 import { onLanguageChange, t } from './i18n';
+
+type PdfLib = typeof import('@cantoo/pdf-lib');
+let pdfLibReady: Promise<PdfLib> | null = null;
+
+// pdf-lib is only needed once a tool reads or writes a PDF. Loading it on
+// demand keeps the tools page shell light.
+function getPdfLib(): Promise<PdfLib> {
+  pdfLibReady ??= import('@cantoo/pdf-lib');
+  return pdfLibReady;
+}
 
 let pdfjsReady: Promise<typeof import('pdfjs-dist')> | null = null;
 
@@ -363,6 +372,7 @@ async function mergePdfs() {
   mergeBtn.disabled = true;
   setStatus('merge-status', 'Merging…');
   try {
+    const { PDFDocument } = await getPdfLib();
     const output = await PDFDocument.create();
     let pageCount = 0;
     for (const { file } of mergeFiles) {
@@ -525,6 +535,7 @@ async function splitPdf() {
   splitBtn.disabled = true;
   setStatus('split-status', 'Splitting…');
   try {
+    const { PDFDocument } = await getPdfLib();
     const source = await PDFDocument.load(splitBytes);
     const base = splitFile.name.replace(/\.pdf$/i, '');
     const parts: SplitPart[] = [];
@@ -1010,6 +1021,7 @@ async function savePages() {
   const useLevels = advancedToggle.checked;
   const fallback = currentDefaultLevel();
   try {
+    const { PDFDocument, degrees } = await getPdfLib();
     const source = await PDFDocument.load(pagesBytes);
     const output = await PDFDocument.create();
     for (const [index, entry] of pageEntries.entries()) {
@@ -1229,6 +1241,7 @@ async function createImagePdf() {
   imgpdfBtn.disabled = true;
   setStatus('imgpdf-status', 'Building PDF…');
   try {
+    const { PDFDocument } = await getPdfLib();
     const doc = await PDFDocument.create();
     const marginPt = Math.max(0, Number(imgpdfMargin.value) || 0) * (72 / 25.4);
     for (const item of imageItems) {
@@ -2000,6 +2013,7 @@ function setupSinglePdf(
 }
 
 async function loadPdf(bytes: Uint8Array) {
+  const { PDFDocument } = await getPdfLib();
   return PDFDocument.load(bytes, { ignoreEncryption: true });
 }
 
@@ -2028,6 +2042,7 @@ const rotateState = setupSinglePdf('rotate');
       setStatus('rotate-status', 'Rotating…');
       try {
         const doc = await loadPdf(rotateState.bytes);
+        const { degrees } = await getPdfLib();
         let indices: number[] | null;
         if (scope.value === 'range') {
           const parsed = parseRanges(range.value, rotateState.pages);
@@ -2079,6 +2094,7 @@ const extractState = setupSinglePdf('extract');
       setStatus('extract-status', 'Extracting…');
       try {
         const source = await loadPdf(extractState.bytes);
+        const { PDFDocument } = await getPdfLib();
         const outputDoc = await PDFDocument.create();
         const indices = expandRanges(parsed).filter((index) => index >= 0 && index < source.getPageCount());
         const copied = await outputDoc.copyPages(source, indices);
@@ -2120,6 +2136,7 @@ const headerFooterState = setupSinglePdf('headerfooter');
       setStatus('headerfooter-status', 'Drawing…');
       try {
         const doc = await loadPdf(headerFooterState.bytes);
+        const { StandardFonts, rgb } = await getPdfLib();
         const font = await doc.embedFont(StandardFonts.Helvetica);
         const total = doc.getPageCount();
         doc.getPages().forEach((page, index) => {
@@ -2246,6 +2263,7 @@ const nupState = setupSinglePdf('nup');
       setStatus('nup-status', 'Building sheets…');
       try {
         const source = await loadPdf(nupState.bytes);
+        const { PDFDocument } = await getPdfLib();
         const pages = source.getPages();
         const outputDoc = await PDFDocument.create();
         const count = Number(per.value);
@@ -2591,7 +2609,7 @@ const protectState = setupSinglePdf('protect');
       }
       setStatus('protect-status', 'Encrypting…');
       try {
-        const { PDFDocument: SecurePDFDocument } = await import('@cantoo/pdf-lib');
+        const { PDFDocument: SecurePDFDocument } = await getPdfLib();
         const doc = await SecurePDFDocument.load(protectState.bytes);
         doc.encrypt({
           userPassword: password,

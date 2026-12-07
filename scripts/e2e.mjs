@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core';
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';

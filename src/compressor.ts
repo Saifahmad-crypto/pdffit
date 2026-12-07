@@ -1,4 +1,4 @@
-import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from '@cantoo/pdf-lib';
 import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
@@ -218,6 +218,8 @@ class WorkerFilterFactory {
   addKnockoutFilter() {
     return 'none';
   }
+  // pdf.js calls this when a loading task is destroyed.
+  destroy() {}
 }
 
 interface RenderedPage {
@@ -281,8 +283,9 @@ interface EncodedPdf {
   blob: Blob;
 }
 
-async function rasterizeAll(
+async function rasterizePages(
   doc: PDFDocumentProxy,
+  pageNumbers: number[],
   dpi: number,
   quality: number,
   colorMode: ColorMode,
@@ -294,8 +297,8 @@ async function rasterizeAll(
   output.setProducer('PDFFit');
   output.setCreator('PDFFit');
 
-  const total = doc.numPages;
-  for (let pageNumber = 1; pageNumber <= total; pageNumber++) {
+  const total = pageNumbers.length;
+  for (const [index, pageNumber] of pageNumbers.entries()) {
     abortIfNeeded(signal);
     const rendered = await renderPage(doc, pageNumber, dpi, quality, colorMode, threshold);
     const image = await output.embedJpg(rendered.jpeg);
@@ -306,7 +309,7 @@ async function rasterizeAll(
       width: rendered.widthPt,
       height: rendered.heightPt,
     });
-    onPage(pageNumber, total);
+    onPage(index + 1, total);
     await nextFrame();
   }
 
@@ -315,6 +318,40 @@ async function rasterizeAll(
     bytes,
     blob: new Blob([bytes as BlobPart], { type: 'application/pdf' }),
   };
+}
+
+async function rasterizeAll(
+  doc: PDFDocumentProxy,
+  dpi: number,
+  quality: number,
+  colorMode: ColorMode,
+  threshold: number,
+  onPage: (page: number, total: number) => void,
+  signal?: AbortSignal,
+): Promise<EncodedPdf> {
+  return rasterizePages(
+    doc,
+    Array.from({ length: doc.numPages }, (_, index) => index + 1),
+    dpi,
+    quality,
+    colorMode,
+    threshold,
+    onPage,
+    signal,
+  );
+}
+
+/** Sample the first, middle and last pages to keep target search cheap. */
+function samplePageNumbers(total: number): number[] {
+  if (total <= 3) return Array.from({ length: total }, (_, index) => index + 1);
+  const pages = new Set([1, Math.ceil(total / 2), total]);
+  return [...pages].sort((a, b) => a - b);
+}
+
+interface RasterCandidate extends EncodedPdf {
+  dpi: number;
+  quality: number;
+  colorMode: ColorMode;
 }
 
 function stripMetadata(doc: PDFDocument) {
@@ -575,102 +612,163 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
       }
     }
 
-    let smallest: (EncodedPdf & { dpi: number; quality: number; colorMode: ColorMode }) | null =
-      null;
+    let smallest: RasterCandidate | null = null;
+
+    const record = (encoded: EncodedPdf, dpi: number, quality: number, mode: ColorMode) => {
+      const candidate: RasterCandidate = { ...encoded, dpi, quality, colorMode: mode };
+      if (!smallest || candidate.bytes.length < smallest.bytes.length) smallest = candidate;
+      return candidate;
+    };
 
     if (targetBytes) {
-      const ratio = targetBytes / originalBytes;
+      const budget = targetBytes;
+      const ratio = budget / originalBytes;
       let dpi = Math.min(MAX_DPI, pickStartDpi(ratio));
+      const totalPages = doc.numPages;
+      const samplePages = samplePageNumbers(totalPages);
+      const canSample = totalPages > samplePages.length;
       const estimatedPasses = 9;
-      let pass = 1;
+      let pass = 0;
+      let lastDpi = dpi;
 
-      for (let attempt = 0; attempt < 5 && dpi >= MIN_DPI; attempt++) {
-        let low = MIN_QUALITY;
-        let high = MAX_QUALITY;
-        let bestAtDpi: EncodedPdf | null = null;
+      // Estimate the full document size from a small page sample first. The
+      // full document is only encoded for a candidate that looks promising.
+      const estimateSize = async (candidateDpi: number, quality: number, mode: ColorMode) => {
+        abortIfNeeded(signal);
+        pass++;
+        onProgress?.({
+          kind: 'trying',
+          dpi: candidateDpi,
+          quality,
+          percent: Math.min(0.9, pass / estimatedPasses),
+        });
 
-        for (let step = 0; step < 4; step++) {
-          abortIfNeeded(signal);
-          const quality = Math.round(((low + high) / 2) * 100) / 100;
-          const passIndex = pass;
-          onProgress?.({
-            kind: 'trying',
-            dpi,
-            quality,
-            percent: Math.min(0.95, (passIndex - 1) / estimatedPasses),
-          });
+        if (!canSample) {
           const encoded = await rasterizeAll(
             doc,
-            dpi,
+            candidateDpi,
             quality,
-            pageColorMode,
+            mode,
             bwThreshold,
             (page, total) => {
-              const overall = Math.min(0.95, (passIndex - 1 + page / total) / estimatedPasses);
+              const overall = Math.min(0.95, (pass - 1 + page / total) / estimatedPasses);
               onProgress?.({ kind: 'rendering', page, total, percent: overall });
             },
             signal,
           );
-          pass++;
+          record(encoded, candidateDpi, quality, mode);
+          return encoded.bytes.length;
+        }
 
-          if (!smallest || encoded.bytes.length < smallest.bytes.length) {
-            smallest = { ...encoded, dpi, quality, colorMode: pageColorMode };
-          }
-          if (encoded.bytes.length <= targetBytes!) {
-            bestAtDpi = encoded;
-            low = quality; // Try to spend the remaining budget on quality.
+        const sample = await rasterizePages(
+          doc,
+          samplePages,
+          candidateDpi,
+          quality,
+          mode,
+          bwThreshold,
+          (page, total) => {
+            const overall = Math.min(0.95, (pass - 1 + page / total) / estimatedPasses);
+            onProgress?.({ kind: 'rendering', page, total, percent: overall });
+          },
+          signal,
+        );
+        // A small safety margin keeps an optimistic sample from skipping a
+        // full-document check it would have failed.
+        return Math.round((sample.bytes.length * totalPages * 1.03) / samplePages.length);
+      };
+
+      // Sample-based binary search for the highest quality that should fit.
+      const fittingQuality = async (candidateDpi: number, mode: ColorMode) => {
+        let low = MIN_QUALITY;
+        let high = MAX_QUALITY;
+        let fitting: number | null = null;
+
+        for (let step = 0; step < 4; step++) {
+          const quality = Math.round(((low + high) / 2) * 100) / 100;
+          const estimated = await estimateSize(candidateDpi, quality, mode);
+          if (estimated <= budget) {
+            fitting = quality;
+            low = quality; // Spend the remaining budget on quality.
           } else {
             high = quality;
           }
           await nextFrame();
         }
 
-        if (bestAtDpi) {
-          onProgress?.({ kind: 'targetReached', percent: 1 });
-          return toResult(bestAtDpi, {
-            mode: 'raster',
-            dpi,
-            quality: low,
-            targetBytes,
-            reachedTarget: true,
-            originalBytes,
-            colorMode: pageColorMode === 'color' ? undefined : pageColorMode,
-            threshold: pageColorMode === 'bw' ? bwThreshold : undefined,
-          });
+        if (fitting === null) {
+          const estimated = await estimateSize(candidateDpi, MIN_QUALITY, mode);
+          if (estimated <= budget) fitting = MIN_QUALITY;
+        }
+        return fitting;
+      };
+
+      const fullRender = async (
+        candidateDpi: number,
+        quality: number,
+        mode: ColorMode,
+        percent: number,
+      ) => {
+        abortIfNeeded(signal);
+        pass++;
+        onProgress?.({
+          kind: 'trying',
+          dpi: candidateDpi,
+          quality,
+          percent: Math.min(0.95, percent),
+        });
+        const encoded = await rasterizeAll(
+          doc,
+          candidateDpi,
+          quality,
+          mode,
+          bwThreshold,
+          (page, total) => {
+            onProgress?.({ kind: 'rendering', page, total, percent: Math.min(0.95, percent) });
+          },
+          signal,
+        );
+        return record(encoded, candidateDpi, quality, mode);
+      };
+
+      for (let attempt = 0; attempt < 5 && dpi >= MIN_DPI; attempt++) {
+        const quality = await fittingQuality(dpi, pageColorMode);
+        if (quality !== null) {
+          const candidate = await fullRender(dpi, quality, pageColorMode, 0.9);
+          if (candidate.bytes.length <= budget) {
+            onProgress?.({ kind: 'targetReached', percent: 1 });
+            return toResult(candidate, {
+              mode: 'raster',
+              dpi,
+              quality,
+              targetBytes,
+              reachedTarget: true,
+              originalBytes,
+              colorMode: pageColorMode === 'color' ? undefined : pageColorMode,
+              threshold: pageColorMode === 'bw' ? bwThreshold : undefined,
+            });
+          }
         }
 
+        lastDpi = dpi;
         dpi = Math.floor(dpi * 0.78);
       }
 
       // Automatic color fallback: if the target still cannot be reached, try
       // grayscale and then black & white at the smallest resolution found.
-      if (smallest) {
+      if (lastDpi >= MIN_DPI) {
+        const fallbackDpi = Math.max(MIN_DPI, lastDpi);
         const fallbackModes: ColorMode[] =
           pageColorMode === 'bw' ? [] : pageColorMode === 'gray' ? ['bw'] : ['gray', 'bw'];
-        const fallbackDpi = smallest.dpi;
+
         for (const mode of fallbackModes) {
-          for (const quality of [0.85, 0.7, 0.55, 0.45]) {
-            abortIfNeeded(signal);
-            onProgress?.({ kind: 'trying', dpi: fallbackDpi, quality, percent: 0.95 });
-            const encoded = await rasterizeAll(
-              doc,
-              fallbackDpi,
-              quality,
-              mode,
-              bwThreshold,
-              (page, total) => {
-                onProgress?.({ kind: 'rendering', page, total, percent: 0.95 });
-              },
-              signal,
-            );
-            if (!smallest || encoded.bytes.length < smallest.bytes.length) {
-              smallest = { ...encoded, dpi: fallbackDpi, quality, colorMode: mode };
-            }
-            if (encoded.bytes.length <= targetBytes) {
+          const fitting = await fittingQuality(fallbackDpi, mode);
+          const qualities = fitting === null ? [MIN_QUALITY] : [fitting];
+          for (const quality of qualities) {
+            const candidate = await fullRender(fallbackDpi, quality, mode, 0.95);
+            if (candidate.bytes.length <= budget) {
               onProgress?.({ kind: 'targetReached', percent: 1 });
-              return {
-                bytes: encoded.bytes,
-                blob: encoded.blob,
+              return toResult(candidate, {
                 mode: 'raster',
                 dpi: fallbackDpi,
                 quality,
@@ -679,11 +777,37 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
                 originalBytes,
                 colorMode: mode,
                 threshold: mode === 'bw' ? bwThreshold : undefined,
-              };
+              });
             }
-            await nextFrame();
           }
+
+          // The sample may have been optimistic; one low-quality full pass
+          // still gives an honest smallest result for this mode.
+          if (fitting !== null && fitting > MIN_QUALITY) {
+            const candidate = await fullRender(fallbackDpi, MIN_QUALITY, mode, 0.95);
+            if (candidate.bytes.length <= budget) {
+              onProgress?.({ kind: 'targetReached', percent: 1 });
+              return toResult(candidate, {
+                mode: 'raster',
+                dpi: fallbackDpi,
+                quality: MIN_QUALITY,
+                targetBytes,
+                reachedTarget: true,
+                originalBytes,
+                colorMode: mode,
+                threshold: mode === 'bw' ? bwThreshold : undefined,
+              });
+            }
+          }
+          await nextFrame();
         }
+      }
+
+      // Impossible targets still need one real full-document encode so the
+      // reported "smallest possible" size and settings are accurate.
+      if (!smallest) {
+        const fallbackMode: ColorMode = pageColorMode === 'color' ? 'gray' : pageColorMode;
+        await fullRender(MIN_DPI, MIN_QUALITY, fallbackMode, 0.95);
       }
     } else {
       const settings = LEVELS[(level ?? 'balanced') as Exclude<LevelId, 'light'>];
@@ -769,7 +893,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
       threshold: best.colorMode === 'bw' ? bwThreshold : undefined,
     };
   } finally {
-    void task.destroy();
+    await task.destroy();
   }
 }
 

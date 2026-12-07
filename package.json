@@ -27,7 +27,6 @@
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
     "jszip": "^3.10.2",
-    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "tesseract.js": "^7.0.0"
   },
