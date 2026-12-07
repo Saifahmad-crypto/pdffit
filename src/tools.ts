@@ -371,7 +371,17 @@ function renderSubtoolBar(activeTool: Tool) {
     btn.setAttribute('role', 'tab');
     btn.setAttribute('aria-selected', String(item.id === activeTool));
     btn.textContent = item.label;
-    btn.addEventListener('click', () => selectTool(item.id));
+    btn.addEventListener('click', () => {
+      selectTool(item.id);
+      if (document.documentElement.dataset.embed && window.self !== window.top) {
+        const panel = panels[item.id];
+        const title = panel.querySelector('.tool-head h2')?.textContent?.trim();
+        const lede = panel.querySelector('.tool-head p')?.textContent?.trim();
+        if (title) {
+          window.parent.postMessage({ type: 'pdffit-embed-meta', title, lede: lede ?? '' }, location.origin);
+        }
+      }
+    });
     subtoolBar.appendChild(btn);
   }
   subtoolBar.classList.remove('hidden');

@@ -543,7 +543,14 @@ function setupEmbedResize(): void {
   }
   window.addEventListener('message', (event) => {
     if (event.origin !== location.origin) return;
-    const data = event.data as { type?: string; height?: number } | null;
+    const data = event.data as { type?: string; height?: number; title?: string; lede?: string } | null;
+    if (data?.type === 'pdffit-embed-meta' && typeof data.title === 'string') {
+      const h1 = document.querySelector('.page.tools-page .page-title');
+      const ledeEl = document.querySelector('.page.tools-page .tools-lede');
+      if (h1) h1.textContent = data.title;
+      if (ledeEl && typeof data.lede === 'string' && data.lede) ledeEl.textContent = data.lede;
+      return;
+    }
     if (data?.type !== 'pdffit-embed-height' || typeof data.height !== 'number') return;
     for (const iframe of embeds) {
       if (iframe.contentWindow === event.source) {
