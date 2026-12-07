@@ -155,6 +155,13 @@ try {
   await page.locator('#imgc-list .imgc-item').nth(1).click();
   const compressedMeta = await page.locator('#imgc-compressed-meta').textContent();
   check(compressedMeta !== null && compressedMeta.includes('200'), 'SSC photo preset resized image dimensions');
+  const examBadge = await page.locator('#imgc-exam-note .exam-fit-badge').textContent();
+  check(examBadge !== null && examBadge.includes('SSC'), 'SSC photo preset shows exam fit badge');
+
+  await page.goto('http://127.0.0.1:4179/', { waitUntil: 'networkidle' });
+  await page.setInputFiles('#file-input', path.join(fixtures, 'noise.png'));
+  await page.locator('.handoff-link').waitFor({ state: 'visible', timeout: 10000 });
+  check(await page.locator('.handoff-link').isVisible(), 'home dropzone offers image compressor handoff');
 
   await page.goto('http://127.0.0.1:4179/exam-presets', { waitUntil: 'networkidle' });
   check((await page.locator('h1').textContent())?.includes('Exam presets'), 'exam-presets page renders');

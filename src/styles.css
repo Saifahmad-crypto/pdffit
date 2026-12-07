@@ -3923,3 +3923,39 @@ body.has-dialog {
   font-size: 12.5px;
   text-align: center;
 }
+
+.exam-fit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.exam-fit-badge.pass {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+[data-theme="dark"] .exam-fit-badge.pass {
+  color: #34d399;
+}
+
+.exam-fit-badge.warn {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+
+[data-theme="dark"] .exam-fit-badge.warn {
+  color: #fbbf24;
+}
+
+.handoff-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

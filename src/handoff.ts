@@ -15,12 +15,16 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-export async function saveHandoffFile(name: string, bytes: Uint8Array): Promise<void> {
+export async function saveHandoffFile(
+  name: string,
+  bytes: Uint8Array,
+  mimeType = 'application/pdf',
+): Promise<void> {
   const db = await openDb();
   try {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).put({ name, bytes: bytes.slice() }, KEY);
+      tx.objectStore(STORE_NAME).put({ name, bytes: bytes.slice(), mimeType }, KEY);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
@@ -32,20 +36,22 @@ export async function saveHandoffFile(name: string, bytes: Uint8Array): Promise<
 export async function takeHandoffFile(): Promise<File | null> {
   const db = await openDb();
   try {
-    const record = await new Promise<{ name: string; bytes: Uint8Array } | undefined>(
+    const record = await new Promise<{ name: string; bytes: Uint8Array; mimeType?: string } | undefined>(
       (resolve, reject) => {
         const tx = db.transaction(STORE_NAME, 'readwrite');
         const store = tx.objectStore(STORE_NAME);
         const getReq = store.get(KEY);
         getReq.onsuccess = () => {
           store.delete(KEY);
-          resolve(getReq.result as { name: string; bytes: Uint8Array } | undefined);
+          resolve(getReq.result as { name: string; bytes: Uint8Array; mimeType?: string } | undefined);
         };
         getReq.onerror = () => reject(getReq.error);
       },
     );
     if (!record?.bytes) return null;
-    return new File([record.bytes as BlobPart], record.name, { type: 'application/pdf' });
+    return new File([record.bytes as BlobPart], record.name, {
+      type: record.mimeType || 'application/pdf',
+    });
   } catch {
     return null;
   } finally {

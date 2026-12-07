@@ -1,6 +1,7 @@
 import { $, ICONS, iconButton, formatBytes, setupDrop, hideToolError, showToolError, setStatus, downloadBlob } from './shared';
 import { onLanguageChange, t } from '../i18n';
 import { IMAGE_EXAM_PRESETS, findImageExamPreset, type ImageExamPreset } from '../exam-presets';
+import { takeHandoffFile } from '../handoff';
 
 export function setupImageCompressor() {
 interface ImageCompressItem {
@@ -382,6 +383,16 @@ async function runImageCompression() {
       item.resultWidth = result.width;
       item.resultHeight = result.height;
       item.status = result.reached ? 'done' : 'warn';
+      if (activeExamPreset && imgcExamNote) {
+        imgcExamNote.textContent = `${activeExamPreset.exam}: ${activeExamPreset.rangeLabel}. `;
+        const badge = document.createElement('span');
+        badge.className = `exam-fit-badge ${result.reached ? 'pass' : 'warn'}`;
+        badge.textContent = result.reached
+          ? `✔ Fits ${activeExamPreset.exam} (${formatBytes(result.blob.size)} · ${result.width}×${result.height} px)`
+          : `⚠ Above ${activeExamPreset.targetKb} KB (${formatBytes(result.blob.size)})`;
+        imgcExamNote.append(badge);
+        imgcExamNote.classList.remove('hidden');
+      }
       if (imageCompressSelected === null) selectImageCompressItem(item.id);
     } catch {
       item.status = 'error';
@@ -468,6 +479,13 @@ function populateImageExamPresets() {
   const initialPreset = new URLSearchParams(location.search).get('preset');
   if (initialPreset && findImageExamPreset(initialPreset)) {
     applyPreset(initialPreset);
+  }
+  if (new URLSearchParams(location.search).get('handoff') === '1') {
+    void takeHandoffFile().then((file) => {
+      if (file && !file.type.includes('pdf')) {
+        addCompressImages([file]);
+      }
+    });
   }
 }
 

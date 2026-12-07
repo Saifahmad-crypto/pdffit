@@ -5,7 +5,7 @@ import { runCompression as runCompressionJob } from './compress-client';
 import type { CompressionJob } from './compress-client';
 import { onLanguageChange, t } from './i18n';
 import { PDF_EXAM_PRESETS, findPdfExamPreset } from './exam-presets';
-import { takeHandoffFile } from './handoff';
+import { saveHandoffFile, takeHandoffFile } from './handoff';
 import {
   askPassword,
   isIncorrectPassword,
@@ -461,8 +461,23 @@ async function handleFile(file: File) {
   clearHeroError();
   clearError();
   exitBatchMode();
+  const looksLikeImage =
+    file.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(file.name);
   const invalid = validateFile(file);
   if (invalid) {
+    if (invalid.key === 'error.notPdf' && looksLikeImage && file.size > 0) {
+      await saveHandoffFile(file.name, new Uint8Array(await file.arrayBuffer()), file.type || 'image/jpeg');
+      lastHeroError = null;
+      heroError.textContent = '';
+      const msg = document.createTextNode(`Image detected (${file.name}). `);
+      const link = document.createElement('a');
+      link.className = 'handoff-link';
+      link.href = './tools.html?handoff=1#imgcompress';
+      link.textContent = 'Open in Image Compressor / Exam Photo Resizer →';
+      heroError.append(msg, link);
+      heroError.classList.remove('hidden');
+      return;
+    }
     showHeroError(invalid);
     return;
   }
@@ -1024,6 +1039,19 @@ function renderResult(result: CompressionResult, animate = true) {
       : t('result.saved', { percent: Math.round(saved * 100), size: formatBytes(before - after) });
 
   const missedTarget = result.targetBytes !== undefined && result.reachedTarget === false;
+  if (pdfExamSelect?.value && pdfExamNote) {
+    const preset = findPdfExamPreset(pdfExamSelect.value);
+    if (preset) {
+      pdfExamNote.textContent = `${preset.exam}: ${preset.limitLabel}. `;
+      const badge = document.createElement('span');
+      badge.className = `exam-fit-badge ${missedTarget ? 'warn' : 'pass'}`;
+      badge.textContent = missedTarget
+        ? `⚠ Above ${preset.targetKb} KB (${formatBytes(after)})`
+        : `✔ Fits ${preset.exam} (${formatBytes(after)})`;
+      pdfExamNote.append(badge);
+      pdfExamNote.classList.remove('hidden');
+    }
+  }
   const bucket = qualityBucket(result);
   qualityPill.textContent = missedTarget ? t('result.targetMissed') : t(`quality.${bucket}`);
   const pillClass = missedTarget
