@@ -51,7 +51,7 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check((await page.locator('.tool-panel').count()) === 51, 'fifty-one tool panels render');
+  check((await page.locator('.tool-panel').count()) === 58, 'fifty-eight tool panels render');
 
   // 1. Merge PDFs
   await page.setInputFiles('#merge-input', [
@@ -504,6 +504,66 @@ try {
   // Verify direct hash deep-link to a secondary sub-tool (e.g. #photosheet)
   await page.goto('http://localhost:4179/tools.html#photosheet', { waitUntil: 'networkidle' });
   check(await page.locator('#tool-photosheet').isVisible(), 'hash navigation opens sub-tool photosheet directly');
+
+  // Test Duplex Scan Interleaver
+  await page.locator('#tab-merge').click();
+  await page.locator('.subtool-btn[data-subtool="interleave"]').click();
+  await page.locator('#interleave-odd').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#interleave-even').setInputFiles(path.join(fixtures, 'batch-b.pdf'));
+  await page.locator('#interleave-btn').click();
+  await page.locator('#interleave-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#interleave-download').isVisible(), 'duplex interleaver generated PDF');
+
+  // Test Uniform Page Size Standardizer
+  await page.locator('#tab-crop').click();
+  await page.locator('.subtool-btn[data-subtool="stdsize"]').click();
+  await page.locator('#stdsize-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#stdsize-btn').click();
+  await page.locator('#stdsize-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#stdsize-download').isVisible(), 'page size standardizer generated PDF');
+
+  // Test Bates Numbering
+  await page.locator('#tab-headerfooter').click();
+  await page.locator('.subtool-btn[data-subtool="bates"]').click();
+  await page.locator('#bates-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#bates-btn').click();
+  await page.locator('#bates-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#bates-download').isVisible(), 'Bates numbering generated PDF');
+
+  // Test Link Extractor
+  await page.locator('#tab-inspect').click();
+  await page.locator('.subtool-btn[data-subtool="links"]').click();
+  await page.locator('#links-input').setInputFiles(path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#links-btn').click();
+  await page.locator('#links-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#links-download').isVisible(), 'link extractor scanned PDF');
+
+  // Test ATS Resume Check
+  await page.locator('#tab-inspect').click();
+  await page.locator('.subtool-btn[data-subtool="ats"]').click();
+  await page.locator('#ats-input').setInputFiles(path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#ats-btn').click();
+  await page.locator('#ats-report:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#ats-report').isVisible(), 'ATS resume check generated report');
+
+  // Test PDF Form Filler
+  await page.locator('#tab-edit').click();
+  await page.locator('.subtool-btn[data-subtool="formfill"]').click();
+  await page.locator('#formfill-input').setInputFiles(path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#formfill-btn').click();
+  await page.locator('#formfill-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#formfill-download').isVisible(), 'form filler saved PDF');
+
+  // Test Batch Image Converter
+  await page.locator('#tab-imgcompress').click();
+  await page.locator('.subtool-btn[data-subtool="imgconvert"]').click();
+  await page.locator('#imgconvert-input').setInputFiles([
+    path.join(fixtures, 'noise.png'),
+    path.join(fixtures, 'noise.png'),
+  ]);
+  await page.locator('#imgconvert-btn').click();
+  await page.locator('#imgconvert-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#imgconvert-download').isVisible(), 'batch image converter exported ZIP');
 
   await page.locator('#tab-compress').click();
   check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');

@@ -50,6 +50,13 @@ import { setupSigClean } from './tools/sigclean';
 import { setupTile } from './tools/tile';
 import { setupWordCount } from './tools/wordcount';
 import { setupHtml2Pdf } from './tools/html2pdf';
+import { setupInterleave } from './tools/interleave';
+import { setupStandardize } from './tools/standardize';
+import { setupBates } from './tools/bates';
+import { setupLinks } from './tools/links';
+import { setupFormFill } from './tools/formfill';
+import { setupAts } from './tools/ats';
+import { setupImgConvert } from './tools/imgconvert';
 
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
@@ -106,7 +113,14 @@ type Tool =
   | 'sigclean'
   | 'tile'
   | 'wordcount'
-  | 'html2pdf';
+  | 'html2pdf'
+  | 'interleave'
+  | 'stdsize'
+  | 'bates'
+  | 'links'
+  | 'formfill'
+  | 'ats'
+  | 'imgconvert';
 const TOOL_IDS: Tool[] = [
   'compress',
   'merge',
@@ -159,6 +173,13 @@ const TOOL_IDS: Tool[] = [
   'tile',
   'wordcount',
   'html2pdf',
+  'interleave',
+  'stdsize',
+  'bates',
+  'links',
+  'formfill',
+  'ats',
+  'imgconvert',
 ];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
@@ -213,11 +234,25 @@ const panels: Record<Tool, HTMLElement> = {
   tile: $('tool-tile'),
   wordcount: $('tool-wordcount'),
   html2pdf: $('tool-html2pdf'),
+  interleave: $('tool-interleave'),
+  stdsize: $('tool-stdsize'),
+  bates: $('tool-bates'),
+  links: $('tool-links'),
+  formfill: $('tool-formfill'),
+  ats: $('tool-ats'),
+  imgconvert: $('tool-imgconvert'),
 };
 
 const subtoolBar = document.getElementById('subtool-bar');
 
 const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string }> }> = [
+  {
+    primary: 'merge',
+    items: [
+      { id: 'merge', label: 'Merge PDFs' },
+      { id: 'interleave', label: 'Duplex Interleave (Odd+Even)' },
+    ],
+  },
   {
     primary: 'split',
     items: [
@@ -241,10 +276,31 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
     ],
   },
   {
+    primary: 'imgcompress',
+    items: [
+      { id: 'imgcompress', label: 'Image Compressor' },
+      { id: 'imgconvert', label: 'Batch Format Convert' },
+    ],
+  },
+  {
     primary: 'rotate',
     items: [
       { id: 'rotate', label: 'Rotate Pages' },
       { id: 'mirror', label: 'Mirror / Flip' },
+    ],
+  },
+  {
+    primary: 'headerfooter',
+    items: [
+      { id: 'headerfooter', label: 'Header / Footer' },
+      { id: 'bates', label: 'Bates Numbering' },
+    ],
+  },
+  {
+    primary: 'crop',
+    items: [
+      { id: 'crop', label: 'Crop / Resize' },
+      { id: 'stdsize', label: 'Uniform Page Size' },
     ],
   },
   {
@@ -288,6 +344,13 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
     ],
   },
   {
+    primary: 'edit',
+    items: [
+      { id: 'edit', label: 'Annotate / Edit' },
+      { id: 'formfill', label: 'Fill PDF Forms' },
+    ],
+  },
+  {
     primary: 'comparepdfs',
     items: [
       { id: 'comparepdfs', label: 'Visual Layout Diff' },
@@ -313,6 +376,8 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
     items: [
       { id: 'inspect', label: 'PDF Inspector' },
       { id: 'wordcount', label: 'Word Counter' },
+      { id: 'links', label: 'Links & Emails' },
+      { id: 'ats', label: 'ATS Resume Check' },
     ],
   },
   {
@@ -529,6 +594,13 @@ setupSigClean();
 setupTile();
 setupWordCount();
 setupHtml2Pdf();
+setupInterleave();
+setupStandardize();
+setupBates();
+setupLinks();
+setupFormFill();
+setupAts();
+setupImgConvert();
 
 // ---------------------------------------------------------------------------
 // Paste from the clipboard into the active tool

@@ -433,6 +433,13 @@ function setupCommandPalette(): void {
     { label: 'Poster / Large Page Tiler', href: './poster-tile-pdf' },
     { label: 'PDF Word Counter & Stats', href: './pdf-word-counter' },
     { label: 'HTML to PDF Converter', href: './html-to-pdf' },
+    { label: 'Duplex Scan Interleaver (Odd + Even)', href: './duplex-interleave-pdf' },
+    { label: 'Uniform Page Size Standardizer', href: './standardize-page-size-pdf' },
+    { label: 'Bates Numbering (Sequential IDs)', href: './bates-numbering-pdf' },
+    { label: 'PDF Link & Email Extractor', href: './pdf-link-extractor' },
+    { label: 'Interactive PDF Form Filler', href: './pdf-form-filler' },
+    { label: 'ATS Resume Readiness Check', href: './ats-resume-check' },
+    { label: 'Batch Image Format Converter', href: './batch-image-converter' },
     { label: 'Exam Presets (SSC, UPSC, NEET, PAN)', href: './exam-presets' },
     { label: 'Toggle Light / Dark Theme', action: () => document.getElementById('theme-toggle')?.click() },
   ];
