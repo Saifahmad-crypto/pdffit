@@ -130,7 +130,7 @@ function renderPage(p) {
           var lang = localStorage.getItem('pdffit-lang');
           if (lang) {
             document.documentElement.lang = lang;
-            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
           }
         } catch (error) {
           document.documentElement.dataset.theme = 'light';

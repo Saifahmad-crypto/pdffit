@@ -55,7 +55,17 @@ try {
     check((await page.locator(`.site-nav a[href="./${href}"]`).count()) === 1, `nav link ${href}`);
   }
   const languages = await page.locator('#lang-select option').count();
-  check(languages >= 8, `language options populated (${languages})`);
+  check(languages === 16, `language options populated (${languages})`);
+
+  // Japanese
+  await page.selectOption('#lang-select', 'ja');
+  await page.waitForFunction(() => document.documentElement.lang === 'ja', { timeout: 5000 });
+  check((await page.locator('h1').textContent())?.includes('PDF'), 'hero translated to Japanese');
+
+  // Urdu RTL
+  await page.selectOption('#lang-select', 'ur');
+  await page.waitForFunction(() => document.documentElement.dir === 'rtl', { timeout: 5000 });
+  check((await page.getAttribute('html', 'dir')) === 'rtl', 'Urdu switches to RTL');
 
   // Hindi
   await page.locator('#lang-select').selectOption('hi');

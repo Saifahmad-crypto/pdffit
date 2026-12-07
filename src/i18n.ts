@@ -1,7 +1,23 @@
 import en from './i18n/en';
 import type { Dict } from './i18n/types';
 
-export type LangCode = 'en' | 'hi' | 'es' | 'fr' | 'de' | 'pt' | 'ar' | 'zh';
+export type LangCode =
+  | 'en'
+  | 'hi'
+  | 'es'
+  | 'fr'
+  | 'de'
+  | 'pt'
+  | 'ar'
+  | 'zh'
+  | 'ja'
+  | 'ko'
+  | 'id'
+  | 'tr'
+  | 'bn'
+  | 'mr'
+  | 'ta'
+  | 'ur';
 
 export interface LanguageMeta {
   code: LangCode;
@@ -18,6 +34,14 @@ export const LANGUAGES: LanguageMeta[] = [
   { code: 'pt', label: 'Português', dir: 'ltr' },
   { code: 'ar', label: 'العربية', dir: 'rtl' },
   { code: 'zh', label: '中文', dir: 'ltr' },
+  { code: 'ja', label: '日本語', dir: 'ltr' },
+  { code: 'ko', label: '한국어', dir: 'ltr' },
+  { code: 'id', label: 'Bahasa Indonesia', dir: 'ltr' },
+  { code: 'tr', label: 'Türkçe', dir: 'ltr' },
+  { code: 'bn', label: 'বাংলা', dir: 'ltr' },
+  { code: 'mr', label: 'मराठी', dir: 'ltr' },
+  { code: 'ta', label: 'தமிழ்', dir: 'ltr' },
+  { code: 'ur', label: 'اردو', dir: 'rtl' },
 ];
 
 // English ships with the core chunk. Every other language is fetched only when
@@ -30,6 +54,14 @@ const DICT_LOADERS: Record<Exclude<LangCode, 'en'>, () => Promise<{ default: Dic
   pt: () => import('./i18n/pt'),
   ar: () => import('./i18n/ar'),
   zh: () => import('./i18n/zh'),
+  ja: () => import('./i18n/ja'),
+  ko: () => import('./i18n/ko'),
+  id: () => import('./i18n/id'),
+  tr: () => import('./i18n/tr'),
+  bn: () => import('./i18n/bn'),
+  mr: () => import('./i18n/mr'),
+  ta: () => import('./i18n/ta'),
+  ur: () => import('./i18n/ur'),
 };
 
 const DICTIONARIES = new Map<LangCode, Dict>([['en', en]]);
