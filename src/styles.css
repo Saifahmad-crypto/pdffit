@@ -3179,8 +3179,38 @@ body.has-dialog {
 [data-embed] .site-footer,
 [data-embed] .home-tools,
 [data-embed] .features,
-[data-embed] .home-seo {
+[data-embed] .home-seo,
+[data-embed] .tools-page > .eyebrow,
+[data-embed] .tools-page > .page-title,
+[data-embed] .tools-page > .tools-lede,
+[data-embed] .tools-toolbar,
+[data-embed] .tool-tabs,
+[data-embed] .tools-page .tool-head {
   display: none !important;
+}
+
+.page.tools-page:has(.compress-embed) {
+  padding-top: 28px;
+}
+
+.page.tools-page:has(.compress-embed) .page-title {
+  font-size: clamp(26px, 4vw, 36px);
+  margin-bottom: 8px;
+}
+
+.page.tools-page:has(.compress-embed) .tools-lede {
+  margin-bottom: 16px;
+}
+
+[data-embed] .tools-page {
+  max-width: none;
+  padding: 0;
+}
+
+[data-embed] .tools-page .tool-card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 [data-embed] .site,

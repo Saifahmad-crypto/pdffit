@@ -237,3 +237,14 @@ document.addEventListener('paste', (event) => {
   fileInput.files = transfer.files;
   fileInput.dispatchEvent(new Event('change', { bubbles: true }));
 });
+
+if (document.documentElement.dataset.embed && window.self !== window.top) {
+  const sendHeight = () => {
+    const height = Math.ceil(document.documentElement.scrollHeight);
+    window.parent.postMessage({ type: 'pdffit-embed-height', height }, location.origin);
+  };
+  sendHeight();
+  const observer = new ResizeObserver(sendHeight);
+  observer.observe(document.body);
+  window.addEventListener('hashchange', sendHeight);
+}
