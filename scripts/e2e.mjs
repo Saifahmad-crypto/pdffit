@@ -76,6 +76,8 @@ try {
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(outDir, '02-workspace.png'), fullPage: true });
   check((await page.locator('#file-sub').textContent())?.includes('3 pages'), 'page count detected');
+  await page.locator('#file-breakdown .breakdown-pill').first().waitFor({ state: 'visible', timeout: 5000 });
+  check((await page.locator('#file-breakdown .breakdown-pill').count()) === 2, 'PDF content breakdown pills render');
 
   // Keyboard shortcuts
   await page.keyboard.press('?');
@@ -130,6 +132,10 @@ try {
   const canvasWidth = await page.locator('#preview-canvas').evaluate((canvas) => canvas.width);
   check(canvasWidth > 0, 'compressed preview renders');
 
+  await page.locator('#tab-compare').click();
+  await page.locator('#compare-split:not(.hidden)').waitFor({ state: 'visible', timeout: 10000 });
+  check(await page.locator('#compare-canvas').isVisible(), 'compare split slider renders');
+
   // Level-based compression (lossless path)
   await page.locator('#again-btn').click();
   await page.locator('.level-card', { hasText: 'Light' }).click();
@@ -142,6 +148,11 @@ try {
 
   // Special characters in the source name must be sanitized in the download name.
   await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('#sample-btn').click();
+  await page.locator('#workspace').waitFor({ state: 'visible', timeout: 20000 });
+  check((await page.locator('#file-name').textContent())?.includes('pdffit-sample.pdf'), 'Try sample PDF button loads sample document');
+  await page.locator('#back-btn').click();
+  await page.locator('#hero').waitFor({ state: 'visible', timeout: 5000 });
   await page.setInputFiles('#file-input', {
     name: 'weird: report?.pdf',
     mimeType: 'application/pdf',

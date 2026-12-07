@@ -125,6 +125,7 @@
               <p class="dropzone-title" data-i18n="drop.title">Drop a PDF here</p>
               <p class="dropzone-sub" data-i18n-html="drop.sub">or <span class="link">browse files</span> · up to 100 MB</p>
             </div>
+            <button class="sample-btn" id="sample-btn" type="button" data-i18n="drop.sample">Try with a sample PDF</button>
             <p class="hero-error hidden" id="hero-error" role="alert"></p>
 
             <ul class="hero-points" aria-label="Highlights" data-i18n-attr="aria-label:points.aria">
@@ -374,7 +375,7 @@
                   <button class="chip" type="button" data-target="1048576" title="Email attachments">1 MB</button>
                   <button class="chip" type="button" data-target="custom" data-i18n="target.custom">Custom</button>
                 </div>
-                <p class="preset-hint" id="preset-hint">Govt form: 100 KB · Visa / portal: 200 KB · Email: 1 MB</p>
+                <p class="preset-hint" id="preset-hint" data-i18n="target.presets">Govt form: 100 KB · Visa / portal: 200 KB · Email: 1 MB</p>
                 <div class="custom-target hidden" id="custom-target">
                   <input id="custom-size" type="number" min="10" step="10" value="300" inputmode="numeric" aria-label="Custom target size" data-i18n-attr="aria-label:target.customAria" />
                   <select id="custom-unit" aria-label="Custom size unit" data-i18n-attr="aria-label:target.unitAria">
@@ -518,7 +519,7 @@
                 <div class="tabs" role="tablist" aria-label="Preview version" data-i18n-attr="aria-label:preview.aria">
                   <button class="tab active" id="tab-original" type="button" role="tab" aria-selected="true" data-i18n="preview.original">Original</button>
                   <button class="tab" id="tab-compressed" type="button" role="tab" aria-selected="false" disabled data-i18n="preview.compressed">Compressed</button>
-                  <button class="tab" id="tab-compare" type="button" role="tab" aria-selected="false" disabled>Compare</button>
+                  <button class="tab" id="tab-compare" type="button" role="tab" aria-selected="false" disabled data-i18n="preview.compare">Compare</button>
                 </div>
                 <div class="preview-nav">
                   <button class="icon-btn small" id="prev-page" type="button" aria-label="Previous page" disabled data-i18n-attr="aria-label:preview.prev">
@@ -684,7 +685,7 @@
           <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
         </svg>
-        <span>Drop PDF anywhere to open</span>
+        <span data-i18n="drop.anywhere">Drop PDF anywhere to open</span>
       </div>
     </div>
     <div class="shortcut-backdrop hidden" id="shortcut-backdrop">

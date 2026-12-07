@@ -378,6 +378,17 @@ const hi: Dict = {
   'controls.webp': 'WebP',
   'controls.png': 'PNG',
   'info.transparency': 'JPG से पारदर्शिता हट जाती है। लोगो और हस्ताक्षर के लिए PNG/WebP इस्तेमाल करें।',
+  'preview.compare': 'तुलना करें',
+  'target.presets': 'सरकारी फ़ॉर्म: 100 KB · वीज़ा / पोर्टल: 200 KB · ईमेल: 1 MB',
+  'drop.anywhere': 'खोलने के लिए PDF कहीं भी छोड़ें',
+  'drop.sample': 'सैंपल PDF से आज़माएँ',
+  'tools.searchPlaceholder': 'टूल खोजें… (जैसे merge, rotate, ocr)',
+  'tools.continueWith': 'आगे जारी रखें:',
+  'breakdown.images': '{count} एम्बेडेड इमेज',
+  'breakdown.noImages': 'कोई एम्बेडेड इमेज नहीं',
+  'breakdown.text': 'चुनने योग्य टेक्स्ट',
+  'breakdown.scanned': 'स्कैन / केवल इमेज',
+  'footer.stats': '0 KB अपलोड · {count} लोकल कंप्रेस',
 };
 
 export default hi;

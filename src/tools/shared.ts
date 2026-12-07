@@ -291,7 +291,8 @@ export function attachToolChain(
   bar.className = 'tool-chain';
   const label = document.createElement('span');
   label.className = 'tool-chain-label';
-  label.textContent = 'Continue with:';
+  label.dataset.i18n = 'tools.continueWith';
+  label.textContent = t('tools.continueWith');
   bar.append(label);
   for (const target of targets) {
     const btn = document.createElement('button');

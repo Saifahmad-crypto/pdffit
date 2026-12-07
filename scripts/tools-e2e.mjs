@@ -60,6 +60,19 @@ try {
   const mergeInfo = (await page.locator('#merge-result-info').textContent()) ?? '';
   check(mergeInfo.length > 0, `merge produced output (${mergeInfo})`);
 
+  // Tool search filter
+  await page.fill('#tool-search', 'ocr');
+  check(await page.locator('#tab-ocr').isVisible(), 'tool search shows matching OCR tab');
+  check(!(await page.locator('#tab-split').isVisible()), 'tool search hides non-matching tabs');
+  await page.fill('#tool-search', '');
+  check(await page.locator('#tab-split').isVisible(), 'clearing tool search restores tabs');
+
+  // Tool chaining from Merge -> Page Manager
+  await page.locator('#merge-result .tool-chain button', { hasText: 'Page Manager' }).click();
+  await page.locator('#tool-pages').waitFor({ state: 'visible', timeout: 10000 });
+  await page.locator('#page-grid .page-card').first().waitFor({ timeout: 20000 });
+  check((await page.locator('#page-grid .page-card').count()) >= 2, 'tool chaining loads merged PDF into Page Manager');
+
   // 2. Split PDF
   await page.locator('#tab-split').click();
   await page.setInputFiles('#split-input', path.join(fixtures, 'sample.pdf'));

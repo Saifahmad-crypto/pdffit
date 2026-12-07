@@ -382,6 +382,17 @@ const fr: Dict = {
   'controls.webp': 'WebP',
   'controls.png': 'PNG',
   'info.transparency': 'Le JPG supprime la transparence. Utilisez PNG/WebP pour les logos et les signatures.',
+  'preview.compare': 'Comparer',
+  'target.presets': 'Formulaire : 100 KB · Portail / visa : 200 KB · E-mail : 1 MB',
+  'drop.anywhere': 'Déposez le PDF n’importe où pour l’ouvrir',
+  'drop.sample': 'Essayer avec un PDF exemple',
+  'tools.searchPlaceholder': 'Filtrer les outils… (ex. merge, rotate, ocr)',
+  'tools.continueWith': 'Continuer avec :',
+  'breakdown.images': '{count} image(s) intégrée(s)',
+  'breakdown.noImages': 'Aucune image intégrée',
+  'breakdown.text': 'Texte sélectionnable',
+  'breakdown.scanned': 'Numérisé / image uniquement',
+  'footer.stats': '0 KB envoyé · {count} compressé(s) localement',
 };
 
 export default fr;

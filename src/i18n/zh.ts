@@ -372,6 +372,17 @@ const zh: Dict = {
   'controls.webp': 'WebP',
   'controls.png': 'PNG',
   'info.transparency': 'JPG 会移除透明度。徽标和签名请使用 PNG/WebP。',
+  'preview.compare': '对比',
+  'target.presets': '政务表单: 100 KB · 签证/门户: 200 KB · 邮件: 1 MB',
+  'drop.anywhere': '将 PDF 拖放至任意位置即可打开',
+  'drop.sample': '使用示例 PDF 体验',
+  'tools.searchPlaceholder': '筛选工具…（如 merge, rotate, ocr）',
+  'tools.continueWith': '继续使用：',
+  'breakdown.images': '{count} 张嵌入图片',
+  'breakdown.noImages': '无嵌入图片',
+  'breakdown.text': '可选中文本',
+  'breakdown.scanned': '扫描件 / 纯图片',
+  'footer.stats': '已上传 0 KB · 本地已压缩 {count} 次',
 };
 
 export default zh;

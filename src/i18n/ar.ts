@@ -380,6 +380,17 @@ const ar: Dict = {
   'controls.webp': 'WebP',
   'controls.png': 'PNG',
   'info.transparency': 'تزيل JPG الشفافية. استخدم PNG/WebP للشعارات والتوقيعات.',
+  'preview.compare': 'مقارنة',
+  'target.presets': 'نموذج حكومي: 100 KB · تأشيرة / بوابة: 200 KB · بريد: 1 MB',
+  'drop.anywhere': 'أسقط ملف PDF في أي مكان لفتحه',
+  'drop.sample': 'جرّب بملف PDF تجريبي',
+  'tools.searchPlaceholder': 'تصفية الأدوات… (مثل merge, rotate, ocr)',
+  'tools.continueWith': 'تابع باستخدام:',
+  'breakdown.images': '{count} صورة مضمنة',
+  'breakdown.noImages': 'لا توجد صور مضمنة',
+  'breakdown.text': 'نص قابل للتحديد',
+  'breakdown.scanned': 'ممسوح ضوئيًا / صور فقط',
+  'footer.stats': '0 KB مرفوعة · {count} تم ضغطها محليًا',
 };
 
 export default ar;

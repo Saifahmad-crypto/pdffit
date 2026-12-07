@@ -73,6 +73,7 @@ const compareSplit = $('compare-split');
 const compareCanvas = $<HTMLCanvasElement>('compare-canvas');
 const compareRange = $<HTMLInputElement>('compare-range');
 const pageDropOverlay = $('page-drop-overlay');
+const sampleBtn = document.getElementById('sample-btn') as HTMLButtonElement | null;
 const localStats = document.getElementById('local-stats');
 
 function renderLocalStats() {
@@ -80,7 +81,7 @@ function renderLocalStats() {
   try {
     const count = Number(localStorage.getItem('pdffit-count') || '0');
     if (count > 0) {
-      localStats.textContent = `0 KB uploaded · ${count} compressed locally`;
+      localStats.textContent = t('footer.stats', { count });
     }
   } catch {
     // Storage unavailable.
@@ -91,7 +92,56 @@ function bumpLocalStats() {
   try {
     const count = Number(localStorage.getItem('pdffit-count') || '0') + 1;
     localStorage.setItem('pdffit-count', String(count));
-    renderLocalStats();
+    sampleBtn?.addEventListener('click', async () => {
+  if (state.busy) return;
+  sampleBtn.disabled = true;
+  try {
+    const { PDFDocument, StandardFonts, rgb } = await import('@cantoo/pdf-lib');
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 960;
+    canvas.height = 540;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const grad = ctx.createLinearGradient(0, 0, 960, 540);
+      grad.addColorStop(0, '#1e293b');
+      grad.addColorStop(1, '#3b82f6');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 960, 540);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.fillText('PDFFit Sample Document', 56, 120);
+      ctx.font = '24px sans-serif';
+      ctx.fillText('Client-side compression preview with embedded image & text.', 56, 172);
+    }
+    const jpgBytes = await new Promise<Uint8Array>((resolve) =>
+      canvas.toBlob(
+        async (blob) => resolve(new Uint8Array(await (blob ?? new Blob()).arrayBuffer())),
+        'image/jpeg',
+        0.95,
+      ),
+    );
+    const img = await doc.embedJpg(jpgBytes);
+    for (let i = 1; i <= 2; i++) {
+      const page = doc.addPage([595, 842]);
+      page.drawText(`PDFFit Sample PDF — Page ${i}`, { x: 48, y: 780, size: 18, font, color: rgb(0.1, 0.1, 0.1) });
+      page.drawText(
+        'This sample PDF combines selectable text and an embedded high-resolution image.',
+        { x: 48, y: 748, size: 11, font, color: rgb(0.3, 0.3, 0.3) },
+      );
+      page.drawImage(img, { x: 48, y: 420, width: 499, height: 280 });
+    }
+    const bytes = await doc.save();
+    const sampleFile = new File([bytes as BlobPart], 'pdffit-sample.pdf', { type: 'application/pdf' });
+    await handleFiles([sampleFile]);
+  } finally {
+    sampleBtn.disabled = false;
+  }
+});
+
+renderLocalStats();
   } catch {
     // Storage unavailable.
   }
@@ -540,12 +590,12 @@ async function renderBreakdown() {
     if (!info || !state.file) return;
     const pills: string[] = [];
     if (info.images > 0) {
-      const suffix = state.pages > info.sampledPages ? `+ (first ${info.sampledPages}p)` : '';
-      pills.push(`${info.images} embedded image${info.images === 1 ? '' : 's'}${suffix}`);
+      const baseText = t('breakdown.images', { count: info.images });
+      pills.push(state.pages > info.sampledPages ? `${baseText}+` : baseText);
     } else {
-      pills.push('No embedded images');
+      pills.push(t('breakdown.noImages'));
     }
-    pills.push(info.hasText ? 'Selectable text' : 'Scanned / image-only');
+    pills.push(t(info.hasText ? 'breakdown.text' : 'breakdown.scanned'));
     for (const text of pills) {
       const pill = document.createElement('span');
       pill.className = 'breakdown-pill';
@@ -1186,6 +1236,55 @@ tabCompare.addEventListener('click', () => {
 compareRange.addEventListener('input', () => {
   compareSplit.style.setProperty('--split', `${compareRange.value}%`);
 });
+sampleBtn?.addEventListener('click', async () => {
+  if (state.busy) return;
+  sampleBtn.disabled = true;
+  try {
+    const { PDFDocument, StandardFonts, rgb } = await import('@cantoo/pdf-lib');
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 960;
+    canvas.height = 540;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const grad = ctx.createLinearGradient(0, 0, 960, 540);
+      grad.addColorStop(0, '#1e293b');
+      grad.addColorStop(1, '#3b82f6');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 960, 540);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.fillText('PDFFit Sample Document', 56, 120);
+      ctx.font = '24px sans-serif';
+      ctx.fillText('Client-side compression preview with embedded image & text.', 56, 172);
+    }
+    const jpgBytes = await new Promise<Uint8Array>((resolve) =>
+      canvas.toBlob(
+        async (blob) => resolve(new Uint8Array(await (blob ?? new Blob()).arrayBuffer())),
+        'image/jpeg',
+        0.95,
+      ),
+    );
+    const img = await doc.embedJpg(jpgBytes);
+    for (let i = 1; i <= 2; i++) {
+      const page = doc.addPage([595, 842]);
+      page.drawText(`PDFFit Sample PDF — Page ${i}`, { x: 48, y: 780, size: 18, font, color: rgb(0.1, 0.1, 0.1) });
+      page.drawText(
+        'This sample PDF combines selectable text and an embedded high-resolution image.',
+        { x: 48, y: 748, size: 11, font, color: rgb(0.3, 0.3, 0.3) },
+      );
+      page.drawImage(img, { x: 48, y: 420, width: 499, height: 280 });
+    }
+    const bytes = await doc.save();
+    const sampleFile = new File([bytes as BlobPart], 'pdffit-sample.pdf', { type: 'application/pdf' });
+    await handleFiles([sampleFile]);
+  } finally {
+    sampleBtn.disabled = false;
+  }
+});
+
 renderLocalStats();
 
 // Keyboard shortcuts
@@ -1281,6 +1380,8 @@ document.addEventListener('keydown', (event) => {
 // Keep dynamically rendered text in sync with the active language.
 onLanguageChange(() => {
   renderFileSub();
+  renderLocalStats();
+  if (state.file && !state.batchMode) void renderBreakdown();
   updateMemoryWarning(state.file);
   updateModeNote();
   renderProgress();

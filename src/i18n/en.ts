@@ -377,6 +377,17 @@ const en: Dict = {
   'password.cancel': 'Cancel',
   'password.wrong': 'That password is incorrect. Try again.',
   'btn.cancel': 'Cancel',
+  'preview.compare': 'Compare',
+  'target.presets': 'Govt form: 100 KB · Visa / portal: 200 KB · Email: 1 MB',
+  'drop.anywhere': 'Drop PDF anywhere to open',
+  'drop.sample': 'Try with a sample PDF',
+  'tools.searchPlaceholder': 'Filter tools… (e.g. merge, rotate, ocr)',
+  'tools.continueWith': 'Continue with:',
+  'breakdown.images': '{count} embedded image(s)',
+  'breakdown.noImages': 'No embedded images',
+  'breakdown.text': 'Selectable text',
+  'breakdown.scanned': 'Scanned / image-only',
+  'footer.stats': '0 KB uploaded · {count} compressed locally',
 };
 
 export default en;
