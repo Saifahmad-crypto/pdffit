@@ -1,4 +1,5 @@
-const CACHE_NAME = 'pdffit-v3';
+const CACHE_NAME = 'pdffit-v4';
+const SHARE_CACHE = 'pdffit-share';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -30,8 +31,37 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
   const url = new URL(request.url);
+
+  // Web Share Target: the OS posts a file here, we stash it and redirect home.
+  if (request.method === 'POST' && url.pathname.endsWith('/share-target')) {
+    event.respondWith(
+      (async () => {
+        try {
+          const form = await request.formData();
+          const file = form.get('pdf');
+          if (file && typeof file !== 'string') {
+            const cache = await caches.open(SHARE_CACHE);
+            await cache.put(
+              'share-target-file',
+              new Response(file, {
+                headers: {
+                  'Content-Type': file.type || 'application/pdf',
+                  'X-File-Name': encodeURIComponent(file.name || 'shared.pdf'),
+                },
+              }),
+            );
+          }
+        } catch {
+          // Fall through to the redirect so the app still opens.
+        }
+        return Response.redirect(new URL('./?shared=1', self.location.href).href, 303);
+      })(),
+    );
+    return;
+  }
+
+  if (request.method !== 'GET') return;
   if (url.origin !== self.location.origin) return;
 
   // Network-first for HTML navigations so deploys are picked up immediately when online.

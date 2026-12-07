@@ -121,6 +121,15 @@
               <li><a class="nav-dropdown-item" href="./tools.html#img2pdf" role="menuitem" data-i18n="tools.tab.img2pdf">Images to PDF</a></li>
               <li><a class="nav-dropdown-item" href="./tools.html#pdf2img" role="menuitem" data-i18n="tools.tab.pdf2img">PDF to Images</a></li>
               <li><a class="nav-dropdown-item" href="./tools.html#imgcompress" role="menuitem" data-i18n="tools.tab.imgcompress">Image Compressor</a></li>
+              <li><a class="nav-dropdown-item" href="./tools.html#rotate" role="menuitem" data-i18n="tools.tab.rotate">Rotate PDF</a></li>
+              <li><a class="nav-dropdown-item" href="./tools.html#extract" role="menuitem" data-i18n="tools.tab.extract">Extract pages</a></li>
+              <li><a class="nav-dropdown-item" href="./tools.html#headerfooter" role="menuitem" data-i18n="tools.tab.hf">Header/Footer</a></li>
+              <li><a class="nav-dropdown-item" href="./tools.html#crop" role="menuitem" data-i18n="tools.tab.crop">Crop/Resize</a></li>
+              <li><a class="nav-dropdown-item" href="./tools.html#nup" role="menuitem" data-i18n="tools.tab.nup">N-up</a></li>
+              <li><a class="nav-dropdown-item" href="./tools.html#pdf2text" role="menuitem" data-i18n="tools.tab.pdf2text">PDF to Text</a></li>
+              <li><a class="nav-dropdown-item" href="./tools.html#pdf2long" role="menuitem" data-i18n="tools.tab.pdf2long">Long Image</a></li>
+              <li><a class="nav-dropdown-item" href="./tools.html#ocr" role="menuitem" data-i18n="tools.tab.ocr">OCR</a></li>
+              <li><a class="nav-dropdown-item" href="./tools.html#protect" role="menuitem" data-i18n="tools.tab.protect">Protect</a></li>
             </ul>
           </div>
           <a class="nav-link" href="./about.html" data-i18n="nav.about">About</a>
@@ -146,6 +155,12 @@
             <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <rect x="1.5" y="4" width="13" height="8" rx="1.8" stroke="currentColor" stroke-width="1.3" />
               <path d="M4 6.5h1M7 6.5h1M10 6.5h1M4 9.5h1M10 9.5h1M6 9.5h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="header-btn install-btn hidden" id="install-btn" type="button" aria-label="Install PDFFit" data-i18n-attr="aria-label:install.aria;title:install.aria">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 2v7m0 0 2.5-2.5M8 9 5.5 6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M3 10.5V12a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 13 12v-1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
             </svg>
           </button>
           <button class="header-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode">
@@ -286,6 +301,96 @@
               <span class="tool-card-copy">
                 <span class="tool-card-title" data-i18n="tools.imgc.title">Image Compressor</span>
                 <span class="tool-card-desc" data-i18n="tools.imgc.desc">Shrink JPG, PNG and WebP images to a target size.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./tools.html#rotate">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 5a7 7 0 1 1-6.6 4.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /><path d="M4 4v5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="tools.rotate.title">Rotate PDF</span>
+                <span class="tool-card-desc" data-i18n="tools.rotate.desc">Turn every page — or just a range — by 90°, 180° or 270°.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./tools.html#extract">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="12" height="16" rx="1.8" stroke="currentColor" stroke-width="1.6" /><path d="M8 7h4M8 10h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /><path d="M16 14h5m0 0-2-2m2 2-2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="tools.extract.title">Extract pages</span>
+                <span class="tool-card-desc" data-i18n="tools.extract.desc">Pull selected pages into a brand-new PDF.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./tools.html#headerfooter">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="1.8" stroke="currentColor" stroke-width="1.6" /><path d="M7 7h10M7 17h10M7 11h5M7 13.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="tools.hf.title">Header &amp; footer</span>
+                <span class="tool-card-desc" data-i18n="tools.hf.desc">Add text to the top or bottom of every page. Use {page} and {total} placeholders.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./tools.html#crop">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M7 3v14h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><path d="M3 7h14v14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="tools.crop.title">Crop &amp; resize pages</span>
+                <span class="tool-card-desc" data-i18n="tools.crop.desc">Trim margins or change the page size of every page.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./tools.html#nup">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.2" stroke="currentColor" stroke-width="1.6" /><rect x="13" y="3" width="8" height="8" rx="1.2" stroke="currentColor" stroke-width="1.6" /><rect x="3" y="13" width="8" height="8" rx="1.2" stroke="currentColor" stroke-width="1.6" /><rect x="13" y="13" width="8" height="8" rx="1.2" stroke="currentColor" stroke-width="1.6" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="tools.nup.title">N-up / booklet pages</span>
+                <span class="tool-card-desc" data-i18n="tools.nup.desc">Place 2 or 4 pages on a single sheet for printing.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./tools.html#pdf2text">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="12" height="16" rx="1.8" stroke="currentColor" stroke-width="1.6" /><path d="M7 15l2.5-6 2.5 6M8 13h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><path d="M17 9h4M19 9v7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="tools.pdf2text.title">PDF to text</span>
+                <span class="tool-card-desc" data-i18n="tools.pdf2text.desc">Extract selectable text from every page and save it as .txt.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./tools.html#pdf2long">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="7" y="2.5" width="10" height="7" rx="1.2" stroke="currentColor" stroke-width="1.6" /><rect x="7" y="11.5" width="10" height="10" rx="1.2" stroke="currentColor" stroke-width="1.6" /><path d="M10 6h4M10 15h4M10 18h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="tools.pdf2long.title">PDF to long image</span>
+                <span class="tool-card-desc" data-i18n="tools.pdf2long.desc">Stack every page into one tall JPG or PNG — great for sharing.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./tools.html#ocr">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /><path d="M8 9h8M8 12h8M8 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="tools.ocr.title">OCR — scanned PDF to text</span>
+                <span class="tool-card-desc" data-i18n="tools.ocr.desc">Read text from scanned PDFs and images. Runs locally; the first run downloads the language model.</span>
+              </span>
+              <span class="tool-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="tool-card" href="./tools.html#protect">
+              <span class="tool-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="10" width="15" height="10" rx="2" stroke="currentColor" stroke-width="1.6" /><path d="M8 10V7.5a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /><circle cx="12" cy="15" r="1.4" fill="currentColor" /></svg>
+              </span>
+              <span class="tool-card-copy">
+                <span class="tool-card-title" data-i18n="tools.protect.title">Password-protect PDF</span>
+                <span class="tool-card-desc" data-i18n="tools.protect.desc">Encrypt a PDF with AES-256 so only people with the password can open it.</span>
               </span>
               <span class="tool-card-arrow" aria-hidden="true">→</span>
             </a>

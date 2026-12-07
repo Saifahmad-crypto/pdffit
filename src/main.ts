@@ -113,8 +113,14 @@ interface BatchItem {
     bar: HTMLElement;
     barFill: HTMLElement;
     download: HTMLButtonElement;
+    action: HTMLButtonElement;
   } | null;
 }
+
+const ICON_X =
+  '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>';
+const ICON_RETRY =
+  '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>';
 
 const state = {
   file: null as File | null,
@@ -136,6 +142,7 @@ const state = {
 let lastProgress: ProgressUpdate | null = null;
 let lastBatchProgress: { index: number; total: number; update: ProgressUpdate } | null = null;
 let activeJob: CompressionJob | null = null;
+let cancelCurrentId: number | null = null;
 let cancelled = false;
 let lastError: Message | null = null;
 let lastHeroError: Message | null = null;
@@ -445,7 +452,7 @@ function updateZipButton() {
 
 function updateBatchRow(item: BatchItem) {
   if (!item.refs) return;
-  const { row, size, status, error, bar, barFill, download } = item.refs;
+  const { row, size, status, error, bar, barFill, download, action } = item.refs;
   row.classList.toggle('error', item.status === 'error');
   size.textContent = item.result
     ? `${formatBytes(item.file.size)} → ${formatBytes(item.result.bytes.length)}`
@@ -465,6 +472,13 @@ function updateBatchRow(item: BatchItem) {
   barFill.style.width = `${Math.round(item.progress * 100)}%`;
   download.disabled = !item.result;
   download.setAttribute('aria-label', t('btn.download'));
+
+  const working = item.status === 'working';
+  const retryable = item.status === 'error';
+  action.classList.toggle('hidden', !working && !retryable);
+  action.innerHTML = working ? ICON_X : ICON_RETRY;
+  action.setAttribute('aria-label', working ? t('batch.cancel') : t('batch.retry'));
+  action.title = working ? t('batch.cancel') : t('batch.retry');
 }
 
 function createBatchRow(item: BatchItem): HTMLElement {
@@ -509,8 +523,26 @@ function createBatchRow(item: BatchItem): HTMLElement {
     }
   });
 
-  row.append(icon, info, download);
-  item.refs = { row, size, status, error, bar, barFill, download };
+  const action = document.createElement('button');
+  action.type = 'button';
+  action.className = 'icon-btn hidden';
+  action.addEventListener('click', () => {
+    if (item.status === 'working') {
+      cancelCurrentId = item.id;
+      activeJob?.cancel();
+      return;
+    }
+    if (item.status === 'error') {
+      item.status = 'queued';
+      item.errorKey = null;
+      item.progress = 0;
+      updateBatchRow(item);
+      if (!state.busy) void runBatch();
+    }
+  });
+
+  row.append(icon, info, action, download);
+  item.refs = { row, size, status, error, bar, barFill, download, action };
   updateBatchRow(item);
   return row;
 }
@@ -595,6 +627,7 @@ async function runBatch() {
   if (!queue.length) return;
   clearError();
   cancelled = false;
+  cancelCurrentId = null;
   setBusy(true);
   progress.classList.remove('hidden');
   progressLabel.textContent = t('progress.preparing');
@@ -627,6 +660,13 @@ async function runBatch() {
       item.status = 'done';
     } catch (error) {
       if ((error as { name?: string })?.name === 'AbortError') {
+        if (cancelCurrentId === item.id) {
+          cancelCurrentId = null;
+          item.status = 'error';
+          item.errorKey = 'batch.cancelled';
+          updateBatchRow(item);
+          continue;
+        }
         item.status = 'queued';
         break;
       }
@@ -649,6 +689,8 @@ async function runBatch() {
   if (cancelled) {
     cancelled = false;
     resetAll();
+  } else if (state.batch.some((item) => item.status === 'queued')) {
+    void runBatch();
   }
 }
 
@@ -895,6 +937,22 @@ dropzone.addEventListener('drop', (event) => {
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
 
+// Paste a PDF straight from the clipboard (Ctrl/Cmd+V).
+document.addEventListener('paste', (event) => {
+  const target = event.target as HTMLElement | null;
+  if (target && (target.matches('input, textarea') || target.isContentEditable)) return;
+  if (state.busy) return;
+  const files: File[] = [];
+  for (const item of Array.from(event.clipboardData?.items ?? [])) {
+    if (item.kind !== 'file') continue;
+    const file = item.getAsFile();
+    if (file) files.push(file);
+  }
+  if (!files.length) return;
+  event.preventDefault();
+  void handleFiles(files);
+});
+
 // Controls
 targetChips.addEventListener('click', (event) => {
   const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
@@ -1052,3 +1110,25 @@ onLanguageChange(() => {
 compressLabel.textContent = t('btn.compress');
 renderFileSub();
 selectTarget(targetChips.querySelector<HTMLButtonElement>('.chip.active'));
+
+// Web Share Target handoff: the service worker stored the shared file in a cache.
+async function loadSharedTarget(): Promise<void> {
+  const params = new URLSearchParams(location.search);
+  if (!params.has('shared')) return;
+  history.replaceState(null, '', location.pathname);
+  if (!('caches' in window)) return;
+  try {
+    const cache = await caches.open('pdffit-share');
+    const response = await cache.match('share-target-file');
+    if (!response) return;
+    const blob = await response.blob();
+    const name = decodeURIComponent(response.headers.get('X-File-Name') || 'shared.pdf');
+    await cache.delete('share-target-file');
+    const file = new File([blob], name, { type: blob.type || 'application/pdf' });
+    await handleFiles([file]);
+  } catch {
+    // A failed handoff should never block the normal landing page.
+  }
+}
+
+void loadSharedTarget();

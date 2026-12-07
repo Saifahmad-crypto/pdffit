@@ -1,6 +1,6 @@
 import './site';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
-import { PDFDocument, degrees } from 'pdf-lib';
+import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
 import type { LevelId } from './compressor';
 import { onLanguageChange, t } from './i18n';
 
@@ -136,8 +136,41 @@ document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
 
 // Tabs
-type Tool = 'compress' | 'merge' | 'split' | 'pages' | 'img2pdf' | 'pdf2img' | 'imgcompress';
-const TOOL_IDS: Tool[] = ['compress', 'merge', 'split', 'pages', 'img2pdf', 'pdf2img', 'imgcompress'];
+type Tool =
+  | 'compress'
+  | 'merge'
+  | 'split'
+  | 'pages'
+  | 'img2pdf'
+  | 'pdf2img'
+  | 'imgcompress'
+  | 'rotate'
+  | 'extract'
+  | 'headerfooter'
+  | 'crop'
+  | 'nup'
+  | 'pdf2text'
+  | 'pdf2long'
+  | 'ocr'
+  | 'protect';
+const TOOL_IDS: Tool[] = [
+  'compress',
+  'merge',
+  'split',
+  'pages',
+  'img2pdf',
+  'pdf2img',
+  'imgcompress',
+  'rotate',
+  'extract',
+  'headerfooter',
+  'crop',
+  'nup',
+  'pdf2text',
+  'pdf2long',
+  'ocr',
+  'protect',
+];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
   compress: $('tool-compress'),
@@ -147,6 +180,15 @@ const panels: Record<Tool, HTMLElement> = {
   img2pdf: $('tool-img2pdf'),
   pdf2img: $('tool-pdf2img'),
   imgcompress: $('tool-imgcompress'),
+  rotate: $('tool-rotate'),
+  extract: $('tool-extract'),
+  headerfooter: $('tool-headerfooter'),
+  crop: $('tool-crop'),
+  nup: $('tool-nup'),
+  pdf2text: $('tool-pdf2text'),
+  pdf2long: $('tool-pdf2long'),
+  ocr: $('tool-ocr'),
+  protect: $('tool-protect'),
 };
 
 function selectTool(tool: Tool, updateHash = true) {
@@ -519,6 +561,74 @@ let pageEntries: PageEntry[] = [];
 let pagesNextId = 1;
 let pagesOutput: Uint8Array | null = null;
 
+interface PageSnapshotItem {
+  id: number;
+  rotation: number;
+  level: LevelId | null;
+}
+
+const pageEntryById = new Map<number, PageEntry>();
+let pageHistory: PageSnapshotItem[][] = [];
+let pageHistoryIndex = -1;
+const pagesUndo = $<HTMLButtonElement>('pages-undo');
+const pagesRedo = $<HTMLButtonElement>('pages-redo');
+
+function pageSnapshot(): PageSnapshotItem[] {
+  return pageEntries.map((entry) => ({
+    id: entry.id,
+    rotation: entry.rotation,
+    level: entry.level,
+  }));
+}
+
+function updateHistoryButtons() {
+  pagesUndo.disabled = pageHistoryIndex <= 0;
+  pagesRedo.disabled = pageHistoryIndex >= pageHistory.length - 1;
+}
+
+function pushPageHistory() {
+  pageHistory = pageHistory.slice(0, pageHistoryIndex + 1);
+  pageHistory.push(pageSnapshot());
+  pageHistoryIndex = pageHistory.length - 1;
+  updateHistoryButtons();
+}
+
+function applyPageSnapshot(snapshot: PageSnapshotItem[]) {
+  cancelEstimate();
+  const next: PageEntry[] = [];
+  for (const item of snapshot) {
+    const entry = pageEntryById.get(item.id);
+    if (!entry) continue;
+    entry.rotation = item.rotation;
+    entry.level = item.level;
+    entry.selected = false;
+    entry.el.classList.remove('selected');
+    entry.canvas.style.transform = `rotate(${entry.rotation}deg)`;
+    next.push(entry);
+  }
+  pageEntries = next;
+  pageEntries.forEach((entry) => pageGrid.append(entry.el));
+  refreshPageNumbers();
+  updatePageBadges();
+  updateSelectionInfo();
+  pagesInfo.textContent = `${pageEntries.length} page${pageEntries.length === 1 ? '' : 's'}`;
+  resetPagesResult();
+  scheduleEstimate();
+  updateHistoryButtons();
+}
+
+pagesUndo.addEventListener('click', () => {
+  if (pageHistoryIndex <= 0) return;
+  pageHistoryIndex--;
+  applyPageSnapshot(pageHistory[pageHistoryIndex]);
+});
+
+pagesRedo.addEventListener('click', () => {
+  if (pageHistoryIndex >= pageHistory.length - 1) return;
+  pageHistoryIndex++;
+  applyPageSnapshot(pageHistory[pageHistoryIndex]);
+});
+
 const pageGrid = $('page-grid');
 const pagesToolbar = $('pages-toolbar');
 const pagesInfo = $('pages-info');
@@ -546,6 +656,10 @@ function resetPages() {
   pagesBytes = null;
   pagesFile = null;
   pageEntries = [];
+  pageEntryById.clear();
+  pageHistory = [];
+  pageHistoryIndex = -1;
+  updateHistoryButtons();
   pageGrid.replaceChildren();
   pagesToolbar.classList.add('hidden');
   pagesSave.disabled = false;
@@ -619,6 +733,7 @@ function createPageCard(entry: PageEntry, pageNumber: number): HTMLElement {
     canvas.style.transform = `rotate(${entry.rotation}deg)`;
     resetPagesResult();
     scheduleEstimate();
+    pushPageHistory();
   });
   const remove = iconButton(ICONS.remove, 'Delete page');
   remove.addEventListener('click', () => deletePage(entry));
@@ -638,6 +753,7 @@ function movePage(entry: PageEntry, delta: number) {
   pageEntries.forEach((item) => pageGrid.append(item.el));
   refreshPageNumbers();
   resetPagesResult();
+  pushPageHistory();
 }
 
 function deletePage(entry: PageEntry) {
@@ -648,6 +764,7 @@ function deletePage(entry: PageEntry) {
   resetPagesResult();
   updateSelectionInfo();
   scheduleEstimate();
+  pushPageHistory();
 }
 
 let pagesDragIndex: number | null = null;
@@ -684,6 +801,7 @@ function attachPageDrag() {
       pageEntries.forEach((entry) => pageGrid.append(entry.el));
       refreshPageNumbers();
       resetPagesResult();
+      pushPageHistory();
     });
   }
 }
@@ -839,6 +957,7 @@ async function loadPagesFile(file: File) {
     };
     const card = createPageCard(entry, pageNumber);
     pageEntries.push(entry);
+    pageEntryById.set(entry.id, entry);
     pageGrid.append(card);
     pagesInfo.textContent = `Rendering ${pageNumber}/${total}…`;
     const page = await pagesDoc.getPage(pageNumber);
@@ -852,6 +971,9 @@ async function loadPagesFile(file: File) {
   updateSelectionInfo();
   updatePageBadges();
   scheduleEstimate();
+  pageHistory = [pageSnapshot()];
+  pageHistoryIndex = 0;
+  updateHistoryButtons();
 }
 
 async function savePages() {
@@ -946,6 +1068,7 @@ pagesLevelChips.addEventListener('click', (event) => {
   updateSelectionInfo();
   scheduleEstimate();
   resetPagesResult();
+  pushPageHistory();
 });
 
 $('pages-select-all').addEventListener('click', () => {
@@ -1757,4 +1880,734 @@ imgcChips.addEventListener('click', (event) => {
 
 onLanguageChange(() => {
   imageCompressItems.forEach(updateImageCompressRow);
+});
+
+// ---------------------------------------------------------------------------
+// Shared helpers for the extra PDF tools
+// ---------------------------------------------------------------------------
+const MM_TO_PT = 72 / 25.4;
+
+interface SinglePdfState {
+  file: File | null;
+  bytes: Uint8Array | null;
+  pages: number;
+}
+
+async function getPageCount(bytes: Uint8Array): Promise<number> {
+  const pdfjs = await getPdfjs();
+  const task = pdfjs.getDocument({ data: bytes.slice() });
+  try {
+    const doc = await task.promise;
+    return doc.numPages;
+  } finally {
+    void task.destroy();
+  }
+}
+
+function expandRanges(ranges: Array<[number, number]>): number[] {
+  const indices: number[] = [];
+  for (const [from, to] of ranges) {
+    for (let page = from; page <= to; page++) indices.push(page - 1);
+  }
+  return indices;
+}
+
+function baseName(name: string): string {
+  return name.replace(/\.[^.]+$/, '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').trim() || 'document';
+}
+
+function resetToolResult(prefix: string) {
+  document.getElementById(`${prefix}-result`)?.classList.add('hidden');
+  const info = document.getElementById(`${prefix}-result-info`);
+  if (info) info.textContent = '';
+}
+
+function setupSinglePdf(
+  prefix: string,
+  options: { onLoad?: (state: SinglePdfState) => void } = {},
+): SinglePdfState {
+  const state: SinglePdfState = { file: null, bytes: null, pages: 0 };
+  const drop = document.getElementById(`${prefix}-drop`);
+  const input = document.getElementById(`${prefix}-input`) as HTMLInputElement | null;
+  const fileRow = document.getElementById(`${prefix}-file`);
+  const nameEl = document.getElementById(`${prefix}-file-name`);
+  const pagesEl = document.getElementById(`${prefix}-file-pages`);
+  const clearBtn = document.getElementById(`${prefix}-clear`);
+  const button = document.getElementById(`${prefix}-btn`) as HTMLButtonElement | null;
+  if (!drop || !input || !fileRow || !nameEl || !pagesEl || !clearBtn || !button) return state;
+
+  async function load(file: File) {
+    hideToolError(`${prefix}-error`);
+    resetToolResult(prefix);
+    const invalid = validatePdfFile(file);
+    if (invalid) {
+      showToolError(`${prefix}-error`, invalid);
+      return;
+    }
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const pages = await getPageCount(bytes);
+      state.file = file;
+      state.bytes = bytes;
+      state.pages = pages;
+      nameEl!.textContent = file.name;
+      pagesEl!.textContent = `${pages} page${pages === 1 ? '' : 's'}`;
+      fileRow!.classList.remove('hidden');
+      button!.disabled = false;
+      options.onLoad?.(state);
+    } catch (error) {
+      showToolError(`${prefix}-error`, t(pdfErrorKey(error)));
+    }
+  }
+
+  function clear() {
+    state.file = null;
+    state.bytes = null;
+    state.pages = 0;
+    fileRow!.classList.add('hidden');
+    button!.disabled = true;
+    hideToolError(`${prefix}-error`);
+    resetToolResult(prefix);
+  }
+
+  setupDrop(drop, input, (files) => void load(files[0]));
+  clearBtn.addEventListener('click', clear);
+  return state;
+}
+
+async function loadPdf(bytes: Uint8Array) {
+  return PDFDocument.load(bytes, { ignoreEncryption: true });
+}
+
+function pdfBlob(bytes: Uint8Array): Blob {
+  return new Blob([bytes as BlobPart], { type: 'application/pdf' });
+}
+
+// ---------------------------------------------------------------------------
+// Rotate PDF
+// ---------------------------------------------------------------------------
+const rotateState = setupSinglePdf('rotate');
+{
+  const angle = $<HTMLSelectElement>('rotate-angle');
+  const scope = $<HTMLSelectElement>('rotate-scope');
+  const rangeWrap = $('rotate-range-wrap');
+  const range = $<HTMLInputElement>('rotate-range');
+  let output: Uint8Array | null = null;
+  scope.addEventListener('change', () => {
+    rangeWrap.classList.toggle('hidden', scope.value !== 'range');
+  });
+  $('rotate-btn').addEventListener('click', () => {
+    void (async () => {
+      if (!rotateState.bytes) return;
+      hideToolError('rotate-error');
+      resetToolResult('rotate');
+      setStatus('rotate-status', 'Rotating…');
+      try {
+        const doc = await loadPdf(rotateState.bytes);
+        let indices: number[] | null;
+        if (scope.value === 'range') {
+          const parsed = parseRanges(range.value, rotateState.pages);
+          indices = parsed ? expandRanges(parsed) : null;
+        } else {
+          indices = doc.getPageIndices();
+        }
+        if (!indices) {
+          showToolError('rotate-error', 'Enter a valid page range, for example 1-3, 5.');
+          return;
+        }
+        const value = Number(angle.value);
+        for (const index of indices) {
+          const page = doc.getPage(index);
+          page.setRotation(degrees((page.getRotation().angle + value) % 360));
+        }
+        output = await doc.save();
+        $('rotate-result-info').textContent = `${formatBytes(output.length)} · ${indices.length} pages`;
+        $('rotate-result').classList.remove('hidden');
+      } catch {
+        showToolError('rotate-error', 'Could not rotate this PDF. It may be encrypted or damaged.');
+      } finally {
+        setStatus('rotate-status', '');
+      }
+    })();
+  });
+  $('rotate-download').addEventListener('click', () => {
+    if (output) downloadBlob(pdfBlob(output), `${baseName(rotateState.file?.name ?? 'document')}-rotated.pdf`);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Extract pages
+// ---------------------------------------------------------------------------
+const extractState = setupSinglePdf('extract');
+{
+  const range = $<HTMLInputElement>('extract-range');
+  let output: Uint8Array | null = null;
+  $('extract-btn').addEventListener('click', () => {
+    void (async () => {
+      if (!extractState.bytes) return;
+      hideToolError('extract-error');
+      resetToolResult('extract');
+      const parsed = parseRanges(range.value, extractState.pages);
+      if (!parsed) {
+        showToolError('extract-error', 'Enter a valid page range, for example 1-3, 5.');
+        return;
+      }
+      setStatus('extract-status', 'Extracting…');
+      try {
+        const source = await loadPdf(extractState.bytes);
+        const outputDoc = await PDFDocument.create();
+        const indices = expandRanges(parsed).filter((index) => index >= 0 && index < source.getPageCount());
+        const copied = await outputDoc.copyPages(source, indices);
+        copied.forEach((page) => outputDoc.addPage(page));
+        output = await outputDoc.save();
+        $('extract-result-info').textContent = `${formatBytes(output.length)} · ${indices.length} pages`;
+        $('extract-result').classList.remove('hidden');
+      } catch {
+        showToolError('extract-error', 'Could not extract these pages. Check the range and try again.');
+      } finally {
+        setStatus('extract-status', '');
+      }
+    })();
+  });
+  $('extract-download').addEventListener('click', () => {
+    if (output) downloadBlob(pdfBlob(output), `${baseName(extractState.file?.name ?? 'document')}-pages.pdf`);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Header & footer
+// ---------------------------------------------------------------------------
+const headerFooterState = setupSinglePdf('headerfooter');
+{
+  let output: Uint8Array | null = null;
+  $('headerfooter-btn').addEventListener('click', () => {
+    void (async () => {
+      if (!headerFooterState.bytes) return;
+      hideToolError('headerfooter-error');
+      resetToolResult('headerfooter');
+      const header = $<HTMLInputElement>('headerfooter-header').value.trim();
+      const footer = $<HTMLInputElement>('headerfooter-footer').value.trim();
+      if (!header && !footer) {
+        showToolError('headerfooter-error', 'Add a header or footer text first.');
+        return;
+      }
+      const size = Math.min(36, Math.max(6, Number($<HTMLInputElement>('headerfooter-size').value) || 10));
+      const margin = Math.min(40, Math.max(5, Number($<HTMLInputElement>('headerfooter-margin').value) || 15)) * MM_TO_PT;
+      setStatus('headerfooter-status', 'Drawing…');
+      try {
+        const doc = await loadPdf(headerFooterState.bytes);
+        const font = await doc.embedFont(StandardFonts.Helvetica);
+        const total = doc.getPageCount();
+        doc.getPages().forEach((page, index) => {
+          const { width, height } = page.getSize();
+          const replace = (text: string) =>
+            text.replace(/\{page\}/gi, String(index + 1)).replace(/\{total\}/gi, String(total));
+          if (header) {
+            const text = replace(header);
+            const textWidth = font.widthOfTextAtSize(text, size);
+            page.drawText(text, {
+              x: Math.max(margin, (width - textWidth) / 2),
+              y: height - margin - size,
+              size,
+              font,
+              color: rgb(0.25, 0.25, 0.25),
+            });
+          }
+          if (footer) {
+            const text = replace(footer);
+            const textWidth = font.widthOfTextAtSize(text, size);
+            page.drawText(text, {
+              x: Math.max(margin, (width - textWidth) / 2),
+              y: margin,
+              size,
+              font,
+              color: rgb(0.25, 0.25, 0.25),
+            });
+          }
+        });
+        output = await doc.save();
+        $('headerfooter-result-info').textContent = `${formatBytes(output.length)} · ${total} pages`;
+        $('headerfooter-result').classList.remove('hidden');
+      } catch {
+        showToolError('headerfooter-error', 'Could not add the header or footer to this PDF.');
+      } finally {
+        setStatus('headerfooter-status', '');
+      }
+    })();
+  });
+  $('headerfooter-download').addEventListener('click', () => {
+    if (output) {
+      downloadBlob(pdfBlob(output), `${baseName(headerFooterState.file?.name ?? 'document')}-header-footer.pdf`);
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Crop & resize
+// ---------------------------------------------------------------------------
+const cropState = setupSinglePdf('crop');
+{
+  const mode = $<HTMLSelectElement>('crop-mode');
+  const margins = $('crop-margins');
+  const sizeBox = $('crop-size');
+  const syncMode = () => {
+    margins.classList.toggle('hidden', mode.value !== 'crop');
+    sizeBox.classList.toggle('hidden', mode.value !== 'resize');
+  };
+  mode.addEventListener('change', syncMode);
+  syncMode();
+  let output: Uint8Array | null = null;
+  $('crop-btn').addEventListener('click', () => {
+    void (async () => {
+      if (!cropState.bytes) return;
+      hideToolError('crop-error');
+      resetToolResult('crop');
+      setStatus('crop-status', 'Applying…');
+      try {
+        const doc = await loadPdf(cropState.bytes);
+        if (mode.value === 'crop') {
+          const top = Number($<HTMLInputElement>('crop-top').value) || 0;
+          const right = Number($<HTMLInputElement>('crop-right').value) || 0;
+          const bottom = Number($<HTMLInputElement>('crop-bottom').value) || 0;
+          const left = Number($<HTMLInputElement>('crop-left').value) || 0;
+          for (const page of doc.getPages()) {
+            const box = page.getMediaBox();
+            const width = Math.max(10, box.width - (left + right) * MM_TO_PT);
+            const height = Math.max(10, box.height - (top + bottom) * MM_TO_PT);
+            page.setCropBox(
+              box.x + left * MM_TO_PT,
+              box.y + bottom * MM_TO_PT,
+              width,
+              height,
+            );
+          }
+        } else {
+          const targetW = Math.max(20, Number($<HTMLInputElement>('crop-width').value) || 210) * MM_TO_PT;
+          const targetH = Math.max(20, Number($<HTMLInputElement>('crop-height').value) || 297) * MM_TO_PT;
+          for (const page of doc.getPages()) {
+            const width = page.getWidth();
+            const height = page.getHeight();
+            page.scaleContent(targetW / width, targetH / height);
+            page.setSize(targetW, targetH);
+          }
+        }
+        output = await doc.save();
+        $('crop-result-info').textContent = `${formatBytes(output.length)} · ${doc.getPageCount()} pages`;
+        $('crop-result').classList.remove('hidden');
+      } catch {
+        showToolError('crop-error', 'Could not crop or resize this PDF. Check the values and try again.');
+      } finally {
+        setStatus('crop-status', '');
+      }
+    })();
+  });
+  $('crop-download').addEventListener('click', () => {
+    if (output) downloadBlob(pdfBlob(output), `${baseName(cropState.file?.name ?? 'document')}-cropped.pdf`);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// N-up sheets
+// ---------------------------------------------------------------------------
+const nupState = setupSinglePdf('nup');
+{
+  const per = $<HTMLSelectElement>('nup-per');
+  const orientation = $<HTMLSelectElement>('nup-orientation');
+  let output: Uint8Array | null = null;
+  $('nup-btn').addEventListener('click', () => {
+    void (async () => {
+      if (!nupState.bytes) return;
+      hideToolError('nup-error');
+      resetToolResult('nup');
+      setStatus('nup-status', 'Building sheets…');
+      try {
+        const source = await loadPdf(nupState.bytes);
+        const pages = source.getPages();
+        const outputDoc = await PDFDocument.create();
+        const count = Number(per.value);
+        const landscape = orientation.value === 'landscape';
+        const sheetW = landscape ? 842 : 595;
+        const sheetH = landscape ? 595 : 842;
+        const cols = count === 2 ? 2 : 2;
+        const rows = count === 2 ? 1 : 2;
+        const cellW = sheetW / cols;
+        const cellH = sheetH / rows;
+        for (let index = 0; index < pages.length; index += count) {
+          const sheet = outputDoc.addPage([sheetW, sheetH]);
+          for (let slot = 0; slot < count; slot++) {
+            const pageIndex = index + slot;
+            if (pageIndex >= pages.length) break;
+            const embedded = await outputDoc.embedPage(pages[pageIndex]);
+            const scale = Math.min(cellW / embedded.width, cellH / embedded.height) * 0.94;
+            const width = embedded.width * scale;
+            const height = embedded.height * scale;
+            const col = slot % cols;
+            const row = Math.floor(slot / cols);
+            sheet.drawPage(embedded, {
+              x: col * cellW + (cellW - width) / 2,
+              y: sheetH - (row + 1) * cellH + (cellH - height) / 2,
+              width,
+              height,
+            });
+          }
+          setStatus('nup-status', `Building sheet ${Math.floor(index / count) + 1}…`);
+        }
+        output = await outputDoc.save();
+        $('nup-result-info').textContent = `${formatBytes(output.length)} · ${outputDoc.getPageCount()} sheets`;
+        $('nup-result').classList.remove('hidden');
+      } catch {
+        showToolError('nup-error', 'Could not build the sheets from this PDF.');
+      } finally {
+        setStatus('nup-status', '');
+      }
+    })();
+  });
+  $('nup-download').addEventListener('click', () => {
+    if (output) downloadBlob(pdfBlob(output), `${baseName(nupState.file?.name ?? 'document')}-nup.pdf`);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// PDF to text
+// ---------------------------------------------------------------------------
+const pdfToTextState = setupSinglePdf('pdf2text');
+{
+  const outputEl = $<HTMLTextAreaElement>('pdf2text-output');
+  const actions = $('pdf2text-actions');
+  let text = '';
+  $('pdf2text-btn').addEventListener('click', () => {
+    void (async () => {
+      if (!pdfToTextState.bytes) return;
+      hideToolError('pdf2text-error');
+      outputEl.classList.add('hidden');
+      actions.classList.add('hidden');
+      const pdfjs = await getPdfjs();
+      const task = pdfjs.getDocument({ data: pdfToTextState.bytes.slice() });
+      try {
+        const doc = await task.promise;
+        const lines: string[] = [];
+        for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber++) {
+          setStatus('pdf2text-status', `Reading ${pageNumber}/${doc.numPages}…`);
+          const page = await doc.getPage(pageNumber);
+          const content = await page.getTextContent();
+          let line = '';
+          for (const item of content.items) {
+            if (!('str' in item)) continue;
+            line += item.str;
+            if (item.hasEOL) {
+              lines.push(line);
+              line = '';
+            } else {
+              line += ' ';
+            }
+          }
+          if (line.trim()) lines.push(line);
+          lines.push('');
+          page.cleanup();
+        }
+        text = lines.join('\n').trim();
+        outputEl.value = text || 'No selectable text found. Try the OCR tool for scanned pages.';
+        outputEl.classList.remove('hidden');
+        actions.classList.remove('hidden');
+        setStatus('pdf2text-status', `${text.length.toLocaleString()} characters`);
+      } catch (error) {
+        showToolError('pdf2text-error', t(pdfErrorKey(error)));
+      } finally {
+        void task.destroy();
+        if (!text) setStatus('pdf2text-status', '');
+      }
+    })();
+  });
+  $('pdf2text-copy').addEventListener('click', () => void copyText(text));
+  $('pdf2text-download').addEventListener('click', () =>
+    downloadText(text, `${baseName(pdfToTextState.file?.name ?? 'document')}.txt`),
+  );
+}
+
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    // Clipboard can be blocked; the textarea still lets the user copy manually.
+  }
+}
+
+function downloadText(text: string, name: string) {
+  downloadBlob(new Blob([text], { type: 'text/plain' }), name);
+}
+
+// ---------------------------------------------------------------------------
+// PDF to one long image
+// ---------------------------------------------------------------------------
+const pdfToLongState = setupSinglePdf('pdf2long');
+{
+  const format = $<HTMLSelectElement>('pdf2long-format');
+  const dpi = $<HTMLSelectElement>('pdf2long-dpi');
+  const preview = $<HTMLImageElement>('pdf2long-preview');
+  let blob: Blob | null = null;
+  let name = 'pdffit-long.png';
+  $('pdf2long-btn').addEventListener('click', () => {
+    void (async () => {
+      if (!pdfToLongState.bytes) return;
+      hideToolError('pdf2long-error');
+      resetToolResult('pdf2long');
+      preview.classList.add('hidden');
+      const pdfjs = await getPdfjs();
+      const task = pdfjs.getDocument({ data: pdfToLongState.bytes.slice() });
+      try {
+        const doc = await task.promise;
+        // Measure first so the stacked image never exceeds browser canvas limits.
+        let totalHeight = 0;
+        let maxWidth = 0;
+        for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber++) {
+          const page = await doc.getPage(pageNumber);
+          const base = page.getViewport({ scale: 1 });
+          totalHeight += base.height;
+          maxWidth = Math.max(maxWidth, base.width);
+          page.cleanup();
+        }
+        const requested = Number(dpi.value) / 72;
+        const scale = Math.min(requested, 30000 / Math.max(1, totalHeight), 8000 / Math.max(1, maxWidth));
+        const canvases: HTMLCanvasElement[] = [];
+        let width = 0;
+        let height = 0;
+        for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber++) {
+          setStatus('pdf2long-status', `Rendering ${pageNumber}/${doc.numPages}…`);
+          const page = await doc.getPage(pageNumber);
+          const viewport = page.getViewport({ scale });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(viewport.width));
+          canvas.height = Math.max(1, Math.round(viewport.height));
+          const context = canvas.getContext('2d', { alpha: false });
+          if (!context) throw new Error('Canvas is unavailable');
+          context.fillStyle = '#ffffff';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvas, canvasContext: context, viewport }).promise;
+          canvases.push(canvas);
+          width = Math.max(width, canvas.width);
+          height += canvas.height;
+          page.cleanup();
+        }
+        setStatus('pdf2long-status', 'Composing…');
+        const output = document.createElement('canvas');
+        output.width = Math.max(1, width);
+        output.height = Math.max(1, height);
+        const context = output.getContext('2d', { alpha: false });
+        if (!context) throw new Error('Canvas is unavailable');
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, output.width, output.height);
+        let y = 0;
+        for (const canvas of canvases) {
+          context.drawImage(canvas, 0, y);
+          y += canvas.height;
+        }
+        const type = format.value === 'png' ? 'image/png' : 'image/jpeg';
+        blob = await new Promise<Blob | null>((resolve) => output.toBlob(resolve, type, 0.9));
+        if (!blob) throw new Error('Could not encode the image');
+        name = `${baseName(pdfToLongState.file?.name ?? 'document')}.${format.value === 'png' ? 'png' : 'jpg'}`;
+        preview.src = URL.createObjectURL(blob);
+        preview.classList.remove('hidden');
+        $('pdf2long-result-info').textContent = `${formatBytes(blob.size)} · ${output.width}×${output.height}`;
+        $('pdf2long-result').classList.remove('hidden');
+      } catch {
+        showToolError('pdf2long-error', 'Could not build a long image from this PDF.');
+      } finally {
+        void task.destroy();
+        setStatus('pdf2long-status', '');
+      }
+    })();
+  });
+  $('pdf2long-download').addEventListener('click', () => {
+    if (blob) downloadBlob(blob, name);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// OCR
+// ---------------------------------------------------------------------------
+{
+  const drop = $('ocr-drop');
+  const input = $<HTMLInputElement>('ocr-input');
+  const fileRow = $('ocr-file');
+  const nameEl = $('ocr-file-name');
+  const pagesEl = $('ocr-file-pages');
+  const button = $<HTMLButtonElement>('ocr-btn');
+  const outputEl = $<HTMLTextAreaElement>('ocr-output');
+  const actions = $('ocr-actions');
+  let file: File | null = null;
+  let isPdfFile = false;
+  let text = '';
+
+  async function loadOcrFile(next: File) {
+    hideToolError('ocr-error');
+    outputEl.classList.add('hidden');
+    actions.classList.add('hidden');
+    const looksPdf = isPdf(next);
+    const looksImage = next.type.startsWith('image/') || /\.(png|jpe?g|webp)$/i.test(next.name);
+    if (!looksPdf && !looksImage) {
+      showToolError('ocr-error', 'Choose a PDF or an image.');
+      return;
+    }
+    if (next.size > MAX_FILE_BYTES) {
+      showToolError('ocr-error', `That file is ${formatBytes(next.size)}. The limit is 100 MB.`);
+      return;
+    }
+    file = next;
+    isPdfFile = looksPdf;
+    nameEl.textContent = next.name;
+    if (looksPdf) {
+      try {
+        pagesEl.textContent = `${await getPageCount(new Uint8Array(await next.arrayBuffer()))} pages`;
+      } catch (error) {
+        showToolError('ocr-error', t(pdfErrorKey(error)));
+        return;
+      }
+    } else {
+      pagesEl.textContent = 'Image';
+    }
+    fileRow.classList.remove('hidden');
+    button.disabled = false;
+  }
+
+  setupDrop(drop, input, (files) => void loadOcrFile(files[0]));
+  $('ocr-clear').addEventListener('click', () => {
+    file = null;
+    isPdfFile = false;
+    fileRow.classList.add('hidden');
+    button.disabled = true;
+    hideToolError('ocr-error');
+    outputEl.classList.add('hidden');
+    actions.classList.add('hidden');
+  });
+
+  $('ocr-btn').addEventListener('click', () => {
+    void (async () => {
+      if (!file) return;
+      hideToolError('ocr-error');
+      outputEl.classList.add('hidden');
+      actions.classList.add('hidden');
+      button.disabled = true;
+      text = '';
+      let worker: Awaited<ReturnType<typeof import('tesseract.js').createWorker>> | null = null;
+      try {
+        const language = $<HTMLSelectElement>('ocr-language').value;
+        setStatus('ocr-status', 'Loading OCR engine…');
+        const { createWorker } = await import('tesseract.js');
+        worker = await createWorker(language, 1, {
+          logger: (message: { status?: string; progress?: number }) => {
+            if (!message.status) return;
+            const percent = message.progress ? ` ${Math.round(message.progress * 100)}%` : '';
+            setStatus('ocr-status', `${message.status}${percent}`);
+          },
+        });
+        const parts: string[] = [];
+        if (isPdfFile) {
+          const pdfjs = await getPdfjs();
+          const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
+          try {
+            const doc = await task.promise;
+            for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber++) {
+              setStatus('ocr-status', `Reading page ${pageNumber}/${doc.numPages}…`);
+              const page = await doc.getPage(pageNumber);
+              const viewport = page.getViewport({ scale: 2 });
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.max(1, Math.round(viewport.width));
+              canvas.height = Math.max(1, Math.round(viewport.height));
+              const context = canvas.getContext('2d', { alpha: false });
+              if (!context) throw new Error('Canvas is unavailable');
+              context.fillStyle = '#ffffff';
+              context.fillRect(0, 0, canvas.width, canvas.height);
+              await page.render({ canvas, canvasContext: context, viewport }).promise;
+              const result = await worker!.recognize(canvas);
+              parts.push(result.data.text);
+              page.cleanup();
+            }
+          } finally {
+            void task.destroy();
+          }
+        } else {
+          const result = await worker.recognize(file);
+          parts.push(result.data.text);
+        }
+        text = parts.join('\n\n').trim();
+        outputEl.value = text || 'No text was detected.';
+        outputEl.classList.remove('hidden');
+        actions.classList.remove('hidden');
+        setStatus('ocr-status', `${text.length.toLocaleString()} characters`);
+      } catch {
+        showToolError('ocr-error', 'OCR failed. Check your connection for the first run and try again.');
+      } finally {
+        if (worker) await worker.terminate();
+        button.disabled = false;
+      }
+    })();
+  });
+  $('ocr-copy').addEventListener('click', () => void copyText(text));
+  $('ocr-download').addEventListener('click', () =>
+    downloadText(text, `${baseName(file?.name ?? 'document')}-ocr.txt`),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Password-protect PDF
+// ---------------------------------------------------------------------------
+const protectState = setupSinglePdf('protect');
+{
+  let output: Uint8Array | null = null;
+  $('protect-btn').addEventListener('click', () => {
+    void (async () => {
+      if (!protectState.bytes) return;
+      hideToolError('protect-error');
+      resetToolResult('protect');
+      const password = $<HTMLInputElement>('protect-password').value;
+      const owner = $<HTMLInputElement>('protect-owner').value;
+      if (!password) {
+        showToolError('protect-error', 'Enter a password first.');
+        return;
+      }
+      setStatus('protect-status', 'Encrypting…');
+      try {
+        const { PDFDocument: SecurePDFDocument } = await import('@cantoo/pdf-lib');
+        const doc = await SecurePDFDocument.load(protectState.bytes);
+        doc.encrypt({
+          userPassword: password,
+          ownerPassword: owner || password,
+          algorithm: 'AES-256',
+        });
+        output = await doc.save();
+        $('protect-result-info').textContent = `${formatBytes(output.length)} · AES-256`;
+        $('protect-result').classList.remove('hidden');
+      } catch {
+        showToolError('protect-error', 'Could not encrypt this PDF. It may already be protected.');
+      } finally {
+        setStatus('protect-status', '');
+      }
+    })();
+  });
+  $('protect-download').addEventListener('click', () => {
+    if (output) downloadBlob(pdfBlob(output), `${baseName(protectState.file?.name ?? 'document')}-protected.pdf`);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Paste from the clipboard into the active tool
+// ---------------------------------------------------------------------------
+document.addEventListener('paste', (event) => {
+  const target = event.target as HTMLElement;
+  if (target.matches('input, textarea') || target.isContentEditable) return;
+  const files: File[] = [];
+  for (const item of Array.from(event.clipboardData?.items ?? [])) {
+    if (item.kind !== 'file') continue;
+    const file = item.getAsFile();
+    if (file) files.push(file);
+  }
+  if (!files.length) return;
+  const panel = document.querySelector<HTMLElement>('.tool-panel:not(.hidden)');
+  const fileInput = panel?.querySelector<HTMLInputElement>('input[type="file"]');
+  if (!fileInput) return;
+  event.preventDefault();
+  const transfer = new DataTransfer();
+  (fileInput.multiple ? files : files.slice(0, 1)).forEach((file) => transfer.items.add(file));
+  fileInput.files = transfer.files;
+  fileInput.dispatchEvent(new Event('change', { bubbles: true }));
 });

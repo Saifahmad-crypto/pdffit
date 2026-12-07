@@ -325,6 +325,34 @@ function registerServiceWorker(): void {
   }
 }
 
+interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+function setupInstallButton(): void {
+  const button = document.getElementById('install-btn');
+  if (!button) return;
+  let prompt: InstallPromptEvent | null = null;
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    prompt = event as InstallPromptEvent;
+    button.classList.remove('hidden');
+  });
+  button.addEventListener('click', () => {
+    if (!prompt) return;
+    void prompt.prompt();
+    void prompt.userChoice.finally(() => {
+      prompt = null;
+      button.classList.add('hidden');
+    });
+  });
+  window.addEventListener('appinstalled', () => {
+    prompt = null;
+    button.classList.add('hidden');
+  });
+}
+
 initI18n();
 updateTitle();
 setupTheme();
@@ -332,5 +360,6 @@ setupLanguage();
 setupDropdowns();
 setupMobileNav();
 setupShortcuts();
+setupInstallButton();
 registerServiceWorker();
 onLanguageChange(updateTitle);
