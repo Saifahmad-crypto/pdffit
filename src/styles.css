@@ -3251,9 +3251,12 @@ body.has-dialog {
   box-shadow: none;
 }
 
+html[data-embed],
+[data-embed] body,
 [data-embed] .site,
 [data-embed] main {
-  min-height: 0;
+  min-height: 0 !important;
+  height: auto !important;
 }
 
 [data-embed] .hero {

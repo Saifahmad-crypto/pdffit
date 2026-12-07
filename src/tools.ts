@@ -284,12 +284,17 @@ document.addEventListener('paste', (event) => {
 });
 
 if (document.documentElement.dataset.embed && window.self !== window.top) {
+  const target = document.querySelector<HTMLElement>('.page.tools-page') ?? document.body;
+  let lastHeight = 0;
   const sendHeight = () => {
-    const height = Math.ceil(document.documentElement.scrollHeight);
-    window.parent.postMessage({ type: 'pdffit-embed-height', height }, location.origin);
+    const height = Math.ceil(target.getBoundingClientRect().height);
+    if (height > 0 && height !== lastHeight) {
+      lastHeight = height;
+      window.parent.postMessage({ type: 'pdffit-embed-height', height }, location.origin);
+    }
   };
   sendHeight();
   const observer = new ResizeObserver(sendHeight);
-  observer.observe(document.body);
+  observer.observe(target);
   window.addEventListener('hashchange', sendHeight);
 }

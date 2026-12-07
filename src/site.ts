@@ -521,7 +521,7 @@ function setupEmbedResize(): void {
     if (data?.type !== 'pdffit-embed-height' || typeof data.height !== 'number') return;
     for (const iframe of embeds) {
       if (iframe.contentWindow === event.source) {
-        iframe.style.height = `${Math.max(360, data.height + 4)}px`;
+        iframe.style.height = `${Math.max(360, Math.ceil(data.height))}px`;
         break;
       }
     }
