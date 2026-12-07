@@ -501,6 +501,7 @@ function renderSubtoolBar(activeTool: Tool) {
     btn.dataset.subtool = item.id;
     btn.setAttribute('role', 'tab');
     btn.setAttribute('aria-selected', String(item.id === activeTool));
+    btn.tabIndex = item.id === activeTool ? 0 : -1;
     btn.textContent = item.label;
     btn.addEventListener('click', () => {
       selectTool(item.id);
@@ -512,6 +513,19 @@ function renderSubtoolBar(activeTool: Tool) {
           window.parent.postMessage({ type: 'pdffit-embed-meta', title, lede: lede ?? '' }, location.origin);
         }
       }
+    });
+    btn.addEventListener('keydown', (event) => {
+      const subBtns = Array.from(subtoolBar.querySelectorAll<HTMLButtonElement>('.subtool-btn'));
+      const idx = subBtns.indexOf(btn);
+      let next = -1;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (idx + 1) % subBtns.length;
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (idx - 1 + subBtns.length) % subBtns.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = subBtns.length - 1;
+      if (next < 0) return;
+      event.preventDefault();
+      subBtns[next]?.click();
+      subBtns[next]?.focus();
     });
     subtoolBar.appendChild(btn);
   }

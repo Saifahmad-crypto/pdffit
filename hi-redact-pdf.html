@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="PDF में से आधार नंबर, फ़ोन नंबर, पता या बैंक डिटेल्स को ब्लैक बॉक्स से स्थायी रूप से छिपाएं (Redact) — बिना अपलोड के।" />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/hi-redact-pdf" />
+    <link rel="alternate" hreflang="en" href="https://pdffit.vercel.app/redact-pdf" />
+    <link rel="alternate" hreflang="hi" href="https://pdffit.vercel.app/hi-redact-pdf" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="PDF रिडैक्ट करें — संवेदनशील जानकारी स्थायी रूप से छिपाएं | PDFFit" />
+    <meta property="og:description" content="PDF में से प्राइवेट नंबर या टेक्स्ट को ब्लैकआउट करके हमेशा के लिए हटाएं, 100% लोकल और सुरक्षित।" />
+    <meta property="og:url" content="https://pdffit.vercel.app/hi-redact-pdf" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>PDF रिडैक्ट करें — संवेदनशील जानकारी स्थायी रूप से छिपाएं | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main>
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>100% ब्राउज़र में · कोई अपलोड नहीं</span></p>
+          <h1 class="page-title">PDF में से संवेदनशील जानकारी स्थायी रूप से छिपाएं।</h1>
+          <p class="tools-lede">आधार, पैन, फ़ोन नंबर या बैंक डिटेल्स पर ब्लैक बॉक्स बनाएं — रिडैक्ट किया गया पेज फ्लैटन हो जाता है ताकि नीचे का टेक्स्ट कॉपी न हो सके।</p>
+          <iframe class="compress-embed" src="./tools.html#redact" title="Redact PDF" loading="eager"></iframe>
+          <div class="page-actions" style="margin-top: 20px;">
+            <a class="btn ghost" href="./tools.html#redact">फुल वर्कस्पेस में खोलें</a>
+            <a class="btn ghost" href="./hi">PDFFit हिंदी होम</a>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>
