@@ -19,11 +19,12 @@ import {
 
 interface Annotation {
   page: number; // 0-based
-  kind: 'text' | 'highlight' | 'redact';
+  kind: 'text' | 'highlight' | 'redact' | 'erase';
   nx: number; // normalized 0..1 from left
   ny: number; // normalized 0..1 from top
   text?: string;
   size?: number;
+  bg?: [number, number, number];
 }
 
 export function setupEditPdf() {
@@ -80,6 +81,10 @@ export function setupEditPdf() {
       } else if (ann.kind === 'redact') {
         ctx.fillStyle = '#0a0a0a';
         ctx.fillRect(x, y - 14 * scale, 130 * scale, 20 * scale);
+      } else if (ann.kind === 'erase') {
+        const [r, g, b] = ann.bg ?? [1, 1, 1];
+        ctx.fillStyle = `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`;
+        ctx.fillRect(x, y - 14 * scale, 130 * scale, 22 * scale);
       }
     }
   }
@@ -159,6 +164,27 @@ export function setupEditPdf() {
         text,
         size: Math.min(48, Math.max(8, Number(sizeInput.value) || 14)),
       });
+    } else if (kind === 'erase') {
+      hideToolError('edit-error');
+      let bg: [number, number, number] = [1, 1, 1];
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        const px = Math.max(0, Math.min(canvas.width - 1, Math.round(nx * canvas.width)));
+        const py = Math.max(2, Math.min(canvas.height - 3, Math.round(ny * canvas.height) - 16));
+        const sample = ctx.getImageData(px, py, Math.min(20, canvas.width - px), 2).data;
+        let rs = 0;
+        let gs = 0;
+        let bs = 0;
+        let n = 0;
+        for (let i = 0; i < sample.length; i += 4) {
+          rs += sample[i];
+          gs += sample[i + 1];
+          bs += sample[i + 2];
+          n++;
+        }
+        if (n > 0) bg = [rs / (n * 255), gs / (n * 255), bs / (n * 255)];
+      }
+      annotations.push({ page: currentPage - 1, kind, nx, ny, bg });
     } else {
       hideToolError('edit-error');
       annotations.push({ page: currentPage - 1, kind, nx, ny });
@@ -214,6 +240,15 @@ export function setupEditPdf() {
               width: 130,
               height: 20,
               color: rgb(0.04, 0.04, 0.04),
+            });
+          } else if (ann.kind === 'erase') {
+            const [r, g, b] = ann.bg ?? [1, 1, 1];
+            page.drawRectangle({
+              x,
+              y: y - 4,
+              width: 130,
+              height: 22,
+              color: rgb(r, g, b),
             });
           }
         }
