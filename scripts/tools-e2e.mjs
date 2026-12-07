@@ -51,7 +51,7 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check((await page.locator('.tool-panel').count()) === 36, 'thirty-six tool panels render');
+  check((await page.locator('.tool-panel').count()) === 38, 'thirty-eight tool panels render');
 
   // 1. Merge PDFs
   await page.setInputFiles('#merge-input', [
@@ -360,6 +360,21 @@ try {
   await page.locator('#chapters-btn').click();
   await page.locator('#chapters-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#chapters-download').isVisible(), 'chapter splitter generated ZIP');
+
+  // Test Letterhead Overlay
+  await page.locator('#tab-letterhead').click();
+  await page.locator('#lh-doc').setInputFiles(path.join(fixtures, 'batch-b.pdf'));
+  await page.locator('#lh-bg').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#lh-btn').click();
+  await page.locator('#lh-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#lh-download').isVisible(), 'letterhead overlay generated PDF');
+
+  // Test Mirror / Flip PDF
+  await page.locator('#tab-mirror').click();
+  await page.locator('#mirror-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#mirror-btn').click();
+  await page.locator('#mirror-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#mirror-download').isVisible(), 'mirror PDF generated output');
 
   await page.locator('#tab-compress').click();
   check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');

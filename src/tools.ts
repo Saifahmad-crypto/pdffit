@@ -35,6 +35,8 @@ import { setupInvoice } from './tools/invoice';
 import { setupPdfToCsv } from './tools/pdftocsv';
 import { setupCertificates } from './tools/certificates';
 import { setupChapters } from './tools/chapters';
+import { setupLetterhead } from './tools/letterhead';
+import { setupMirror } from './tools/mirror';
 
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
@@ -76,7 +78,9 @@ type Tool =
   | 'invoice'
   | 'csv'
   | 'cert'
-  | 'chapters';
+  | 'chapters'
+  | 'letterhead'
+  | 'mirror';
 const TOOL_IDS: Tool[] = [
   'compress',
   'merge',
@@ -114,6 +118,8 @@ const TOOL_IDS: Tool[] = [
   'csv',
   'cert',
   'chapters',
+  'letterhead',
+  'mirror',
 ];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
@@ -153,6 +159,8 @@ const panels: Record<Tool, HTMLElement> = {
   csv: $('tool-csv'),
   cert: $('tool-cert'),
   chapters: $('tool-chapters'),
+  letterhead: $('tool-letterhead'),
+  mirror: $('tool-mirror'),
 };
 
 function selectTool(tool: Tool, updateHash = true) {
@@ -274,6 +282,8 @@ setupInvoice();
 setupPdfToCsv();
 setupCertificates();
 setupChapters();
+setupLetterhead();
+setupMirror();
 
 // ---------------------------------------------------------------------------
 // Paste from the clipboard into the active tool

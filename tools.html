@@ -106,6 +106,8 @@
             <button class="tool-tab" id="tab-csv" type="button" role="tab" aria-selected="false" aria-controls="tool-csv" data-tool="csv" data-cat="convert">PDF to CSV</button>
             <button class="tool-tab" id="tab-cert" type="button" role="tab" aria-selected="false" aria-controls="tool-cert" data-tool="cert" data-cat="convert">Certificates</button>
             <button class="tool-tab" id="tab-chapters" type="button" role="tab" aria-selected="false" aria-controls="tool-chapters" data-tool="chapters" data-cat="organize">Chapters</button>
+            <button class="tool-tab" id="tab-letterhead" type="button" role="tab" aria-selected="false" aria-controls="tool-letterhead" data-tool="letterhead" data-cat="edit">Letterhead</button>
+            <button class="tool-tab" id="tab-mirror" type="button" role="tab" aria-selected="false" aria-controls="tool-mirror" data-tool="mirror" data-cat="edit">Mirror / Flip</button>
           </div>
 
           <div class="tool-panel hidden" id="tool-compress" role="tabpanel" aria-labelledby="tab-compress">
@@ -1797,6 +1799,84 @@
               <div class="tool-result hidden" id="chapters-result">
                 <span id="chapters-result-info"></span>
                 <button class="btn ghost small" id="chapters-download" type="button" data-i18n="tools.zip">Download all as ZIP</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-letterhead" role="tabpanel" aria-labelledby="tab-letterhead">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>PDF Letterhead &amp; Background Overlay</h2>
+                <p>Apply a letterhead, watermark template, or background PDF onto every page of your document.</p>
+              </div>
+              <div class="tool-controls">
+                <label class="field">
+                  <span>Main Document PDF</span>
+                  <input class="input" id="lh-doc" type="file" accept="application/pdf,.pdf" />
+                </label>
+                <label class="field">
+                  <span>Letterhead / Template PDF (1st page used)</span>
+                  <input class="input" id="lh-bg" type="file" accept="application/pdf,.pdf" />
+                </label>
+                <label class="field">
+                  <span>Placement</span>
+                  <select class="input" id="lh-layer">
+                    <option value="behind">Behind document content (background / letterhead)</option>
+                    <option value="top">On top of document content (stamp / overlay)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="lh-btn" type="button" disabled>Apply Letterhead</button>
+                <span class="status" id="lh-status"></span>
+              </div>
+              <div class="error hidden" id="lh-error" role="alert"></div>
+              <div class="tool-result hidden" id="lh-result">
+                <span id="lh-result-info"></span>
+                <button class="btn ghost small" id="lh-download" type="button" data-i18n="tools.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-mirror" role="tabpanel" aria-labelledby="tab-mirror">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>Mirror / Flip PDF Pages</h2>
+                <p>Flip all pages horizontally (mirror) or vertically for iron-on transfers, printing, or scanning fixes.</p>
+              </div>
+              <div class="tool-drop" id="mirror-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="mirror-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="mirror-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="mirror-file-name"></span>
+                <span class="merge-size" id="mirror-file-pages"></span>
+                <button class="icon-btn" id="mirror-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="option-grid" style="margin-top: 12px;">
+                <label class="tool-field">
+                  <span>Flip Direction</span>
+                  <select class="tool-input" id="mirror-dir">
+                    <option value="horizontal">Horizontal (Left ↔ Right mirror)</option>
+                    <option value="vertical">Vertical (Top ↕ Bottom flip)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="mirror-btn" type="button" disabled>Flip PDF</button>
+                <span class="status" id="mirror-status"></span>
+              </div>
+              <div class="error hidden" id="mirror-error" role="alert"></div>
+              <div class="tool-result hidden" id="mirror-result">
+                <span id="mirror-result-info"></span>
+                <button class="btn ghost small" id="mirror-download" type="button" data-i18n="tools.download">Download PDF</button>
               </div>
             </div>
           </div>

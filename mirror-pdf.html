@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Mirror or flip PDF pages horizontally or vertically for heat-transfer printing, stencils, and tracing locally in your browser." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/mirror-pdf" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Mirror &amp; Flip PDF Pages Online Free | PDFFit" />
+    <meta property="og:description" content="Mirror or flip PDF pages horizontally or vertically for heat-transfer printing, stencils, and tracing locally in your browser." />
+    <meta property="og:url" content="https://pdffit.vercel.app/mirror-pdf" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>Mirror &amp; Flip PDF Pages Online Free | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+
+      <main>
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Local PDF mirror &amp; flip</span></p>
+          <h1 class="page-title">Mirror or flip PDF pages.</h1>
+          <p class="tools-lede">Flip every page left-to-right or top-to-bottom for T-shirt iron-on transfers, glass decals, and stencils — 100% browser-side.</p>
+          <iframe class="compress-embed" src="./tools.html#mirror" title="Mirror &amp; Flip PDF | PDFFit" loading="eager"></iframe>
+          <div class="page-actions" style="margin-top: 20px;">
+            <a class="btn ghost" href="./tools.html#mirror">Open in full workspace</a>
+            <a class="btn ghost" href="./">Back to PDFFit Home</a>
+          </div>
+          <div class="prose" style="margin-top: 32px;">
+            <h2>Practical tips</h2>
+            <ol class="steps">
+              <li><strong>Built for heat-transfer &amp; decals</strong> <span>Horizontal mirror flips text and graphics cleanly so iron-on transfers press right-side up.</span></li>
+              <li><strong>Works on any PDF</strong> <span>Both vector text and scanned artwork are flipped cleanly at 150 DPI.</span></li>
+            </ol>
+          </div>
+        </section>
+      </main>
+
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>

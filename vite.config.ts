@@ -105,6 +105,8 @@ export default defineConfig({
         pdfToCsv: page('pdf-to-csv.html'),
         certificateMaker: page('certificate-maker.html'),
         chapterSplitter: page('chapter-splitter.html'),
+        letterheadPdf: page('letterhead-pdf.html'),
+        mirrorPdf: page('mirror-pdf.html'),
         metadataCleaner: page('metadata-cleaner.html'),
         examPresets: page('exam-presets.html'),
         hi: page('hi.html'),
