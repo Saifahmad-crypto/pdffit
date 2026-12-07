@@ -6,7 +6,7 @@
   --surface-raised: #fcfcfc;
   --text: #111111;
   --muted: #666666;
-  --faint: #8f8f8f;
+  --faint: #6b6b6b;
   --border: #e7e7e7;
   --border-strong: #cfcfcf;
   --invert-bg: #111111;
@@ -87,6 +87,18 @@
 
 * {
   box-sizing: border-box;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 html {
@@ -751,6 +763,16 @@ button:disabled {
   margin-top: 2px;
   color: var(--faint);
   font-size: 12px;
+}
+
+.file-warning {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 
 .icon-btn {
@@ -3215,7 +3237,7 @@ body.has-dialog {
     margin-left: auto;
   }
 
-  .brand > span:last-child {
+  .brand > .brand-text {
     display: none;
   }
 }

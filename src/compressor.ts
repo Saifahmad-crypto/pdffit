@@ -31,6 +31,7 @@ export type ProgressUpdate =
   | { kind: 'alreadyFits'; percent: number }
   | { kind: 'noSavings'; percent: number }
   | { kind: 'losslessTarget'; percent: number }
+  | { kind: 'estimating'; percent: number }
   | { kind: 'trying'; dpi: number; quality: number; percent: number }
   | { kind: 'rendering'; page: number; total: number; percent: number }
   | {
@@ -636,12 +637,14 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
       const estimateSize = async (candidateDpi: number, quality: number, mode: ColorMode) => {
         abortIfNeeded(signal);
         pass++;
-        onProgress?.({
-          kind: 'trying',
-          dpi: candidateDpi,
-          quality,
-          percent: Math.min(0.9, pass / estimatedPasses),
-        });
+        const percent = Math.min(0.9, pass / estimatedPasses);
+        // Sampling is an estimate, not a real encode. Say so instead of
+        // claiming the file is already being rendered at a given setting.
+        onProgress?.(
+          canSample
+            ? { kind: 'estimating', percent }
+            : { kind: 'trying', dpi: candidateDpi, quality, percent },
+        );
 
         if (!canSample) {
           const encoded = await rasterizeAll(

@@ -67,6 +67,7 @@ const de: Dict = {
   'note.target':
     'Der intelligente Modus sucht Auflösung und Qualität, bis deine PDF in {size} passt.',
   'note.invalidTarget': 'Gib eine Zielgröße größer als 0 ein.',
+  'warning.memory': 'Diese PDF ist groß. Schließe andere Tabs, um das Risiko eines Speichermangels zu verringern.',
   'note.light': 'Leicht bereinigt nur die Struktur. Text bleibt markierbar.',
   'note.balanced':
     'Ausgewogen rendert Seiten mit 150 DPI neu und behält das kleinere Ergebnis.',
@@ -80,6 +81,7 @@ const de: Dict = {
   'btn.again': 'Erneut komprimieren',
 
   'progress.preparing': 'Vorbereitung…',
+  'progress.estimating': 'Größe wird anhand von Beispielseiten geschätzt…',
   'progress.optimize': 'Dokumentstruktur wird optimiert…',
   'progress.alreadyFits': 'Diese PDF passt bereits in dein Ziel.',
   'progress.noSavings': 'Keine strukturellen Einsparungen gefunden.',

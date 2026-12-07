@@ -67,6 +67,7 @@ const fr: Dict = {
   'note.target':
     'Le mode intelligent cherche la résolution et la qualité jusqu’à ce que votre PDF tienne en {size}.',
   'note.invalidTarget': 'Entrez une taille cible supérieure à 0.',
+  'warning.memory': 'Ce PDF est volumineux. Fermez les autres onglets pour réduire le risque de manquer de mémoire.',
   'note.light': 'Le niveau léger ne nettoie que la structure. Le texte reste sélectionnable.',
   'note.balanced':
     'Le niveau équilibré recrée les pages à 150 DPI, puis garde le résultat le plus petit.',
@@ -80,6 +81,7 @@ const fr: Dict = {
   'btn.again': 'Compresser à nouveau',
 
   'progress.preparing': 'Préparation…',
+  'progress.estimating': 'Estimation de la taille à partir d’un échantillon de pages…',
   'progress.optimize': 'Optimisation de la structure du document…',
   'progress.alreadyFits': 'Ce PDF tient déjà dans votre cible.',
   'progress.noSavings': 'Aucun gain structurel trouvé.',

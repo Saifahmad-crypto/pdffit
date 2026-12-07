@@ -31,6 +31,7 @@ const backBtn = $<HTMLButtonElement>('back-btn');
 const removeFileBtn = $<HTMLButtonElement>('remove-file');
 const fileName = $('file-name');
 const fileSub = $('file-sub');
+const fileWarning = $('file-warning');
 const targetChips = $('target-chips');
 const customTarget = $('custom-target');
 const customSize = $<HTMLInputElement>('custom-size');
@@ -164,6 +165,21 @@ function formatBytes(bytes: number): string {
     return `${kb >= 100 ? Math.round(kb) : kb.toFixed(1)} KB`;
   }
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+// Rough per-device ceiling for a single file. The browser exposes RAM only as
+// a capped estimate, so treat it as a nudge rather than a hard limit.
+function memoryWarningBytes(): number {
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  const gigabytes = typeof memory === 'number' && memory > 0 ? memory : 4;
+  const share = gigabytes * 1024 * 1024 * 1024 * 0.02;
+  return Math.min(90 * 1024 * 1024, Math.max(40 * 1024 * 1024, share));
+}
+
+function updateMemoryWarning(file: File | null) {
+  const show = Boolean(file && file.size > memoryWarningBytes());
+  fileWarning.textContent = show ? t('warning.memory') : '';
+  fileWarning.classList.toggle('hidden', !show);
 }
 
 function safeBaseName(name: string): string {
@@ -345,6 +361,7 @@ function resetAll() {
   state.password = null;
   state.pages = 0;
   fileInput.value = '';
+  updateMemoryWarning(null);
   renderFileSub();
   workspace.classList.add('hidden');
   hero.classList.remove('hidden');
@@ -380,6 +397,7 @@ async function handleFile(file: File) {
   state.pages = 0;
   fileName.textContent = file.name;
   renderFileSub();
+  updateMemoryWarning(file);
 
   hero.classList.add('hidden');
   features.classList.add('hidden');
@@ -397,6 +415,7 @@ async function handleFile(file: File) {
     state.bytes = null;
     state.password = null;
     state.pages = 0;
+    updateMemoryWarning(null);
     previewer.destroy();
     workspace.classList.add('hidden');
     hero.classList.remove('hidden');
@@ -1119,6 +1138,7 @@ document.addEventListener('keydown', (event) => {
 // Keep dynamically rendered text in sync with the active language.
 onLanguageChange(() => {
   renderFileSub();
+  updateMemoryWarning(state.file);
   updateModeNote();
   renderProgress();
   if (lastError) errorBox.textContent = t(lastError.key, lastError.vars);

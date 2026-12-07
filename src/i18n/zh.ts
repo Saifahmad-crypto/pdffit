@@ -66,6 +66,7 @@ const zh: Dict = {
 
   'note.target': '智能模式会不断调整分辨率和质量，直到 PDF 不超过 {size}。',
   'note.invalidTarget': '请输入大于 0 的目标大小。',
+  'warning.memory': '这个 PDF 较大。关闭其他标签页可降低内存不足的风险。',
   'note.light': '轻度只清理结构。文字仍可选中。',
   'note.balanced': '均衡以 150 DPI 重新渲染页面，然后保留较小的结果。',
   'note.strong': '强力以 110 DPI 重新渲染页面以减小文件。',
@@ -77,6 +78,7 @@ const zh: Dict = {
   'btn.again': '再次压缩',
 
   'progress.preparing': '正在准备…',
+  'progress.estimating': '正在根据示例页面估算大小…',
   'progress.optimize': '正在优化文档结构…',
   'progress.alreadyFits': '此 PDF 已符合目标大小。',
   'progress.noSavings': '未发现结构上的节省。',

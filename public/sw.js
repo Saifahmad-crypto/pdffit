@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pdffit-v5';
+const CACHE_NAME = 'pdffit-v6';
 const SHARE_CACHE = 'pdffit-share';
 const PRECACHE_URLS = [
   './',

@@ -67,6 +67,7 @@ const en: Dict = {
 
   'note.target': 'Smart mode searches resolution and quality until your PDF fits {size}.',
   'note.invalidTarget': 'Enter a target size greater than 0.',
+  'warning.memory': 'This is a large PDF. Close other tabs to lower the chance of running out of memory.',
   'note.light': 'Light cleans up structure only. Text stays selectable.',
   'note.balanced': 'Balanced re-renders pages at 150 DPI, then keeps whichever result is smaller.',
   'note.strong': 'Strong re-renders pages at 110 DPI for a smaller file.',
@@ -78,6 +79,7 @@ const en: Dict = {
   'btn.again': 'Compress again',
 
   'progress.preparing': 'Preparing…',
+  'progress.estimating': 'Estimating size from sample pages…',
   'progress.optimize': 'Optimizing document structure…',
   'progress.alreadyFits': 'This PDF already fits your target.',
   'progress.noSavings': 'No structural savings were found.',
