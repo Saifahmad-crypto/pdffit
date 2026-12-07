@@ -94,6 +94,7 @@
             <button class="tool-tab" id="tab-text2pdf" type="button" role="tab" aria-selected="false" aria-controls="tool-text2pdf" data-tool="text2pdf" data-cat="convert" data-i18n="tools.tab.text2pdf">Text to PDF</button>
             <button class="tool-tab" id="tab-meta" type="button" role="tab" aria-selected="false" aria-controls="tool-meta" data-tool="meta" data-cat="security" data-i18n="tools.tab.meta">Metadata</button>
             <button class="tool-tab" id="tab-flatten" type="button" role="tab" aria-selected="false" aria-controls="tool-flatten" data-tool="flatten" data-cat="security" data-i18n="tools.tab.flatten">Flatten</button>
+            <button class="tool-tab" id="tab-repair" type="button" role="tab" aria-selected="false" aria-controls="tool-repair" data-tool="repair" data-cat="organize">Repair</button>
           </div>
 
           <div class="tool-panel hidden" id="tool-compress" role="tabpanel" aria-labelledby="tab-compress">
@@ -374,6 +375,16 @@
                   <span class="tool-field-label">px</span>
                 </div>
               </div>
+              <div class="imgc-target">
+                <label class="tool-check">
+                  <input id="imgc-stamp-enable" type="checkbox" />
+                  <span>Add Name &amp; Date strip below photo (SSC / Exam)</span>
+                </label>
+                <div class="imgc-dims-row hidden" id="imgc-stamp-fields">
+                  <input id="imgc-stamp-name" type="text" maxlength="40" placeholder="Candidate Name" aria-label="Candidate name on photo" />
+                  <input id="imgc-stamp-date" type="text" maxlength="24" placeholder="Date (e.g. 07-12-2026)" aria-label="Date of photo" />
+                </div>
+              </div>
               <div class="tool-actions">
                 <button class="btn primary" id="imgc-btn" type="button" disabled data-i18n="tools.imgc.btn">Compress images</button>
                 <span class="tool-status" id="imgc-status" role="status"></span>
@@ -412,6 +423,28 @@
                 </div>
                 <ul class="merge-list" id="imgc-list"></ul>
               </div>
+
+              <details class="faq-item imgc-joiner" id="imgc-joiner">
+                <summary>Join Photo + Signature into one image (Exam portals)</summary>
+                <div class="imgc-joiner-body">
+                  <div class="option-grid">
+                    <label class="tool-field">
+                      <span>Photo</span>
+                      <input class="tool-input" id="join-photo" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
+                    </label>
+                    <label class="tool-field">
+                      <span>Signature</span>
+                      <input class="tool-input" id="join-sign" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
+                    </label>
+                  </div>
+                  <div class="imgc-dims-row" style="margin-top: 10px;">
+                    <input id="join-kb" type="number" min="10" max="500" step="5" value="50" inputmode="numeric" aria-label="Joined image target KB" />
+                    <span class="tool-field-label">KB max</span>
+                    <button class="btn primary small" id="join-btn" type="button" disabled>Join &amp; Download JPG</button>
+                  </div>
+                  <p class="compress-note hidden" id="join-status"></p>
+                </div>
+              </details>
             </div>
           </div>
 
@@ -1270,6 +1303,40 @@
               <div class="tool-result hidden" id="flatten-result">
                 <span id="flatten-result-info"></span>
                 <button class="btn ghost small" id="flatten-download" type="button" data-i18n="btn.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-repair" role="tabpanel" aria-labelledby="tab-repair">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>Repair PDF</h2>
+                <p>Rebuild damaged PDF structure so portals and viewers open your file cleanly.</p>
+              </div>
+              <div class="tool-drop" id="repair-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="repair-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="repair-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="repair-file-name"></span>
+                <span class="merge-size" id="repair-file-pages"></span>
+                <button class="icon-btn" id="repair-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="repair-btn" type="button" disabled>Repair PDF</button>
+                <span class="tool-status" id="repair-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="repair-error" role="alert"></div>
+              <div class="tool-result hidden" id="repair-result">
+                <span id="repair-result-info"></span>
+                <button class="btn ghost small" id="repair-download" type="button" data-i18n="btn.download">Download PDF</button>
               </div>
             </div>
           </div>

@@ -91,6 +91,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://pdffit.vercel.app/repair-pdf</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://pdffit.vercel.app/metadata-cleaner</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

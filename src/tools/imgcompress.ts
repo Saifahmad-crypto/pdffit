@@ -63,6 +63,15 @@ const imgcExamSelect = document.getElementById('imgc-exam-preset') as HTMLSelect
 const imgcExamNote = document.getElementById('imgc-exam-note');
 const imgcWidthInput = document.getElementById('imgc-width') as HTMLInputElement | null;
 const imgcHeightInput = document.getElementById('imgc-height') as HTMLInputElement | null;
+const imgcStampEnable = document.getElementById('imgc-stamp-enable') as HTMLInputElement | null;
+const imgcStampFields = document.getElementById('imgc-stamp-fields');
+const imgcStampName = document.getElementById('imgc-stamp-name') as HTMLInputElement | null;
+const imgcStampDate = document.getElementById('imgc-stamp-date') as HTMLInputElement | null;
+const joinPhotoInput = document.getElementById('join-photo') as HTMLInputElement | null;
+const joinSignInput = document.getElementById('join-sign') as HTMLInputElement | null;
+const joinKbInput = document.getElementById('join-kb') as HTMLInputElement | null;
+const joinBtn = document.getElementById('join-btn') as HTMLButtonElement | null;
+const joinStatus = document.getElementById('join-status');
 
 type ImageOutputFormat = 'jpg' | 'webp' | 'png';
 
@@ -96,12 +105,76 @@ function canvasToImageBlob(
   );
 }
 
+interface StampOptions {
+  name: string;
+  date: string;
+}
+
+function activeStamp(): StampOptions | null {
+  if (!imgcStampEnable?.checked) return null;
+  const name = imgcStampName?.value.trim() ?? '';
+  const date = imgcStampDate?.value.trim() ?? '';
+  if (!name && !date) return null;
+  return { name, date };
+}
+
+function drawBitmapWithOptionalStamp(
+  context: CanvasRenderingContext2D,
+  bitmap: ImageBitmap,
+  width: number,
+  height: number,
+  stamp: StampOptions | null,
+) {
+  if (!stamp) {
+    const fitScale = Math.min(width / bitmap.width, height / bitmap.height);
+    const drawW = Math.round(bitmap.width * fitScale);
+    const drawH = Math.round(bitmap.height * fitScale);
+    const drawX = Math.round((width - drawW) / 2);
+    const drawY = Math.round((height - drawH) / 2);
+    context.drawImage(bitmap, drawX, drawY, drawW, drawH);
+    return;
+  }
+  const lines = [stamp.name, stamp.date].filter(Boolean);
+  const stripH = Math.max(24, Math.round(height * (lines.length === 2 ? 0.2 : 0.14)));
+  const photoH = Math.max(16, height - stripH);
+  const fitScale = Math.min(width / bitmap.width, photoH / bitmap.height);
+  const drawW = Math.round(bitmap.width * fitScale);
+  const drawH = Math.round(bitmap.height * fitScale);
+  const drawX = Math.round((width - drawW) / 2);
+  const drawY = Math.round((photoH - drawH) / 2);
+  context.drawImage(bitmap, drawX, drawY, drawW, drawH);
+
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, photoH, width, stripH);
+  context.fillStyle = '#e5e7eb';
+  context.fillRect(0, photoH, width, 1);
+
+  context.fillStyle = '#111827';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  let fontSize = Math.max(9, Math.floor((stripH - 6) / (lines.length === 2 ? 2.15 : 1.3)));
+  const maxTextW = Math.max(20, width - 10);
+  while (fontSize > 8) {
+    context.font = `700 ${fontSize}px Arial, Helvetica, sans-serif`;
+    if (lines.every((line) => context.measureText(line).width <= maxTextW)) break;
+    fontSize--;
+  }
+  context.font = `700 ${fontSize}px Arial, Helvetica, sans-serif`;
+  if (lines.length === 2) {
+    context.fillText(lines[0], width / 2, photoH + stripH * 0.34);
+    context.fillText(lines[1], width / 2, photoH + stripH * 0.72);
+  } else if (lines.length === 1) {
+    context.fillText(lines[0], width / 2, photoH + stripH * 0.52);
+  }
+}
+
 async function compressImage(
   bitmap: ImageBitmap,
   targetBytes: number,
   format: ImageOutputFormat,
   onProgress: (progress: number) => void,
   targetDimensions?: { width: number; height: number } | null,
+  stamp?: StampOptions | null,
 ): Promise<ImageCompressResult> {
   if (targetDimensions) {
     const { width, height } = targetDimensions;
@@ -114,12 +187,7 @@ async function compressImage(
     context.fillRect(0, 0, width, height);
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-    const fitScale = Math.min(width / bitmap.width, height / bitmap.height);
-    const drawW = Math.round(bitmap.width * fitScale);
-    const drawH = Math.round(bitmap.height * fitScale);
-    const drawX = Math.round((width - drawW) / 2);
-    const drawY = Math.round((height - drawH) / 2);
-    context.drawImage(bitmap, drawX, drawY, drawW, drawH);
+    drawBitmapWithOptionalStamp(context, bitmap, width, height, stamp ?? null);
 
     let low = 0.12;
     let high = 0.95;
@@ -170,7 +238,7 @@ async function compressImage(
     }
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-    context.drawImage(bitmap, 0, 0, width, height);
+    drawBitmapWithOptionalStamp(context, bitmap, width, height, stamp ?? null);
 
     let low = 0.35;
     let high = 0.92;
@@ -413,6 +481,7 @@ async function runImageCompression() {
         activeExamPreset
           ? { width: activeExamPreset.width, height: activeExamPreset.height }
           : resolveTargetDimensions(bitmap),
+        activeStamp(),
       );
       bitmap.close();
       item.resultBlob = result.blob;
@@ -553,6 +622,62 @@ imgcCustomSize.addEventListener('input', () => {
 });
 imgcWidthInput?.addEventListener('input', () => clearImageExamPreset(false));
 imgcHeightInput?.addEventListener('input', () => clearImageExamPreset(false));
+imgcStampEnable?.addEventListener('change', () => {
+  imgcStampFields?.classList.toggle('hidden', !imgcStampEnable.checked);
+});
+
+const updateJoinButton = () => {
+  if (!joinBtn) return;
+  joinBtn.disabled = !(joinPhotoInput?.files?.length && joinSignInput?.files?.length);
+};
+joinPhotoInput?.addEventListener('change', updateJoinButton);
+joinSignInput?.addEventListener('change', updateJoinButton);
+joinBtn?.addEventListener('click', async () => {
+  const photoFile = joinPhotoInput?.files?.[0];
+  const signFile = joinSignInput?.files?.[0];
+  if (!photoFile || !signFile) return;
+  joinBtn.disabled = true;
+  if (joinStatus) {
+    joinStatus.textContent = 'Combining photo and signature...';
+    joinStatus.classList.remove('hidden');
+  }
+  try {
+    const [photoBmp, signBmp] = await Promise.all([
+      createImageBitmap(photoFile),
+      createImageBitmap(signFile),
+    ]);
+    const outW = 400;
+    const photoH = Math.max(80, Math.round((photoBmp.height / photoBmp.width) * outW));
+    const signH = Math.max(40, Math.round((signBmp.height / signBmp.width) * outW));
+    const gap = 12;
+    const canvas = document.createElement('canvas');
+    canvas.width = outW;
+    canvas.height = photoH + gap + signH;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) throw new Error('Canvas unavailable');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(photoBmp, 0, 0, outW, photoH);
+    ctx.fillStyle = '#e5e7eb';
+    ctx.fillRect(0, photoH + Math.floor(gap / 2), outW, 1);
+    ctx.drawImage(signBmp, 0, photoH + gap, outW, signH);
+    photoBmp.close();
+    signBmp.close();
+
+    const targetKb = Math.max(10, Number(joinKbInput?.value) || 50);
+    const combinedBmp = await createImageBitmap(canvas);
+    const result = await compressImage(combinedBmp, targetKb * 1024, 'jpg', () => {});
+    combinedBmp.close();
+    downloadBlob(result.blob, 'pdffit-photo-signature.jpg');
+    if (joinStatus) {
+      joinStatus.textContent = `Ready: ${formatBytes(result.blob.size)} · ${result.width}×${result.height} px`;
+    }
+  } catch {
+    if (joinStatus) joinStatus.textContent = 'Could not combine these images. Use JPG, PNG, or WebP.';
+  } finally {
+    updateJoinButton();
+  }
+});
 imgcChips.addEventListener('click', (event) => {
   const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
   if (!chip || chip.disabled) return;

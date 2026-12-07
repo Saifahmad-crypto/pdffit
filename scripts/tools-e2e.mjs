@@ -51,7 +51,7 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check((await page.locator('.tool-panel').count()) === 24, 'twenty-four tool panels render');
+  check((await page.locator('.tool-panel').count()) === 25, 'twenty-five tool panels render');
 
   // 1. Merge PDFs
   await page.setInputFiles('#merge-input', [
@@ -111,6 +111,7 @@ try {
   await page.locator('#tab-img2pdf').click();
   await page.setInputFiles('#imgpdf-input', path.join(fixtures, 'noise.png'));
   await page.locator('#imgpdf-filter-box:not(.hidden)').waitFor({ timeout: 10000 });
+  await page.waitForFunction(() => document.querySelectorAll('#imgpdf-filter-strip .imgpdf-filter-card').length === 8, { timeout: 10000 });
   check((await page.locator('#imgpdf-filter-strip .imgpdf-filter-card').count()) === 8, 'all 8 image filters render');
   await page.locator('#imgpdf-filter-strip .imgpdf-filter-card[data-filter="docs"]').click();
   await page.locator('#imgpdf-btn').click();
@@ -171,6 +172,25 @@ try {
   await page.locator('#imgc-list .imgc-item').nth(2).click();
   const customMeta = await page.locator('#imgc-compressed-meta').textContent();
   check(customMeta !== null && customMeta.includes('320') && customMeta.includes('240'), 'custom width x height resized image');
+
+  // 6d. Name & Date strip + Photo/Sign Joiner
+  await page.locator('#imgc-stamp-enable').check();
+  await page.fill('#imgc-stamp-name', 'SAIF AHMAD');
+  await page.fill('#imgc-stamp-date', '07-12-2026');
+  await page.setInputFiles('#imgc-input', path.join(fixtures, 'noise.png'));
+  await page.locator('#imgc-btn').click();
+  await page.waitForFunction(() => {
+    const items = document.querySelectorAll('#imgc-list .imgc-item');
+    return items.length >= 4 && items[3].querySelector('button:not([disabled])') !== null && !document.getElementById('imgc-status')?.textContent?.trim();
+  }, { timeout: 30000 });
+  check(true, 'name & date strip compressed on exam photo');
+
+  await page.locator('#imgc-joiner summary').click();
+  await page.setInputFiles('#join-photo', path.join(fixtures, 'noise.png'));
+  await page.setInputFiles('#join-sign', path.join(fixtures, 'noise.png'));
+  await page.locator('#join-btn').click();
+  await page.waitForFunction(() => (document.getElementById('join-status')?.textContent ?? '').includes('Ready:'), { timeout: 20000 });
+  check(true, 'photo + signature joiner combined image');
 
   await page.goto('http://127.0.0.1:4179/', { waitUntil: 'networkidle' });
   await page.setInputFiles('#file-input', path.join(fixtures, 'noise.png'));
@@ -252,6 +272,13 @@ try {
   await page.locator('#flatten-btn').click();
   await page.locator('#flatten-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#flatten-download').isVisible(), 'flatten PDF produced output');
+
+  // 15. Repair PDF
+  await page.locator('#tab-repair').click();
+  await page.setInputFiles('#repair-input', path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#repair-btn').click();
+  await page.locator('#repair-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#repair-download').isVisible(), 'repair PDF rebuilt file');
 
   await page.locator('#tab-compress').click();
   check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Fix broken or unreadable PDFs that portals reject by rebuilding the PDF structure locally in your browser. Zero uploads." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/repair-pdf" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Repair PDF Online Free — Fix Broken PDFs Locally | PDFFit" />
+    <meta property="og:description" content="Fix broken or unreadable PDFs that portals reject by rebuilding the PDF structure locally in your browser. Zero uploads." />
+    <meta property="og:url" content="https://pdffit.vercel.app/repair-pdf" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>Repair PDF Online Free — Fix Broken PDFs Locally | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+
+      <main>
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Local PDF recovery</span></p>
+          <h1 class="page-title">Repair broken or rejected PDFs.</h1>
+          <p class="tools-lede">Rebuild damaged PDF headers and cross-reference tables locally so govt and college portals accept your file.</p>
+          <iframe class="compress-embed" src="./tools.html#repair" title="Repair PDF Online Free — Fix Broken PDFs Locally | PDFFit" loading="eager"></iframe>
+          <div class="page-actions" style="margin-top: 20px;">
+            <a class="btn ghost" href="./tools.html#repair">Open in full workspace</a>
+            <a class="btn ghost" href="./">Back to PDFFit Home</a>
+          </div>
+          <div class="prose" style="margin-top: 32px;">
+            <h2>Practical tips</h2>
+            <ol class="steps">
+              <li><strong>Fixes portal upload errors</strong> <span>Bank statements, DigiLocker downloads, or scanner PDFs with malformed headers get rebuilt into a clean standard PDF.</span></li>
+              <li><strong>Automatic fallback recovery</strong> <span>If structural tables are badly damaged, PDFFit falls back to visual page recovery so you still get a usable PDF.</span></li>
+            </ol>
+            <div class="faq-list" style="margin-top: 20px;">
+              <details class="faq-item"><summary>What types of PDF issues can Repair PDF fix?</summary><p>It fixes broken xref tables, malformed headers, and compatibility issues where a PDF opens in Chrome but fails validation on exam or government upload portals.</p></details>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>

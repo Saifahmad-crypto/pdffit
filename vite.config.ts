@@ -93,6 +93,7 @@ export default defineConfig({
         comparePdf: page('compare-pdf.html'),
         textToPdf: page('text-to-pdf.html'),
         flattenPdf: page('flatten-pdf.html'),
+        repairPdf: page('repair-pdf.html'),
         metadataCleaner: page('metadata-cleaner.html'),
         examPresets: page('exam-presets.html'),
         hi: page('hi.html'),

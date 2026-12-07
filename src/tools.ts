@@ -23,6 +23,7 @@ import { setupComparePdfs } from './tools/comparepdfs';
 import { setupTextToPdf } from './tools/text2pdf';
 import { setupMetadata } from './tools/metadata';
 import { setupFlatten } from './tools/flatten';
+import { setupRepair } from './tools/repair';
 
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
@@ -52,7 +53,8 @@ type Tool =
   | 'comparepdfs'
   | 'text2pdf'
   | 'meta'
-  | 'flatten';
+  | 'flatten'
+  | 'repair';
 const TOOL_IDS: Tool[] = [
   'compress',
   'merge',
@@ -78,6 +80,7 @@ const TOOL_IDS: Tool[] = [
   'text2pdf',
   'meta',
   'flatten',
+  'repair',
 ];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
@@ -105,6 +108,7 @@ const panels: Record<Tool, HTMLElement> = {
   text2pdf: $('tool-text2pdf'),
   meta: $('tool-meta'),
   flatten: $('tool-flatten'),
+  repair: $('tool-repair'),
 };
 
 function selectTool(tool: Tool, updateHash = true) {
@@ -214,6 +218,7 @@ setupComparePdfs();
 setupTextToPdf();
 setupMetadata();
 setupFlatten();
+setupRepair();
 
 // ---------------------------------------------------------------------------
 // Paste from the clipboard into the active tool

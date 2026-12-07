@@ -4039,3 +4039,11 @@ body.has-dialog {
   outline: none;
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
+
+.imgc-joiner {
+  margin-top: 16px;
+}
+
+.imgc-joiner-body {
+  margin-top: 10px;
+}
