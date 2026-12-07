@@ -95,7 +95,8 @@ try {
   await page.locator('.nav-dropdown-trigger').click();
   check(await page.locator('.nav-dropdown-menu.show').isVisible(), 'tools dropdown opens');
   await page.locator('.nav-dropdown-item[href="./tools.html#imgcompress"]').click();
-  check(await page.locator('#tool-imgcompress').isVisible(), 'hash navigation switches to image compressor');
+  await page.locator('#tool-imgcompress').waitFor({ state: 'visible', timeout: 15000 });
+  check(true, 'hash navigation switches to image compressor');
 
   await page.setInputFiles('#imgc-input', path.join(fixtures, 'noise.png'));
   check(await page.locator('#imgc-transparency-note').isVisible(), 'transparency note shows for PNG with JPG output');
