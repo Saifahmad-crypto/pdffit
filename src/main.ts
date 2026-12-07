@@ -1,5 +1,6 @@
 import './site';
 import type { ColorMode, CompressionResult, LevelId, ProgressUpdate } from './compressor';
+import { createFocusTrap } from './focus-trap';
 import { runCompression as runCompressionJob } from './compress-client';
 import type { CompressionJob } from './compress-client';
 import { onLanguageChange, t } from './i18n';
@@ -435,7 +436,9 @@ function downloadBlob(blob: Blob, name: string) {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  // Large downloads can take a while to start, especially in Safari. Keep the
+  // object URL alive long enough for the browser to finish reading it.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 function updateBatchSummary() {
@@ -476,6 +479,9 @@ function updateBatchRow(item: BatchItem) {
   const working = item.status === 'working';
   const retryable = item.status === 'error';
   action.classList.toggle('hidden', !working && !retryable);
+  // A hidden control should not stay in the tab order, and keeping it disabled
+  // also prevents the stale row action from being clicked by mistake.
+  action.disabled = !working && !retryable;
   action.innerHTML = working ? ICON_X : ICON_RETRY;
   action.setAttribute('aria-label', working ? t('batch.cancel') : t('batch.retry'));
   action.title = working ? t('batch.cancel') : t('batch.retry');
@@ -660,20 +666,21 @@ async function runBatch() {
       item.status = 'done';
     } catch (error) {
       if ((error as { name?: string })?.name === 'AbortError') {
-        if (cancelCurrentId === item.id) {
-          cancelCurrentId = null;
-          item.status = 'error';
-          item.errorKey = 'batch.cancelled';
-          updateBatchRow(item);
-          continue;
-        }
-        item.status = 'queued';
-        break;
+        const cancelledRow = cancelCurrentId === item.id;
+        cancelCurrentId = null;
+        item.status = 'error';
+        item.errorKey = 'batch.cancelled';
+        updateBatchRow(item);
+        // A row-level cancel stops just that file and continues the queue. The
+        // global Cancel button stops the whole batch and leaves the remaining
+        // files queued so the user can resume deliberately.
+        if (!cancelledRow) break;
+      } else {
+        const code = (error as { code?: string })?.code;
+        const known = ['password', 'unreadable', 'canvas', 'encode', 'lossless'];
+        item.status = 'error';
+        item.errorKey = code && known.includes(code) ? `error.${code}` : 'error.unknown';
       }
-      const code = (error as { code?: string })?.code;
-      const known = ['password', 'unreadable', 'canvas', 'encode', 'lossless'];
-      item.status = 'error';
-      item.errorKey = code && known.includes(code) ? `error.${code}` : 'error.unknown';
     } finally {
       activeJob = null;
     }
@@ -686,10 +693,12 @@ async function runBatch() {
   setBusy(false);
   progress.classList.add('hidden');
   lastBatchProgress = null;
-  if (cancelled) {
-    cancelled = false;
-    resetAll();
-  } else if (state.batch.some((item) => item.status === 'queued')) {
+  updateZipButton();
+  // The global Cancel button stops the queue but keeps the batch and any
+  // completed results on screen. Remaining files stay queued for a later run.
+  const stoppedByUser = cancelled;
+  cancelled = false;
+  if (!stoppedByUser && state.batch.some((item) => item.status === 'queued')) {
     void runBatch();
   }
 }
@@ -992,6 +1001,8 @@ cancelBtn.addEventListener('click', () => {
 zipBtn.addEventListener('click', () => void downloadZip());
 downloadBtn.addEventListener('click', downloadResult);
 againBtn.addEventListener('click', () => {
+  // The label says "Compress again", so keep the current file loaded and let
+  // the user tweak settings and run another pass.
   resetResult();
   compressBtn.focus();
   compressBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1014,9 +1025,12 @@ function shortcutsOpen(): boolean {
   return !shortcutBackdrop.classList.contains('hidden');
 }
 
+const shortcutsTrap = createFocusTrap(shortcutBackdrop);
+
 function openShortcuts() {
   shortcutBackdrop.classList.remove('hidden');
   document.body.classList.add('has-dialog');
+  shortcutsTrap.activate();
   shortcutClose.focus();
 }
 
@@ -1024,6 +1038,7 @@ function closeShortcuts(restoreFocus = true) {
   if (!shortcutsOpen()) return;
   shortcutBackdrop.classList.add('hidden');
   document.body.classList.remove('has-dialog');
+  shortcutsTrap.deactivate();
   if (restoreFocus) shortcutBtn.focus();
 }
 

@@ -1,3 +1,4 @@
+import { createFocusTrap } from './focus-trap';
 import { t } from './i18n';
 
 interface PasswordDialog {
@@ -5,6 +6,7 @@ interface PasswordDialog {
   input: HTMLInputElement;
   error: HTMLElement;
   fileName: HTMLElement;
+  trap: { activate: () => void; deactivate: () => void };
   resolve: ((value: string | null) => void) | null;
   close: (value: string | null) => void;
 }
@@ -46,9 +48,11 @@ function ensureDialog(): PasswordDialog {
   cancel.textContent = t('password.cancel');
   form.querySelector<HTMLButtonElement>('button[type="submit"]')!.textContent = t('password.unlock');
 
+  const trap = createFocusTrap(backdrop);
   const close = (value: string | null) => {
     backdrop.classList.add('hidden');
     document.body.classList.remove('has-dialog');
+    trap.deactivate();
     const resolve = dialog?.resolve;
     if (dialog) dialog.resolve = null;
     resolve?.(value);
@@ -74,7 +78,7 @@ function ensureDialog(): PasswordDialog {
     }
   });
 
-  dialog = { backdrop, input, error, fileName, resolve: null, close };
+  dialog = { backdrop, input, error, fileName, trap, resolve: null, close };
   return dialog;
 }
 
@@ -94,6 +98,7 @@ export function askPassword(fileName: string, wrong = false): Promise<string | n
   current.input.value = '';
   current.backdrop.classList.remove('hidden');
   document.body.classList.add('has-dialog');
+  current.trap.activate();
   current.input.focus();
   return new Promise((resolve) => {
     current.resolve = resolve;

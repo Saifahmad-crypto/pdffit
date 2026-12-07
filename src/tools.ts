@@ -196,6 +196,7 @@ function selectTool(tool: Tool, updateHash = true) {
     const active = tab.dataset.tool === tool;
     tab.classList.toggle('active', active);
     tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
   }
   for (const key of Object.keys(panels) as Tool[]) {
     panels[key].classList.toggle('hidden', key !== tool);
@@ -203,12 +204,35 @@ function selectTool(tool: Tool, updateHash = true) {
   if (updateHash) history.replaceState(null, '', `#${tool}`);
 }
 
-tabs.forEach((tab) => tab.addEventListener('click', () => selectTool(tab.dataset.tool as Tool)));
+tabs.forEach((tab) => {
+  tab.addEventListener('click', () => selectTool(tab.dataset.tool as Tool));
+  tab.addEventListener('keydown', (event) => {
+    const index = tabs.indexOf(tab);
+    let next = -1;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      next = (index + 1) % tabs.length;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      next = (index - 1 + tabs.length) % tabs.length;
+    } else if (event.key === 'Home') {
+      next = 0;
+    } else if (event.key === 'End') {
+      next = tabs.length - 1;
+    }
+    if (next < 0) return;
+    event.preventDefault();
+    const target = tabs[next];
+    selectTool(target.dataset.tool as Tool);
+    target.focus();
+  });
+});
 const applyHashTool = () => {
   const hashTool = location.hash.slice(1) as Tool;
   if (TOOL_IDS.includes(hashTool)) selectTool(hashTool, false);
 };
 applyHashTool();
+// Ensure exactly one tab is in the tab order, even when there is no hash.
+const initialTab = tabs.find((tab) => tab.classList.contains('active')) ?? tabs[0];
+if (initialTab) selectTool(initialTab.dataset.tool as Tool, false);
 window.addEventListener('hashchange', applyHashTool);
 
 // ---------------------------------------------------------------------------

@@ -1,4 +1,5 @@
 import './styles.css';
+import { createFocusTrap } from './focus-trap';
 import {
   LANGUAGES,
   applyTranslations,
@@ -66,6 +67,29 @@ function closeNavMenus(except?: HTMLElement): void {
     dropdown.querySelector('.nav-dropdown-menu')?.classList.remove('show');
     dropdown.querySelector('.nav-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
   }
+}
+
+function setupActiveNav(): void {
+  const nav = document.getElementById('site-nav');
+  if (!nav) return;
+  const page = document.body.dataset.page ?? 'home';
+
+  for (const element of nav.querySelectorAll<HTMLElement>('.nav-link, .nav-dropdown-trigger')) {
+    element.classList.remove('active');
+    element.removeAttribute('aria-current');
+  }
+
+  const selectors: Record<string, string> = {
+    home: '.nav-link[href="./"]',
+    tools: '.nav-dropdown-trigger',
+    about: '.nav-link[href="./about.html"]',
+    privacy: '.nav-link[href="./privacy.html"]',
+    faq: '.nav-link[href="./faq.html"]',
+  };
+  const active = nav.querySelector<HTMLElement>(selectors[page] ?? '');
+  if (!active) return;
+  active.classList.add('active');
+  if (active.tagName === 'A') active.setAttribute('aria-current', 'page');
 }
 
 function setupDropdowns(): void {
@@ -270,16 +294,19 @@ function setupShortcuts(): void {
       element.textContent = isMac ? '⌘' : 'Ctrl';
     });
 
+  const trap = createFocusTrap(backdrop);
   const isOpen = () => !backdrop.classList.contains('hidden');
   const open = () => {
     backdrop.classList.remove('hidden');
     document.body.classList.add('has-dialog');
+    trap.activate();
     closeButton.focus();
   };
   const close = (restoreFocus = true) => {
     if (!isOpen()) return;
     backdrop.classList.add('hidden');
     document.body.classList.remove('has-dialog');
+    trap.deactivate();
     if (restoreFocus) button.focus();
   };
 
@@ -357,6 +384,7 @@ initI18n();
 updateTitle();
 setupTheme();
 setupLanguage();
+setupActiveNav();
 setupDropdowns();
 setupMobileNav();
 setupShortcuts();

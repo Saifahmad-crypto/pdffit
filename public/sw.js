@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pdffit-v4';
+const CACHE_NAME = 'pdffit-v5';
 const SHARE_CACHE = 'pdffit-share';
 const PRECACHE_URLS = [
   './',
@@ -24,7 +24,15 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(
+          keys
+            // Only prune old PDFFit caches. Keep the current one and the
+            // share-target handoff cache, which may hold a file mid-transfer.
+            .filter((key) => key.startsWith('pdffit-') && key !== CACHE_NAME && key !== SHARE_CACHE)
+            .map((key) => caches.delete(key)),
+        ),
+      )
       .then(() => self.clients.claim()),
   );
 });
@@ -75,7 +83,23 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html'))),
+        .catch(async () => {
+          const exact = await caches.match(request);
+          if (exact) return exact;
+
+          // Clean URLs are redirected by the host, so an offline request for
+          // /tools may only exist in the cache as /tools.html (and vice versa).
+          const candidates = new Set([
+            new URL(url.pathname + '.html', self.location.href).href,
+            new URL(url.pathname.replace(/\.html$/, ''), self.location.href).href,
+            new URL(url.pathname.replace(/\/$/, '/index.html'), self.location.href).href,
+          ]);
+          for (const candidate of candidates) {
+            const cached = await caches.match(candidate);
+            if (cached) return cached;
+          }
+          return caches.match('./index.html');
+        }),
     );
     return;
   }

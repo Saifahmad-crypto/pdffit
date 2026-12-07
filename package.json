@@ -7,6 +7,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "fixture": "node scripts/make-sample.mjs",
+    "test:i18n": "node scripts/i18n-check.mjs",
     "test:e2e": "node scripts/e2e.mjs",
     "test:tools": "node scripts/tools-e2e.mjs",
     "test:new-tools": "node scripts/new-tools-e2e.mjs",

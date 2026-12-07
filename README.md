@@ -37,7 +37,7 @@ No uploads, no accounts, no server: the file is read, re-rendered and rebuilt en
 5. The target search binary-searches JPEG quality at each DPI, measuring the real rebuilt PDF each pass. If the target still cannot be met, DPI is reduced and the search repeats.
 6. The smallest candidate is chosen, and the UI reports the actual size, settings and quality trade-offs. When a target is impossible it suggests the next larger target size.
 
-Everything runs locally. The only network request is loading the app itself.
+Everything runs locally. Files are never uploaded. The app itself is loaded from the web, and the optional OCR tool downloads its language model on first use; the compressor and every other tool work without any document ever leaving the browser.
 
 ## Development
 
