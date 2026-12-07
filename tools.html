@@ -180,6 +180,16 @@
                 <span data-i18n-html="tools.drop.images">Drop images here or <span class="link">browse files</span></span>
               </div>
               <ul class="merge-list" id="imgpdf-list" aria-label="Images to convert"></ul>
+              <div class="imgpdf-filter-box hidden" id="imgpdf-filter-box">
+                <div class="imgpdf-filter-head">
+                  <span class="tool-field-label" id="imgpdf-filter-label">Filter</span>
+                  <button class="btn ghost small" id="imgpdf-apply-all" type="button">Apply to all</button>
+                </div>
+                <div class="imgpdf-preview-wrap">
+                  <canvas id="imgpdf-preview-canvas" class="imgpdf-preview-canvas" aria-label="Filtered image preview"></canvas>
+                </div>
+                <div class="imgpdf-filter-strip" id="imgpdf-filter-strip" role="radiogroup" aria-label="Image filter"></div>
+              </div>
               <div class="option-grid">
                 <label class="tool-field">
                   <span data-i18n="tools.img2pdf.pageSize">Page size</span>

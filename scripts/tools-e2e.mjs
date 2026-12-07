@@ -90,12 +90,15 @@ try {
   await page.locator('#pages-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#pages-download').isVisible(), 'page manager saved edited PDF');
 
-  // 4. Images to PDF
+  // 4. Images to PDF (with scanner filters)
   await page.locator('#tab-img2pdf').click();
   await page.setInputFiles('#imgpdf-input', path.join(fixtures, 'noise.png'));
+  await page.locator('#imgpdf-filter-box:not(.hidden)').waitFor({ timeout: 10000 });
+  check((await page.locator('#imgpdf-filter-strip .imgpdf-filter-card').count()) === 8, 'all 8 image filters render');
+  await page.locator('#imgpdf-filter-strip .imgpdf-filter-card[data-filter="docs"]').click();
   await page.locator('#imgpdf-btn').click();
   await page.locator('#imgpdf-result:not(.hidden)').waitFor({ timeout: 20000 });
-  check(await page.locator('#imgpdf-download').isVisible(), 'images to PDF created PDF');
+  check(await page.locator('#imgpdf-download').isVisible(), 'images to PDF created PDF with Docs filter');
 
   // 5. PDF to Images
   await page.locator('#tab-pdf2img').click();

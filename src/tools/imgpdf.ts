@@ -1,14 +1,22 @@
 import { $, ICONS, iconButton, formatBytes, setupDrop, hideToolError, showToolError, setStatus, getPdfLib, downloadBlob, attachToolChain } from './shared';
+import {
+  IMAGE_FILTERS,
+  encodeFilteredImage,
+  renderFilteredToCanvas,
+  type ImageFilterId,
+} from './image-filters';
 
 export function setupImagesToPdf() {
 interface ImageItem {
   id: number;
   file: File;
   url: string;
+  filter: ImageFilterId;
 }
 
 let imageItems: ImageItem[] = [];
 let imageNextId = 1;
+let selectedImageId: number | null = null;
 let imagePdfOriginal: Uint8Array | null = null;
 let imagePdfBytes: Uint8Array | null = null;
 let imageTargetBytes = 512000;
@@ -21,6 +29,61 @@ const imgpdfCompress = $('imgpdf-compress');
 const imgpdfCompressNote = $('imgpdf-compress-note');
 const imgpdfPageSize = $<HTMLSelectElement>('imgpdf-page-size');
 const imgpdfMargin = $<HTMLInputElement>('imgpdf-margin');
+const imgpdfFilterBox = $('imgpdf-filter-box');
+const imgpdfFilterLabel = $('imgpdf-filter-label');
+const imgpdfApplyAll = $<HTMLButtonElement>('imgpdf-apply-all');
+const imgpdfPreviewCanvas = $<HTMLCanvasElement>('imgpdf-preview-canvas');
+const imgpdfFilterStrip = $('imgpdf-filter-strip');
+
+function activeImage(): ImageItem | null {
+  return imageItems.find((item) => item.id === selectedImageId) ?? imageItems[0] ?? null;
+}
+
+async function renderFilterEditor(rebuildThumbs = true) {
+  const item = activeImage();
+  if (!item) {
+    imgpdfFilterBox.classList.add('hidden');
+    return;
+  }
+  selectedImageId = item.id;
+  imgpdfFilterBox.classList.remove('hidden');
+  imgpdfFilterLabel.textContent = `Filter · ${item.file.name}`;
+  imgpdfApplyAll.classList.toggle('hidden', imageItems.length < 2);
+
+  await renderFilteredToCanvas(item.url, imgpdfPreviewCanvas, item.filter, 900);
+
+  if (rebuildThumbs) {
+    imgpdfFilterStrip.replaceChildren();
+    for (const spec of IMAGE_FILTERS) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `imgpdf-filter-card${item.filter === spec.id ? ' active' : ''}`;
+      card.dataset.filter = spec.id;
+      card.setAttribute('role', 'radio');
+      card.setAttribute('aria-checked', String(item.filter === spec.id));
+
+      const thumb = document.createElement('canvas');
+      thumb.className = 'imgpdf-filter-thumb';
+      const label = document.createElement('span');
+      label.textContent = spec.label;
+      card.append(thumb, label);
+      card.addEventListener('click', () => {
+        const current = activeImage();
+        if (!current) return;
+        current.filter = spec.id;
+        resetImagePdfResult();
+        void renderFilterEditor(false);
+        imgpdfFilterStrip.querySelectorAll('.imgpdf-filter-card').forEach((node) => {
+          const isMatch = (node as HTMLElement).dataset.filter === spec.id;
+          node.classList.toggle('active', isMatch);
+          node.setAttribute('aria-checked', String(isMatch));
+        });
+      });
+      imgpdfFilterStrip.append(card);
+      void renderFilteredToCanvas(item.url, thumb, spec.id, 120);
+    }
+  }
+}
 
 function resetImagePdfResult() {
   imagePdfOriginal = null;
@@ -43,9 +106,15 @@ function renderImageList() {
   imgpdfList.replaceChildren();
   imageItems.forEach((item, index) => {
     const row = document.createElement('li');
-    row.className = 'merge-item';
+    row.className = `merge-item${item.id === selectedImageId ? ' selected' : ''}`;
     row.draggable = true;
     row.dataset.index = String(index);
+    row.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('button')) return;
+      selectedImageId = item.id;
+      renderImageList();
+      void renderFilterEditor(true);
+    });
 
     const handle = document.createElement('span');
     handle.className = 'drag-handle';
@@ -76,8 +145,10 @@ function renderImageList() {
     remove.addEventListener('click', () => {
       URL.revokeObjectURL(item.url);
       imageItems.splice(index, 1);
+      if (selectedImageId === item.id) selectedImageId = imageItems[0]?.id ?? null;
       resetImagePdfResult();
       renderImageList();
+      void renderFilterEditor(true);
     });
 
     row.append(handle, thumb, name, size, up, down, remove);
@@ -97,10 +168,13 @@ function addImages(files: File[]) {
       showToolError('imgpdf-error', `${file.name} is not a JPG or PNG image and was skipped.`);
       continue;
     }
-    imageItems.push({ id: imageNextId++, file, url: URL.createObjectURL(file) });
+    const added: ImageItem = { id: imageNextId++, file, url: URL.createObjectURL(file), filter: 'original' };
+    imageItems.push(added);
+    if (selectedImageId === null) selectedImageId = added.id;
   }
   resetImagePdfResult();
   renderImageList();
+  void renderFilterEditor(true);
 }
 
 async function createImagePdf() {
@@ -114,8 +188,11 @@ async function createImagePdf() {
     const doc = await PDFDocument.create();
     const marginPt = Math.max(0, Number(imgpdfMargin.value) || 0) * (72 / 25.4);
     for (const item of imageItems) {
-      const bytes = new Uint8Array(await item.file.arrayBuffer());
       const isPng = item.file.type === 'image/png' || /\.png$/i.test(item.file.name);
+      const bytes =
+        item.filter === 'original'
+          ? new Uint8Array(await item.file.arrayBuffer())
+          : await encodeFilteredImage(item.url, item.filter, isPng);
       const image = isPng ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
       const imageWidth = image.width;
       const imageHeight = image.height;
@@ -247,5 +324,16 @@ imgpdfList.addEventListener('drop', (event) => {
   imageDragIndex = null;
   resetImagePdfResult();
   renderImageList();
+});
+
+imgpdfApplyAll.addEventListener('click', () => {
+  const current = activeImage();
+  if (!current) return;
+  for (const item of imageItems) item.filter = current.filter;
+  resetImagePdfResult();
+  imgpdfApplyAll.textContent = 'Applied to all';
+  setTimeout(() => {
+    imgpdfApplyAll.textContent = 'Apply to all';
+  }, 1200);
 });
 }
