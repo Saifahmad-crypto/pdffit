@@ -54,7 +54,7 @@ npm run preview  # serve the production build
 These are development utilities and need a local Chrome install plus `playwright-core`:
 
 ```bash
-npm run fixture        # generate sample.pdf, noise.png and small-text.pdf
+npm run fixture        # generate sample/batch PDFs, noise.png and small-text.pdf
 npm run test:i18n      # check every language has the same keys
 npm run test:e2e       # upload, compress to 200 KB, verify download and preview
 npm run test:tools     # merge, split, page manager, image tools

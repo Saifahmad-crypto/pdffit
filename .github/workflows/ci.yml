@@ -36,10 +36,17 @@ jobs:
         run: echo "CHROME_PATH=${{ steps.chrome.outputs.chrome-path }}" >> "$GITHUB_ENV"
       - name: Verify Chrome is available
         run: '"$CHROME_PATH" --version'
-      - run: npm run test:e2e
-      - run: npm run test:tools
-      - run: npm run test:new-tools
-      - run: npm run test:creator
-      - run: npm run test:regression
-      - run: npm run test:a11y
-      - run: npm run test:perf
+      - name: End-to-end compression
+        run: bash .github/run-test.sh npm run test:e2e
+      - name: PDF tools
+        run: bash .github/run-test.sh npm run test:tools
+      - name: New PDF tools
+        run: bash .github/run-test.sh npm run test:new-tools
+      - name: Creator section
+        run: bash .github/run-test.sh npm run test:creator
+      - name: Performance regressions
+        run: bash .github/run-test.sh npm run test:regression
+      - name: Accessibility
+        run: bash .github/run-test.sh npm run test:a11y
+      - name: Bundle performance
+        run: bash .github/run-test.sh npm run test:perf

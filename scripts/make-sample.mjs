@@ -79,6 +79,13 @@ console.log(
   `Wrote ${sampleOutput} (${(fs.statSync(sampleOutput).size / 1024 / 1024).toFixed(2)} MB)`,
 );
 
+// Two copies used by batch compression and the merge tool.
+for (const name of ['batch-a.pdf', 'batch-b.pdf']) {
+  const copy = path.join(outDir, name);
+  fs.copyFileSync(sampleOutput, copy);
+  console.log(`Wrote ${copy}`);
+}
+
 // A high-entropy image used by the image compressor and images-to-PDF tools.
 const noiseOutput = path.join(outDir, 'noise.png');
 fs.writeFileSync(noiseOutput, noisyPng(900, 1200));
