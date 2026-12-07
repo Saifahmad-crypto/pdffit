@@ -83,10 +83,12 @@ src/site.ts          Shared bootstrap: theme, language switcher, page title
 src/i18n.ts          Translation helpers, language detection and lazy loading
 src/i18n/            Per-language dictionaries (English is bundled eagerly)
 src/main.ts          Compressor UI state, upload flow, compression orchestration
-src/tools.ts         Tool panels and actions (pdf-lib loaded on demand)
+src/tools.ts         Tools page bootstrap: tabs, hash routing and clipboard paste
+src/tools/           Per-tool modules plus shared upload/download helpers
 src/compress-client.ts  Reused Web Worker client with transferable buffers
 src/compress.worker.ts  Off-main-thread compression worker
-src/compressor.ts    Lossless pass, rasterization, sample-based target search
+src/compressor.ts    Lossless pass, rasterization and PDF orchestration
+src/target-search.ts Pure DPI/quality search used by the raster compressor
 src/preview.ts       pdf.js preview with page navigation
 src/styles.css       Design system and responsive layout
 public/              Icons, OG image, manifest, service worker, robots.txt, sitemap.xml

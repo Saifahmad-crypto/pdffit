@@ -1,0 +1,265 @@
+import { t } from '../i18n';
+
+type PdfLib = typeof import('@cantoo/pdf-lib');
+let pdfLibReady: Promise<PdfLib> | null = null;
+
+// pdf-lib is only needed once a tool reads or writes a PDF. Loading it on
+// demand keeps the tools page shell light.
+export function getPdfLib(): Promise<PdfLib> {
+  pdfLibReady ??= import('@cantoo/pdf-lib');
+  return pdfLibReady;
+}
+
+let pdfjsReady: Promise<typeof import('pdfjs-dist')> | null = null;
+
+// Load pdf.js and its worker only when a tool actually needs to read a PDF.
+export function getPdfjs(): Promise<typeof import('pdfjs-dist')> {
+  if (!pdfjsReady) {
+    pdfjsReady = import('pdfjs-dist').then(async (pdfjs) => {
+      const workerUrl = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
+      pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+      return pdfjs;
+    });
+  }
+  return pdfjsReady;
+}
+
+export const $ = <T extends HTMLElement>(id: string): T => {
+  const element = document.getElementById(id);
+  if (!element) throw new Error(`Missing element #${id}`);
+  return element as T;
+};
+
+export const MAX_FILE_BYTES = 100 * 1024 * 1024;
+
+export const isPdf = (file: File) =>
+  file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+
+export function validatePdfFile(file: File): string | null {
+  if (!isPdf(file)) return t('error.notPdf');
+  if (file.size === 0) return t('error.empty');
+  if (file.size > MAX_FILE_BYTES) return t('error.tooLarge', { size: formatBytes(file.size) });
+  return null;
+}
+
+export function pdfErrorKey(error: unknown): string {
+  const name = (error as { name?: string })?.name;
+  if (name === 'PasswordException') return 'error.password';
+  if (name === 'InvalidPDFException') return 'error.invalidPdf';
+  return 'error.unreadable';
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) {
+    const kb = bytes / 1024;
+    return `${kb >= 100 ? Math.round(kb) : kb.toFixed(1)} KB`;
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export function downloadBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = name;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function showToolError(id: string, message: string) {
+  const element = $(id);
+  element.textContent = message;
+  element.classList.remove('hidden');
+}
+
+export function hideToolError(id: string) {
+  const element = $(id);
+  element.textContent = '';
+  element.classList.add('hidden');
+}
+
+export function setStatus(id: string, message: string) {
+  $(id).textContent = message;
+}
+
+export function iconButton(svg: string, label: string): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'icon-btn';
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.innerHTML = svg;
+  return button;
+}
+
+export const ICONS = {
+  drag: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6" cy="4" r="1" fill="currentColor"/><circle cx="10" cy="4" r="1" fill="currentColor"/><circle cx="6" cy="8" r="1" fill="currentColor"/><circle cx="10" cy="8" r="1" fill="currentColor"/><circle cx="6" cy="12" r="1" fill="currentColor"/><circle cx="10" cy="12" r="1" fill="currentColor"/></svg>',
+  up: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 12V4m0 0L4.5 7.5M8 4l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  down: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 4v8m0 0 3.5-3.5M8 12 4.5 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  remove: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  rotate: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5V5h-2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  download: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+
+export function setupDrop(
+  drop: HTMLElement,
+  input: HTMLInputElement,
+  onFiles: (files: File[]) => void,
+) {
+  drop.addEventListener('click', () => input.click());
+  drop.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      input.click();
+    }
+  });
+  input.addEventListener('change', () => {
+    const files = Array.from(input.files ?? []);
+    if (files.length) onFiles(files);
+    input.value = '';
+  });
+  for (const eventName of ['dragenter', 'dragover']) {
+    drop.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      drop.classList.add('dragging');
+    });
+  }
+  for (const eventName of ['dragleave', 'dragend']) {
+    drop.addEventListener(eventName, () => drop.classList.remove('dragging'));
+  }
+  drop.addEventListener('drop', (event) => {
+    event.preventDefault();
+    drop.classList.remove('dragging');
+    const files = Array.from(event.dataTransfer?.files ?? []);
+    if (files.length) onFiles(files);
+  });
+}
+
+export function parseRanges(input: string, total: number): Array<[number, number]> | null {
+  const ranges: Array<[number, number]> = [];
+  for (const part of input.split(',')) {
+    const chunk = part.trim();
+    if (!chunk) continue;
+    const match = chunk.match(/^(\d+)\s*(?:-\s*(\d+))?$/);
+    if (!match) return null;
+    const from = Number(match[1]);
+    const to = match[2] ? Number(match[2]) : from;
+    if (from < 1 || to > total || from > to) return null;
+    ranges.push([from, to]);
+  }
+  return ranges.length ? ranges : null;
+}
+
+export const MM_TO_PT = 72 / 25.4;
+
+export interface SinglePdfState {
+  file: File | null;
+  bytes: Uint8Array | null;
+  pages: number;
+}
+
+export async function getPageCount(bytes: Uint8Array): Promise<number> {
+  const pdfjs = await getPdfjs();
+  const task = pdfjs.getDocument({ data: bytes.slice() });
+  try {
+    const doc = await task.promise;
+    return doc.numPages;
+  } finally {
+    void task.destroy();
+  }
+}
+
+export function expandRanges(ranges: Array<[number, number]>): number[] {
+  const indices: number[] = [];
+  for (const [from, to] of ranges) {
+    for (let page = from; page <= to; page++) indices.push(page - 1);
+  }
+  return indices;
+}
+
+export function baseName(name: string): string {
+  return name.replace(/\.[^.]+$/, '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').trim() || 'document';
+}
+
+export function resetToolResult(prefix: string) {
+  document.getElementById(`${prefix}-result`)?.classList.add('hidden');
+  const info = document.getElementById(`${prefix}-result-info`);
+  if (info) info.textContent = '';
+}
+
+export function setupSinglePdf(
+  prefix: string,
+  options: { onLoad?: (state: SinglePdfState) => void } = {},
+): SinglePdfState {
+  const state: SinglePdfState = { file: null, bytes: null, pages: 0 };
+  const drop = document.getElementById(`${prefix}-drop`);
+  const input = document.getElementById(`${prefix}-input`) as HTMLInputElement | null;
+  const fileRow = document.getElementById(`${prefix}-file`);
+  const nameEl = document.getElementById(`${prefix}-file-name`);
+  const pagesEl = document.getElementById(`${prefix}-file-pages`);
+  const clearBtn = document.getElementById(`${prefix}-clear`);
+  const button = document.getElementById(`${prefix}-btn`) as HTMLButtonElement | null;
+  if (!drop || !input || !fileRow || !nameEl || !pagesEl || !clearBtn || !button) return state;
+
+  async function load(file: File) {
+    hideToolError(`${prefix}-error`);
+    resetToolResult(prefix);
+    const invalid = validatePdfFile(file);
+    if (invalid) {
+      showToolError(`${prefix}-error`, invalid);
+      return;
+    }
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const pages = await getPageCount(bytes);
+      state.file = file;
+      state.bytes = bytes;
+      state.pages = pages;
+      nameEl!.textContent = file.name;
+      pagesEl!.textContent = `${pages} page${pages === 1 ? '' : 's'}`;
+      fileRow!.classList.remove('hidden');
+      button!.disabled = false;
+      options.onLoad?.(state);
+    } catch (error) {
+      showToolError(`${prefix}-error`, t(pdfErrorKey(error)));
+    }
+  }
+
+  function clear() {
+    state.file = null;
+    state.bytes = null;
+    state.pages = 0;
+    fileRow!.classList.add('hidden');
+    button!.disabled = true;
+    hideToolError(`${prefix}-error`);
+    resetToolResult(prefix);
+  }
+
+  setupDrop(drop, input, (files) => void load(files[0]));
+  clearBtn.addEventListener('click', clear);
+  return state;
+}
+
+export async function loadPdf(bytes: Uint8Array) {
+  const { PDFDocument } = await getPdfLib();
+  return PDFDocument.load(bytes, { ignoreEncryption: true });
+}
+
+export function pdfBlob(bytes: Uint8Array): Blob {
+  return new Blob([bytes as BlobPart], { type: 'application/pdf' });
+}
+
+export async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    // Clipboard can be blocked; the textarea still lets the user copy manually.
+  }
+}
+
+export function downloadText(text: string, name: string) {
+  downloadBlob(new Blob([text], { type: 'text/plain' }), name);
+}

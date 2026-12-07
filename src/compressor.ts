@@ -2,6 +2,7 @@ import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from '@cantoo/pdf-lib';
 import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
+import { searchTarget, type TargetSearchMatch } from './target-search';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -624,13 +625,12 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
     if (targetBytes) {
       const budget = targetBytes;
       const ratio = budget / originalBytes;
-      let dpi = Math.min(MAX_DPI, pickStartDpi(ratio));
+      const startDpi = Math.min(MAX_DPI, pickStartDpi(ratio));
       const totalPages = doc.numPages;
       const samplePages = samplePageNumbers(totalPages);
       const canSample = totalPages > samplePages.length;
       const estimatedPasses = 9;
       let pass = 0;
-      let lastDpi = dpi;
 
       // Estimate the full document size from a small page sample first. The
       // full document is only encoded for a candidate that looks promising.
@@ -681,31 +681,6 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
         return Math.round((sample.bytes.length * totalPages * 1.03) / samplePages.length);
       };
 
-      // Sample-based binary search for the highest quality that should fit.
-      const fittingQuality = async (candidateDpi: number, mode: ColorMode) => {
-        let low = MIN_QUALITY;
-        let high = MAX_QUALITY;
-        let fitting: number | null = null;
-
-        for (let step = 0; step < 4; step++) {
-          const quality = Math.round(((low + high) / 2) * 100) / 100;
-          const estimated = await estimateSize(candidateDpi, quality, mode);
-          if (estimated <= budget) {
-            fitting = quality;
-            low = quality; // Spend the remaining budget on quality.
-          } else {
-            high = quality;
-          }
-          await nextFrame();
-        }
-
-        if (fitting === null) {
-          const estimated = await estimateSize(candidateDpi, MIN_QUALITY, mode);
-          if (estimated <= budget) fitting = MIN_QUALITY;
-        }
-        return fitting;
-      };
-
       const fullRender = async (
         candidateDpi: number,
         quality: number,
@@ -734,84 +709,40 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
         return record(encoded, candidateDpi, quality, mode);
       };
 
-      for (let attempt = 0; attempt < 5 && dpi >= MIN_DPI; attempt++) {
-        const quality = await fittingQuality(dpi, pageColorMode);
-        if (quality !== null) {
-          const candidate = await fullRender(dpi, quality, pageColorMode, 0.9);
-          if (candidate.bytes.length <= budget) {
-            onProgress?.({ kind: 'targetReached', percent: 1 });
-            return toResult(candidate, {
-              mode: 'raster',
-              dpi,
-              quality,
-              targetBytes,
-              reachedTarget: true,
-              originalBytes,
-              colorMode: pageColorMode === 'color' ? undefined : pageColorMode,
-              threshold: pageColorMode === 'bw' ? bwThreshold : undefined,
-            });
-          }
-        }
+      const fallbackModes: ColorMode[] =
+        pageColorMode === 'bw' ? [] : pageColorMode === 'gray' ? ['bw'] : ['gray', 'bw'];
 
-        lastDpi = dpi;
-        dpi = Math.floor(dpi * 0.78);
+      const match: TargetSearchMatch<ColorMode, RasterCandidate> | null = await searchTarget({
+        budget,
+        startDpi,
+        minDpi: MIN_DPI,
+        minQuality: MIN_QUALITY,
+        maxQuality: MAX_QUALITY,
+        baseMode: pageColorMode,
+        fallbackModes,
+        lastResortMode: pageColorMode === 'color' ? 'gray' : pageColorMode,
+        estimate: estimateSize,
+        render: fullRender,
+        sizeOf: (candidate) => candidate.bytes.length,
+        hasCandidate: () => smallest !== null,
+        pause: nextFrame,
+      });
+
+      if (match) {
+        onProgress?.({ kind: 'targetReached', percent: 1 });
+        const mode = match.mode;
+        return toResult(match.candidate, {
+          mode: 'raster',
+          dpi: match.dpi,
+          quality: match.quality,
+          targetBytes,
+          reachedTarget: true,
+          originalBytes,
+          colorMode: mode === 'color' ? undefined : mode,
+          threshold: mode === 'bw' ? bwThreshold : undefined,
+        });
       }
 
-      // Automatic color fallback: if the target still cannot be reached, try
-      // grayscale and then black & white at the smallest resolution found.
-      if (lastDpi >= MIN_DPI) {
-        const fallbackDpi = Math.max(MIN_DPI, lastDpi);
-        const fallbackModes: ColorMode[] =
-          pageColorMode === 'bw' ? [] : pageColorMode === 'gray' ? ['bw'] : ['gray', 'bw'];
-
-        for (const mode of fallbackModes) {
-          const fitting = await fittingQuality(fallbackDpi, mode);
-          const qualities = fitting === null ? [MIN_QUALITY] : [fitting];
-          for (const quality of qualities) {
-            const candidate = await fullRender(fallbackDpi, quality, mode, 0.95);
-            if (candidate.bytes.length <= budget) {
-              onProgress?.({ kind: 'targetReached', percent: 1 });
-              return toResult(candidate, {
-                mode: 'raster',
-                dpi: fallbackDpi,
-                quality,
-                targetBytes,
-                reachedTarget: true,
-                originalBytes,
-                colorMode: mode,
-                threshold: mode === 'bw' ? bwThreshold : undefined,
-              });
-            }
-          }
-
-          // The sample may have been optimistic; one low-quality full pass
-          // still gives an honest smallest result for this mode.
-          if (fitting !== null && fitting > MIN_QUALITY) {
-            const candidate = await fullRender(fallbackDpi, MIN_QUALITY, mode, 0.95);
-            if (candidate.bytes.length <= budget) {
-              onProgress?.({ kind: 'targetReached', percent: 1 });
-              return toResult(candidate, {
-                mode: 'raster',
-                dpi: fallbackDpi,
-                quality: MIN_QUALITY,
-                targetBytes,
-                reachedTarget: true,
-                originalBytes,
-                colorMode: mode,
-                threshold: mode === 'bw' ? bwThreshold : undefined,
-              });
-            }
-          }
-          await nextFrame();
-        }
-      }
-
-      // Impossible targets still need one real full-document encode so the
-      // reported "smallest possible" size and settings are accurate.
-      if (!smallest) {
-        const fallbackMode: ColorMode = pageColorMode === 'color' ? 'gray' : pageColorMode;
-        await fullRender(MIN_DPI, MIN_QUALITY, fallbackMode, 0.95);
-      }
     } else {
       const settings = LEVELS[(level ?? 'balanced') as Exclude<LevelId, 'light'>];
       onProgress?.({
