@@ -1493,3 +1493,18 @@ async function loadSharedTarget(): Promise<void> {
 }
 
 void loadSharedTarget();
+
+if (document.documentElement.dataset.embed && window.self !== window.top) {
+  const target = document.querySelector<HTMLElement>('main') ?? document.body;
+  let lastHeight = 0;
+  const sendHeight = () => {
+    const height = Math.ceil(target.getBoundingClientRect().height);
+    if (height > 0 && height !== lastHeight) {
+      lastHeight = height;
+      window.parent.postMessage({ type: 'pdffit-embed-height', height }, location.origin);
+    }
+  };
+  sendHeight();
+  const observer = new ResizeObserver(sendHeight);
+  observer.observe(target);
+}
