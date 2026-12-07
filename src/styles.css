@@ -314,11 +314,28 @@ button:disabled {
 
 .nav-dropdown-menu.show {
   display: grid;
-  grid-template-columns: repeat(2, minmax(150px, 1fr));
-  min-width: 340px;
-  max-height: 75vh;
+  grid-template-columns: repeat(3, minmax(150px, 1fr));
+  min-width: 500px;
+  max-height: 78vh;
   overflow-y: auto;
-  gap: 2px 4px;
+  padding: 12px;
+  gap: 12px 10px;
+  align-items: start;
+}
+
+.nav-dropdown-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-dropdown-heading {
+  padding: 4px 10px 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
 }
 
 .nav-dropdown-item {
