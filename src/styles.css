@@ -338,12 +338,12 @@ button:disabled {
 }
 
 .nav-dropdown-heading {
-  padding: 3px 8px 4px;
-  font-size: 10px;
-  font-weight: 700;
+  padding: 3px 8px 5px;
+  font-size: 11px;
+  font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--faint);
+  color: var(--text);
 }
 
 .nav-dropdown-item {
