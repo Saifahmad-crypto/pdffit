@@ -51,7 +51,7 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check((await page.locator('.tool-panel').count()) === 46, 'forty-six tool panels render');
+  check((await page.locator('.tool-panel').count()) === 51, 'fifty-one tool panels render');
 
   // 1. Merge PDFs
   await page.setInputFiles('#merge-input', [
@@ -442,6 +442,41 @@ try {
   await page.locator('#md-btn').click();
   await page.locator('#md-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#md-download').isVisible(), 'PDF to Markdown extracted output');
+
+  // Test PDF Text Diff
+  await page.locator('#tab-textdiff').click();
+  await page.locator('#textdiff-a').setInputFiles(path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#textdiff-b').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#textdiff-btn').click();
+  await page.locator('#textdiff-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#textdiff-download').isVisible(), 'PDF text diff compared files');
+
+  // Test Signature BG Remover
+  await page.locator('#tab-sigclean').click();
+  await page.locator('#sigclean-input').setInputFiles(path.join(fixtures, 'noise.png'));
+  await page.locator('#sigclean-btn').click();
+  await page.locator('#sigclean-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#sigclean-download').isVisible(), 'signature BG remover exported PNG');
+
+  // Test Poster Tiler
+  await page.locator('#tab-tile').click();
+  await page.locator('#tile-input').setInputFiles(path.join(fixtures, 'batch-a.pdf'));
+  await page.locator('#tile-btn').click();
+  await page.locator('#tile-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#tile-download').isVisible(), 'poster tiler generated PDF');
+
+  // Test Word Counter
+  await page.locator('#tab-wordcount').click();
+  await page.locator('#wordcount-input').setInputFiles(path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#wordcount-btn').click();
+  await page.locator('#wordcount-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#wordcount-download').isVisible(), 'word counter generated report');
+
+  // Test HTML to PDF
+  await page.locator('#tab-html2pdf').click();
+  await page.locator('#html2pdf-btn').click();
+  await page.locator('#html2pdf-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#html2pdf-download').isVisible(), 'HTML to PDF generated PDF');
 
   await page.locator('#tab-compress').click();
   check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');

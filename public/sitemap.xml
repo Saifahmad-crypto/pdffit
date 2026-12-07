@@ -201,6 +201,31 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://pdffit.vercel.app/pdf-text-diff</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pdffit.vercel.app/signature-bg-remover</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pdffit.vercel.app/poster-tile-pdf</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pdffit.vercel.app/pdf-word-counter</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pdffit.vercel.app/html-to-pdf</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://pdffit.vercel.app/metadata-cleaner</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

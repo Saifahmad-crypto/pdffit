@@ -116,6 +116,11 @@
             <button class="tool-tab" id="tab-toc" type="button" role="tab" aria-selected="false" aria-controls="tool-toc" data-tool="toc" data-cat="organize">Bookmarks / TOC</button>
             <button class="tool-tab" id="tab-collage" type="button" role="tab" aria-selected="false" aria-controls="tool-collage" data-tool="collage" data-cat="convert">Photo Collage</button>
             <button class="tool-tab" id="tab-md" type="button" role="tab" aria-selected="false" aria-controls="tool-md" data-tool="md" data-cat="convert">PDF to Markdown</button>
+            <button class="tool-tab" id="tab-textdiff" type="button" role="tab" aria-selected="false" aria-controls="tool-textdiff" data-tool="textdiff" data-cat="edit">Text Diff</button>
+            <button class="tool-tab" id="tab-sigclean" type="button" role="tab" aria-selected="false" aria-controls="tool-sigclean" data-tool="sigclean" data-cat="edit">Signature BG</button>
+            <button class="tool-tab" id="tab-tile" type="button" role="tab" aria-selected="false" aria-controls="tool-tile" data-tool="tile" data-cat="organize">Poster Tiler</button>
+            <button class="tool-tab" id="tab-wordcount" type="button" role="tab" aria-selected="false" aria-controls="tool-wordcount" data-tool="wordcount" data-cat="edit">Word Counter</button>
+            <button class="tool-tab" id="tab-html2pdf" type="button" role="tab" aria-selected="false" aria-controls="tool-html2pdf" data-tool="html2pdf" data-cat="convert">HTML to PDF</button>
           </div>
 
           <div class="tool-panel hidden" id="tool-compress" role="tabpanel" aria-labelledby="tab-compress">
@@ -2302,6 +2307,200 @@
                   <button class="btn ghost small" id="md-copy" type="button">Copy</button>
                   <button class="btn ghost small" id="md-download" type="button">Download</button>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-textdiff" role="tabpanel" aria-labelledby="tab-textdiff">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>PDF Text Diff (Line-by-Line)</h2>
+                <p>Compare two PDFs line-by-line to spot added and removed text revisions.</p>
+              </div>
+              <div class="option-grid">
+                <label class="tool-field">
+                  <span>Original PDF (A)</span>
+                  <input class="tool-input" id="textdiff-a" type="file" accept="application/pdf,.pdf" />
+                </label>
+                <label class="tool-field">
+                  <span>Updated PDF (B)</span>
+                  <input class="tool-input" id="textdiff-b" type="file" accept="application/pdf,.pdf" />
+                </label>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="textdiff-btn" type="button" disabled>Compare Text</button>
+                <span class="status" id="textdiff-status"></span>
+              </div>
+              <div class="error hidden" id="textdiff-error" role="alert"></div>
+              <div class="hidden" id="textdiff-output" style="margin-top: 12px; max-height: 280px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; padding: 6px 0;"></div>
+              <div class="tool-result hidden" id="textdiff-result">
+                <span id="textdiff-result-info"></span>
+                <button class="btn ghost small" id="textdiff-download" type="button">Download Diff (.txt)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-sigclean" role="tabpanel" aria-labelledby="tab-sigclean">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>Signature &amp; Stamp Background Remover</h2>
+                <p>Remove white paper background from scanned signatures or stamps and export a clean transparent PNG.</p>
+              </div>
+              <div class="tool-drop" id="sigclean-drop" tabindex="0" role="button" aria-label="Add image">
+                <input id="sigclean-input" type="file" accept="image/*" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span>Drop a signature photo or <span class="link">browse image</span></span>
+                <p class="drop-meta" id="sigclean-meta">No image chosen</p>
+              </div>
+              <div class="option-grid" style="margin-top: 12px;">
+                <label class="tool-field">
+                  <span>White Threshold (160–245)</span>
+                  <input class="tool-input" id="sigclean-threshold" type="number" min="140" max="250" value="210" />
+                </label>
+                <label class="tool-field">
+                  <span>Ink Color</span>
+                  <select class="tool-input" id="sigclean-tint">
+                    <option value="original">Keep Original</option>
+                    <option value="black">Crisp Black Ink</option>
+                    <option value="blue">Blue Pen Ink</option>
+                  </select>
+                </label>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="sigclean-btn" type="button" disabled>Remove Background</button>
+                <span class="status" id="sigclean-status"></span>
+              </div>
+              <div class="error hidden" id="sigclean-error" role="alert"></div>
+              <img class="hidden" id="sigclean-preview" alt="Transparent signature preview" style="max-width: 100%; max-height: 180px; margin-top: 12px; border: 1px dashed var(--border); border-radius: 8px; background: repeating-conic-gradient(#e5e7eb 0% 25%, #fff 0% 50%) 50% / 16px 16px;" />
+              <div class="tool-result hidden" id="sigclean-result">
+                <span id="sigclean-result-info"></span>
+                <button class="btn ghost small" id="sigclean-download" type="button">Download PNG</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-tile" role="tabpanel" aria-labelledby="tab-tile">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>Poster / Large Page Tiler</h2>
+                <p>Split oversized PDF posters, charts, or mind maps into 2×2 or 3×3 printable A4/Letter sheets.</p>
+              </div>
+              <div class="tool-drop" id="tile-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="tile-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="tile-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="tile-file-name"></span>
+                <span class="merge-size" id="tile-file-pages"></span>
+                <button class="icon-btn" id="tile-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="option-grid" style="margin-top: 12px;">
+                <label class="tool-field">
+                  <span>Tile Grid</span>
+                  <select class="tool-input" id="tile-grid">
+                    <option value="2x2">2 × 2 (4 sheets per page)</option>
+                    <option value="3x3">3 × 3 (9 sheets per page)</option>
+                    <option value="2x1">2 × 1 (2 sheets wide)</option>
+                  </select>
+                </label>
+                <label class="tool-field">
+                  <span>Sheet Size</span>
+                  <select class="tool-input" id="tile-size">
+                    <option value="a4">A4</option>
+                    <option value="letter">US Letter</option>
+                  </select>
+                </label>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="tile-btn" type="button" disabled>Tile PDF</button>
+                <span class="status" id="tile-status"></span>
+              </div>
+              <div class="error hidden" id="tile-error" role="alert"></div>
+              <div class="tool-result hidden" id="tile-result">
+                <span id="tile-result-info"></span>
+                <button class="btn ghost small" id="tile-download" type="button" data-i18n="tools.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-wordcount" role="tabpanel" aria-labelledby="tab-wordcount">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>PDF Word Counter &amp; Reading Time</h2>
+                <p>Count exact words, characters, estimated reading time, and per-page word counts offline.</p>
+              </div>
+              <div class="tool-drop" id="wordcount-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="wordcount-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="wordcount-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="wordcount-file-name"></span>
+                <span class="merge-size" id="wordcount-file-pages"></span>
+                <button class="icon-btn" id="wordcount-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="wordcount-btn" type="button" disabled>Count Words</button>
+                <span class="status" id="wordcount-status"></span>
+              </div>
+              <div class="error hidden" id="wordcount-error" role="alert"></div>
+              <div class="hidden" id="wordcount-stats" style="margin-top: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 8px;"></div>
+              <div class="tool-result hidden" id="wordcount-result">
+                <span id="wordcount-result-info"></span>
+                <button class="btn ghost small" id="wordcount-download" type="button">Download Report (.txt)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-html2pdf" role="tabpanel" aria-labelledby="tab-html2pdf">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>HTML to PDF Converter</h2>
+                <p>Convert HTML headings, paragraphs, lists, and tables into a clean paginated PDF offline.</p>
+              </div>
+              <label class="tool-field" style="display: block;">
+                <span>HTML Markup</span>
+                <textarea class="tool-input" id="html2pdf-code" rows="8" style="font-family: monospace;"><h1>Project Summary</h1>
+<p>Generated locally with PDFFit HTML to PDF converter.</p>
+<h2>Key Highlights</h2>
+<ul>
+  <li>100% offline processing in your browser</li>
+  <li>Clean headings, lists, and pagination</li>
+</ul></textarea>
+              </label>
+              <div class="option-grid" style="margin-top: 12px;">
+                <label class="tool-field">
+                  <span>Page Size</span>
+                  <select class="tool-input" id="html2pdf-size">
+                    <option value="a4">A4</option>
+                    <option value="letter">US Letter</option>
+                  </select>
+                </label>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="html2pdf-btn" type="button">Generate PDF</button>
+                <span class="status" id="html2pdf-status"></span>
+              </div>
+              <div class="error hidden" id="html2pdf-error" role="alert"></div>
+              <div class="tool-result hidden" id="html2pdf-result">
+                <span id="html2pdf-result-info"></span>
+                <button class="btn ghost small" id="html2pdf-download" type="button" data-i18n="tools.download">Download PDF</button>
               </div>
             </div>
           </div>

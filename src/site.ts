@@ -428,6 +428,11 @@ function setupCommandPalette(): void {
     { label: 'PDF Bookmarks & Table of Contents', href: './toc-pdf' },
     { label: 'Photo / Receipt Collage to PDF', href: './photo-collage-pdf' },
     { label: 'PDF to Markdown / Clean HTML', href: './pdf-to-markdown' },
+    { label: 'PDF Text Diff (Line-by-Line)', href: './pdf-text-diff' },
+    { label: 'Signature & Stamp BG Remover', href: './signature-bg-remover' },
+    { label: 'Poster / Large Page Tiler', href: './poster-tile-pdf' },
+    { label: 'PDF Word Counter & Stats', href: './pdf-word-counter' },
+    { label: 'HTML to PDF Converter', href: './html-to-pdf' },
     { label: 'Exam Presets (SSC, UPSC, NEET, PAN)', href: './exam-presets' },
     { label: 'Toggle Light / Dark Theme', action: () => document.getElementById('theme-toggle')?.click() },
   ];

@@ -45,6 +45,11 @@ import { setupStamp } from './tools/stamp';
 import { setupToc } from './tools/toc';
 import { setupCollage } from './tools/collage';
 import { setupMarkdown } from './tools/markdown';
+import { setupTextDiff } from './tools/textdiff';
+import { setupSigClean } from './tools/sigclean';
+import { setupTile } from './tools/tile';
+import { setupWordCount } from './tools/wordcount';
+import { setupHtml2Pdf } from './tools/html2pdf';
 
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
@@ -96,7 +101,12 @@ type Tool =
   | 'stamp'
   | 'toc'
   | 'collage'
-  | 'md';
+  | 'md'
+  | 'textdiff'
+  | 'sigclean'
+  | 'tile'
+  | 'wordcount'
+  | 'html2pdf';
 const TOOL_IDS: Tool[] = [
   'compress',
   'merge',
@@ -144,6 +154,11 @@ const TOOL_IDS: Tool[] = [
   'toc',
   'collage',
   'md',
+  'textdiff',
+  'sigclean',
+  'tile',
+  'wordcount',
+  'html2pdf',
 ];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
@@ -193,6 +208,11 @@ const panels: Record<Tool, HTMLElement> = {
   toc: $('tool-toc'),
   collage: $('tool-collage'),
   md: $('tool-md'),
+  textdiff: $('tool-textdiff'),
+  sigclean: $('tool-sigclean'),
+  tile: $('tool-tile'),
+  wordcount: $('tool-wordcount'),
+  html2pdf: $('tool-html2pdf'),
 };
 
 function selectTool(tool: Tool, updateHash = true) {
@@ -324,6 +344,11 @@ setupStamp();
 setupToc();
 setupCollage();
 setupMarkdown();
+setupTextDiff();
+setupSigClean();
+setupTile();
+setupWordCount();
+setupHtml2Pdf();
 
 // ---------------------------------------------------------------------------
 // Paste from the clipboard into the active tool
