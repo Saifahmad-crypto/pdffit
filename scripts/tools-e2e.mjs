@@ -143,6 +143,7 @@ try {
   await page.locator('#imgc-btn').click();
   await page.locator('#imgc-preview:not(.hidden)').waitFor({ timeout: 30000 });
   check(await page.locator('#imgc-compressed').isVisible(), 'image compressor produced preview');
+  check(await page.locator('#imgc-ba-range').isVisible(), 'image compressor shows before/after split slider');
 
   // 6b. Exam Preset (SSC Photo -> 200x230 px) + /exam-presets page
   await page.selectOption('#imgc-exam-preset', 'ssc-photo');

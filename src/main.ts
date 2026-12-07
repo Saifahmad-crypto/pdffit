@@ -1250,6 +1250,28 @@ againBtn.addEventListener('click', () => {
   compressBtn.focus();
   compressBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
+const shareBtn = document.getElementById('share-btn') as HTMLButtonElement | null;
+shareBtn?.addEventListener('click', async () => {
+  const shareUrl = 'https://pdffit.vercel.app/';
+  const shareData = {
+    title: 'PDFFit — Make any PDF fit',
+    text: 'Compress PDFs & resize exam photos (SSC, UPSC, NEET) 100% locally in your browser.',
+    url: shareUrl,
+  };
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+      return;
+    }
+    await navigator.clipboard.writeText(shareUrl);
+    shareBtn.textContent = 'Link copied!';
+    setTimeout(() => {
+      shareBtn.textContent = 'Share PDFFit';
+    }, 2000);
+  } catch {
+    // Ignore user-cancelled share sheets.
+  }
+});
 backBtn.addEventListener('click', resetAll);
 removeFileBtn.addEventListener('click', resetAll);
 

@@ -136,6 +136,31 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://pdffit.vercel.app/hi</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://pdffit.vercel.app/hi-compress-pdf</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pdffit.vercel.app/hi-merge-pdf</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pdffit.vercel.app/hi-image-compressor</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pdffit.vercel.app/hi-exam-presets</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://pdffit.vercel.app/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

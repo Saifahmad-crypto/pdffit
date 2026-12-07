@@ -53,6 +53,11 @@ const imgcOriginal = $<HTMLImageElement>('imgc-original');
 const imgcOriginalMeta = $('imgc-original-meta');
 const imgcCompressed = $<HTMLImageElement>('imgc-compressed');
 const imgcCompressedMeta = $('imgc-compressed-meta');
+const imgcBa = document.getElementById('imgc-ba');
+const imgcBaFrame = document.getElementById('imgc-ba-frame');
+const imgcBaBefore = document.getElementById('imgc-ba-before') as HTMLImageElement | null;
+const imgcBaAfterImg = document.getElementById('imgc-ba-after-img') as HTMLImageElement | null;
+const imgcBaRange = document.getElementById('imgc-ba-range') as HTMLInputElement | null;
 const imgcTransparencyNote = document.getElementById('imgc-transparency-note');
 const imgcExamSelect = document.getElementById('imgc-exam-preset') as HTMLSelectElement | null;
 const imgcExamNote = document.getElementById('imgc-exam-note');
@@ -242,6 +247,12 @@ function selectImageCompressItem(id: number) {
   imgcCompressed.src = item.resultUrl;
   imgcOriginalMeta.textContent = `${formatBytes(item.file.size)} · ${item.sourceWidth}×${item.sourceHeight}`;
   imgcCompressedMeta.textContent = `${formatBytes(item.resultBlob.size)} · ${item.resultWidth}×${item.resultHeight}`;
+  if (imgcBa && imgcBaBefore && imgcBaAfterImg && imgcBaFrame && imgcBaRange) {
+    imgcBaBefore.src = item.originalUrl;
+    imgcBaAfterImg.src = item.resultUrl;
+    imgcBaFrame.style.setProperty('--split', `${imgcBaRange.value}%`);
+    imgcBa.classList.remove('hidden');
+  }
   imageCompressItems.forEach((entry) =>
     entry.refs?.row.classList.toggle('selected', entry.id === id),
   );
@@ -500,6 +511,9 @@ document.querySelectorAll<HTMLInputElement>('input[name="imgc-format"]').forEach
   });
 });
 imgcBtn.addEventListener('click', () => void runImageCompression());
+imgcBaRange?.addEventListener('input', () => {
+  imgcBaFrame?.style.setProperty('--split', `${imgcBaRange.value}%`);
+});
 imgcZip.addEventListener('click', () => void downloadCompressedImagesZip());
 imgcCustomSize.addEventListener('input', () => {
   clearImageExamPreset();

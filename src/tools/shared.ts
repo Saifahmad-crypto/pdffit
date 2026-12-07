@@ -268,7 +268,7 @@ export function downloadText(text: string, name: string) {
 export async function chainToTool(toolId: string, bytes: Uint8Array, fileName: string) {
   if (toolId === 'compress') {
     await saveHandoffFile(fileName, bytes);
-    window.location.href = './?handoff=1';
+    (window.top ?? window).location.href = './?handoff=1';
     return;
   }
   const panel = document.getElementById(`tool-${toolId}`);

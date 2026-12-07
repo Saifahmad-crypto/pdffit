@@ -3959,3 +3959,19 @@ body.has-dialog {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+.imgc-ba {
+  margin-top: 14px;
+}
+
+.imgc-ba-frame {
+  max-height: 280px;
+}
+
+.imgc-ba-frame img {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  background: var(--surface-soft);
+}
