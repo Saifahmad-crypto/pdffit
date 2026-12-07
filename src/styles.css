@@ -2984,10 +2984,6 @@ button:disabled {
 }
 
 .tool-card-desc {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
   color: var(--faint);
   font-size: 13px;
   line-height: 1.55;
