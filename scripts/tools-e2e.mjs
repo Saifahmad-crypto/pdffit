@@ -72,7 +72,7 @@ try {
 
   // Category filter pills on tools.html
   await page.locator('#tools-cat-filters button[data-cat="security"]').click();
-  check(await page.locator('#tab-unlock').isVisible(), 'category filter shows security tab');
+  check(await page.locator('#tab-protect').isVisible(), 'category filter shows security tab');
   check(!(await page.locator('#tab-split').isVisible()), 'category filter hides non-security tabs');
   await page.locator('#tools-cat-filters button[data-cat="all"]').click();
   check(await page.locator('#tab-split').isVisible(), 'category All restores tabs');
@@ -204,7 +204,8 @@ try {
   // 7. Unlock PDF
   const encryptedFixture = path.join(root, 'scripts', 'fixtures', 'encrypted.pdf');
   if (fs.existsSync(encryptedFixture)) {
-    await page.locator('#tab-unlock').click();
+    await page.locator('#tab-protect').click();
+    await page.locator('.subtool-btn[data-subtool="unlock"]').click();
     await page.setInputFiles('#unlock-input', encryptedFixture);
     await page.fill('#unlock-password', 'secret');
     await page.locator('#unlock-btn').click();
@@ -259,7 +260,8 @@ try {
   check(await page.locator('#text2pdf-download').isVisible(), 'text to PDF created PDF');
 
   // 13. Metadata Cleaner
-  await page.locator('#tab-meta').click();
+  await page.locator('#tab-redact').click();
+  await page.locator('.subtool-btn[data-subtool="meta"]').click();
   await page.setInputFiles('#meta-input', path.join(fixtures, 'small-text.pdf'));
   await page.locator('#meta-fields:not(.hidden)').waitFor({ timeout: 10000 });
   await page.locator('#meta-strip-btn').click();
@@ -267,14 +269,16 @@ try {
   check(await page.locator('#meta-download').isVisible(), 'metadata cleaner stripped metadata');
 
   // 14. Flatten PDF
-  await page.locator('#tab-flatten').click();
+  await page.locator('#tab-redact').click();
+  await page.locator('.subtool-btn[data-subtool="flatten"]').click();
   await page.setInputFiles('#flatten-input', path.join(fixtures, 'small-text.pdf'));
   await page.locator('#flatten-btn').click();
   await page.locator('#flatten-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#flatten-download').isVisible(), 'flatten PDF produced output');
 
   // 15. Repair PDF
-  await page.locator('#tab-repair').click();
+  await page.locator('#tab-blank').click();
+  await page.locator('.subtool-btn[data-subtool="repair"]').click();
   await page.setInputFiles('#repair-input', path.join(fixtures, 'small-text.pdf'));
   await page.locator('#repair-btn').click();
   await page.locator('#repair-result:not(.hidden)').waitFor({ timeout: 20000 });
@@ -289,7 +293,8 @@ try {
   check(await page.locator('#idcard-download').isVisible(), 'ID card PDF created A4 sheet');
 
   // 17. Passport Photo Print Sheet
-  await page.locator('#tab-photosheet').click();
+  await page.locator('#tab-idcard').click();
+  await page.locator('.subtool-btn[data-subtool="photosheet"]').click();
   await page.setInputFiles('#photosheet-input', path.join(fixtures, 'noise.png'));
   await page.locator('#photosheet-btn').click();
   await page.locator('#photosheet-result:not(.hidden)').waitFor({ timeout: 20000 });
@@ -343,14 +348,16 @@ try {
   check(await page.locator('#inv-download').isVisible(), 'invoice maker generated PDF');
 
   // 24. PDF Table to CSV
-  await page.locator('#tab-csv').click();
+  await page.locator('#tab-pdf2text').click();
+  await page.locator('.subtool-btn[data-subtool="csv"]').click();
   await page.setInputFiles('#csv-input', path.join(fixtures, 'small-text.pdf'));
   await page.locator('#csv-btn').click();
   await page.locator('#csv-actions:not(.hidden)').waitFor({ timeout: 20000 });
   check((await page.locator('#csv-output').inputValue()).length > 0, 'PDF to CSV extracted table rows');
 
   // 25. Bulk Certificate Maker
-  await page.locator('#tab-cert').click();
+  await page.locator('#tab-invoice').click();
+  await page.locator('.subtool-btn[data-subtool="cert"]').click();
   await page.setInputFiles('#cert-template', path.join(fixtures, 'small-text.pdf'));
   await page.fill('#cert-names', 'Saif Ahmad\nAarav Sharma');
   await page.locator('#cert-btn').click();
@@ -358,7 +365,8 @@ try {
   check(await page.locator('#cert-download').isVisible(), 'certificate maker generated ZIP');
 
   // 26. Chapter & Bookmark Splitter
-  await page.locator('#tab-chapters').click();
+  await page.locator('#tab-split').click();
+  await page.locator('.subtool-btn[data-subtool="chapters"]').click();
   await page.setInputFiles('#chapters-input', path.join(fixtures, 'small-text.pdf'));
   await page.locator('#chapters-btn').click();
   await page.locator('#chapters-result:not(.hidden)').waitFor({ timeout: 20000 });
@@ -487,7 +495,8 @@ try {
   check(await page.locator('#wordcount-download').isVisible(), 'word counter generated report');
 
   // Test HTML to PDF
-  await page.locator('#tab-html2pdf').click();
+  await page.locator('#tab-text2pdf').click();
+  await page.locator('.subtool-btn[data-subtool="html2pdf"]').click();
   await page.locator('#html2pdf-btn').click();
   await page.locator('#html2pdf-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#html2pdf-download').isVisible(), 'HTML to PDF generated PDF');

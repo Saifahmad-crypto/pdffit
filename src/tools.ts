@@ -219,10 +219,25 @@ const subtoolBar = document.getElementById('subtool-bar');
 
 const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string }> }> = [
   {
+    primary: 'split',
+    items: [
+      { id: 'split', label: 'Split PDF' },
+      { id: 'extract', label: 'Extract Pages' },
+      { id: 'chapters', label: 'Chapter Splitter' },
+    ],
+  },
+  {
     primary: 'img2pdf',
     items: [
       { id: 'img2pdf', label: 'Images to PDF' },
       { id: 'collage', label: 'Photo Collage Grid' },
+    ],
+  },
+  {
+    primary: 'pdf2img',
+    items: [
+      { id: 'pdf2img', label: 'Individual Pages' },
+      { id: 'pdf2long', label: 'Single Long Image' },
     ],
   },
   {
@@ -246,6 +261,14 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
     items: [
       { id: 'pdf2text', label: 'Plain Text (.txt)' },
       { id: 'md', label: 'Markdown / HTML' },
+      { id: 'csv', label: 'Tables to CSV' },
+    ],
+  },
+  {
+    primary: 'protect',
+    items: [
+      { id: 'protect', label: 'Protect / Lock' },
+      { id: 'unlock', label: 'Unlock / Decrypt' },
     ],
   },
   {
@@ -272,10 +295,31 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
     ],
   },
   {
+    primary: 'text2pdf',
+    items: [
+      { id: 'text2pdf', label: 'Plain Text' },
+      { id: 'html2pdf', label: 'HTML Markup' },
+    ],
+  },
+  {
+    primary: 'idcard',
+    items: [
+      { id: 'idcard', label: 'ID Card A4 Sheet' },
+      { id: 'photosheet', label: 'Passport Photo Sheet' },
+    ],
+  },
+  {
     primary: 'inspect',
     items: [
       { id: 'inspect', label: 'PDF Inspector' },
       { id: 'wordcount', label: 'Word Counter' },
+    ],
+  },
+  {
+    primary: 'blank',
+    items: [
+      { id: 'blank', label: 'Remove Blank Pages' },
+      { id: 'repair', label: 'Repair PDF' },
     ],
   },
   {
@@ -284,6 +328,21 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
       { id: 'scanfix', label: 'Scan Enhancer' },
       { id: 'grayscale', label: 'Grayscale / Ink-Saver' },
       { id: 'darkpdf', label: 'Dark Mode' },
+    ],
+  },
+  {
+    primary: 'invoice',
+    items: [
+      { id: 'invoice', label: 'Invoice Maker' },
+      { id: 'cert', label: 'Certificate Maker' },
+    ],
+  },
+  {
+    primary: 'redact',
+    items: [
+      { id: 'redact', label: 'Permanent Redact' },
+      { id: 'meta', label: 'Metadata Cleaner' },
+      { id: 'flatten', label: 'Flatten PDF' },
     ],
   },
 ];
