@@ -501,6 +501,10 @@ try {
   await page.locator('#html2pdf-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#html2pdf-download').isVisible(), 'HTML to PDF generated PDF');
 
+  // Verify direct hash deep-link to a secondary sub-tool (e.g. #photosheet)
+  await page.goto('http://localhost:4179/tools.html#photosheet', { waitUntil: 'networkidle' });
+  check(await page.locator('#tool-photosheet').isVisible(), 'hash navigation opens sub-tool photosheet directly');
+
   await page.locator('#tab-compress').click();
   check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');
   check(

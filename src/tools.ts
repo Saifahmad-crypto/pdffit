@@ -421,12 +421,17 @@ tabs.forEach((tab) => {
 });
 const applyHashTool = () => {
   const hashTool = location.hash.slice(1) as Tool;
-  if (TOOL_IDS.includes(hashTool)) selectTool(hashTool, false);
+  if (TOOL_IDS.includes(hashTool)) {
+    selectTool(hashTool, false);
+    return true;
+  }
+  return false;
 };
-applyHashTool();
-// Ensure exactly one tab is in the tab order, even when there is no hash.
-const initialTab = tabs.find((tab) => tab.classList.contains('active')) ?? tabs[0];
-if (initialTab) selectTool(initialTab.dataset.tool as Tool, false);
+if (!applyHashTool()) {
+  // Ensure exactly one tab is in the tab order when there is no valid hash.
+  const initialTab = tabs.find((tab) => tab.classList.contains('active')) ?? tabs[0];
+  if (initialTab) selectTool(initialTab.dataset.tool as Tool, false);
+}
 window.addEventListener('hashchange', applyHashTool);
 
 const toolSearch = document.getElementById('tool-search') as HTMLInputElement | null;
