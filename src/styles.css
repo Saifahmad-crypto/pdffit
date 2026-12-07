@@ -3019,6 +3019,39 @@ body.has-dialog {
   white-space: nowrap;
 }
 
+/* Embedded compressor (tools page) */
+.compress-embed {
+  display: block;
+  width: 100%;
+  height: 760px;
+  margin-top: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+[data-embed] .site-header,
+[data-embed] .site-footer,
+[data-embed] .home-tools,
+[data-embed] .features,
+[data-embed] .home-seo {
+  display: none !important;
+}
+
+[data-embed] .site,
+[data-embed] main {
+  min-height: 0;
+}
+
+[data-embed] .hero {
+  padding-top: 24px;
+  padding-bottom: 28px;
+}
+
+[data-embed] .hero h1 {
+  font-size: clamp(28px, 6vw, 40px);
+}
+
 /* Animations */
 @keyframes spin {
   to {
@@ -3213,10 +3246,21 @@ body.has-dialog {
 
   .site-footer {
     padding: 18px;
+    align-items: flex-start;
   }
 
   .site-footer .mono {
     display: none;
+  }
+
+  .footer-credit {
+    flex-basis: 100%;
+    order: 2;
+    white-space: normal;
+  }
+
+  .compress-embed {
+    height: 640px;
   }
 
   .hero-points {

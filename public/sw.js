@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pdffit-v2';
+const CACHE_NAME = 'pdffit-v3';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const PRECACHE_URLS = [
   './privacy.html',
   './faq.html',
   './site.webmanifest',
+  './creator-photo.jpg',
 ];
 
 self.addEventListener('install', (event) => {
