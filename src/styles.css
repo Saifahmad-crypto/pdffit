@@ -313,7 +313,12 @@ button:disabled {
 }
 
 .nav-dropdown-menu.show {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(150px, 1fr));
+  min-width: 340px;
+  max-height: 75vh;
+  overflow-y: auto;
+  gap: 2px 4px;
 }
 
 .nav-dropdown-item {
@@ -361,6 +366,12 @@ button:disabled {
     background: transparent;
     box-shadow: none;
     max-height: none;
+  }
+
+  .nav-dropdown-menu.show {
+    display: flex;
+    grid-template-columns: none;
+    min-width: 0;
   }
 }
 
