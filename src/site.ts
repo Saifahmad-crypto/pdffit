@@ -411,6 +411,10 @@ function setupCommandPalette(): void {
     { label: 'Passport Photo Print Sheet', href: './tools.html#photosheet' },
     { label: 'QR Code Stamp', href: './tools.html#qr' },
     { label: 'PDF Inspector (Words, Size, Fonts)', href: './tools.html#inspect' },
+    { label: 'Remove Blank Pages', href: './tools.html#blank' },
+    { label: 'PDF Booklet Maker', href: './tools.html#booklet' },
+    { label: 'Dark Mode / Sepia PDF', href: './tools.html#darkpdf' },
+    { label: 'PDF Invoice Maker', href: './tools.html#invoice' },
     { label: 'Exam Presets (SSC, UPSC, NEET, PAN)', href: './exam-presets' },
     { label: 'Toggle Light / Dark Theme', action: () => document.getElementById('theme-toggle')?.click() },
   ];

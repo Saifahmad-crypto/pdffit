@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Create clean PDF invoices and receipts with tax, line items, and totals locally in your browser. Zero signups or watermarks." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/invoice-pdf" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Free PDF Invoice &amp; Receipt Generator — No Watermark | PDFFit" />
+    <meta property="og:description" content="Create clean PDF invoices and receipts with tax, line items, and totals locally in your browser. Zero signups or watermarks." />
+    <meta property="og:url" content="https://pdffit.vercel.app/invoice-pdf" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>Free PDF Invoice &amp; Receipt Generator — No Watermark | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+
+      <main>
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Zero-signup PDF invoice maker</span></p>
+          <h1 class="page-title">Create a clean PDF invoice in seconds.</h1>
+          <p class="tools-lede">Enter your business name, client, items, and tax% to generate a clean A4 PDF invoice locally — no accounts, no watermarks.</p>
+          <iframe class="compress-embed" src="./tools.html#invoice" title="Free PDF Invoice Generator | PDFFit" loading="eager"></iframe>
+          <div class="page-actions" style="margin-top: 20px;">
+            <a class="btn ghost" href="./tools.html#invoice">Open in full workspace</a>
+            <a class="btn ghost" href="./">Back to PDFFit Home</a>
+          </div>
+          <div class="prose" style="margin-top: 32px;">
+            <h2>Practical tips</h2>
+            <ol class="steps">
+              <li><strong>Simple comma-separated items</strong> <span>Enter each line as <code>Item Description, Qty, Rate</code> — subtotal, tax, and total are calculated automatically.</span></li>
+              <li><strong>Supports INR, USD &amp; EUR</strong> <span>Great for freelancers, tutors, and small businesses sending quick client bills.</span></li>
+            </ol>
+          </div>
+        </section>
+      </main>
+
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>

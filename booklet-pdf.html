@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Arrange PDF pages in saddle-stitch booklet order for double-sided printing and folding locally in your browser." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/booklet-pdf" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="PDF Booklet Maker Online Free — Saddle-Stitch Imposition | PDFFit" />
+    <meta property="og:description" content="Arrange PDF pages in saddle-stitch booklet order for double-sided printing and folding locally in your browser." />
+    <meta property="og:url" content="https://pdffit.vercel.app/booklet-pdf" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>PDF Booklet Maker Online Free — Saddle-Stitch Imposition | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+
+      <main>
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Saddle-stitch booklet imposition</span></p>
+          <h1 class="page-title">Make a printable PDF booklet.</h1>
+          <p class="tools-lede">Reorder pages into 2-up A4 landscape booklet spreads ([Last, 1], [2, Last-1]) so double-sided prints fold straight into a book.</p>
+          <iframe class="compress-embed" src="./tools.html#booklet" title="PDF Booklet Maker | PDFFit" loading="eager"></iframe>
+          <div class="page-actions" style="margin-top: 20px;">
+            <a class="btn ghost" href="./tools.html#booklet">Open in full workspace</a>
+            <a class="btn ghost" href="./">Back to PDFFit Home</a>
+          </div>
+          <div class="prose" style="margin-top: 32px;">
+            <h2>Practical tips</h2>
+            <ol class="steps">
+              <li><strong>Print double-sided (flip on short edge)</strong> <span>Use A4 landscape double-sided printing, fold the stack in half, and staple the spine.</span></li>
+              <li><strong>Vector-sharp imposition</strong> <span>Pages are embedded directly without rasterizing text.</span></li>
+            </ol>
+          </div>
+        </section>
+      </main>
+
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>

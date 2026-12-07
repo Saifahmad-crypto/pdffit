@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Automatically detect and remove blank pages from scanned PDFs locally in your browser. Zero uploads." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/remove-blank-pages" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Remove Blank Pages from PDF Online Free | PDFFit" />
+    <meta property="og:description" content="Automatically detect and remove blank pages from scanned PDFs locally in your browser. Zero uploads." />
+    <meta property="og:url" content="https://pdffit.vercel.app/remove-blank-pages" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>Remove Blank Pages from PDF Online Free | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+
+      <main>
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Local blank-page detector</span></p>
+          <h1 class="page-title">Remove blank pages from PDF automatically.</h1>
+          <p class="tools-lede">Clean up duplex scanner PDFs by detecting empty white pages and removing them automatically in your browser.</p>
+          <iframe class="compress-embed" src="./tools.html#blank" title="Remove Blank Pages from PDF | PDFFit" loading="eager"></iframe>
+          <div class="page-actions" style="margin-top: 20px;">
+            <a class="btn ghost" href="./tools.html#blank">Open in full workspace</a>
+            <a class="btn ghost" href="./">Back to PDFFit Home</a>
+          </div>
+          <div class="prose" style="margin-top: 32px;">
+            <h2>Practical tips</h2>
+            <ol class="steps">
+              <li><strong>Fixes duplex scanner bloat</strong> <span>Automatically catches empty back-sides left by double-sided office scanners.</span></li>
+              <li><strong>Lossless page removal</strong> <span>Remaining pages are copied directly without re-compressing text or images.</span></li>
+            </ol>
+          </div>
+        </section>
+      </main>
+
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>

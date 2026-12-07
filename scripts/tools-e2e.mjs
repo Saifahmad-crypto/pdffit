@@ -51,7 +51,7 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check((await page.locator('.tool-panel').count()) === 29, 'twenty-nine tool panels render');
+  check((await page.locator('.tool-panel').count()) === 33, 'thirty-three tool panels render');
 
   // 1. Merge PDFs
   await page.setInputFiles('#merge-input', [
@@ -309,6 +309,35 @@ try {
   await page.locator('#inspect-btn').click();
   await page.locator('#inspect-results:not(.hidden)').waitFor({ timeout: 20000 });
   check((await page.locator('#inspect-grid .faq-item').count()) >= 5, 'PDF inspector reported document metrics');
+
+  // 20. Remove Blank Pages
+  await page.locator('#tab-blank').click();
+  await page.setInputFiles('#blank-input', path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#blank-btn').click();
+  await page.locator('#blank-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#blank-download').isVisible(), 'blank page remover scanned PDF');
+
+  // 21. PDF Booklet Maker
+  await page.locator('#tab-booklet').click();
+  await page.setInputFiles('#booklet-input', path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#booklet-btn').click();
+  await page.locator('#booklet-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#booklet-download').isVisible(), 'booklet maker arranged PDF');
+
+  // 22. Dark Mode PDF
+  await page.locator('#tab-darkpdf').click();
+  await page.setInputFiles('#darkpdf-input', path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#darkpdf-btn').click();
+  await page.locator('#darkpdf-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#darkpdf-download').isVisible(), 'dark mode PDF converted pages');
+
+  // 23. PDF Invoice Maker
+  await page.locator('#tab-invoice').click();
+  await page.fill('#inv-from', 'Saif Studio');
+  await page.fill('#inv-to', 'Acme Client');
+  await page.locator('#inv-btn').click();
+  await page.locator('#inv-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#inv-download').isVisible(), 'invoice maker generated PDF');
 
   await page.locator('#tab-compress').click();
   check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');

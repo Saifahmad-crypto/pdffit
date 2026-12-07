@@ -99,6 +99,10 @@
             <button class="tool-tab" id="tab-photosheet" type="button" role="tab" aria-selected="false" aria-controls="tool-photosheet" data-tool="photosheet" data-cat="optimize">Photo Sheet</button>
             <button class="tool-tab" id="tab-qr" type="button" role="tab" aria-selected="false" aria-controls="tool-qr" data-tool="qr" data-cat="edit">QR Stamp</button>
             <button class="tool-tab" id="tab-inspect" type="button" role="tab" aria-selected="false" aria-controls="tool-inspect" data-tool="inspect" data-cat="organize">Inspector</button>
+            <button class="tool-tab" id="tab-blank" type="button" role="tab" aria-selected="false" aria-controls="tool-blank" data-tool="blank" data-cat="organize">Blank Pages</button>
+            <button class="tool-tab" id="tab-booklet" type="button" role="tab" aria-selected="false" aria-controls="tool-booklet" data-tool="booklet" data-cat="organize">Booklet</button>
+            <button class="tool-tab" id="tab-darkpdf" type="button" role="tab" aria-selected="false" aria-controls="tool-darkpdf" data-tool="darkpdf" data-cat="edit">Dark Mode</button>
+            <button class="tool-tab" id="tab-invoice" type="button" role="tab" aria-selected="false" aria-controls="tool-invoice" data-tool="invoice" data-cat="convert">Invoice</button>
           </div>
 
           <div class="tool-panel hidden" id="tool-compress" role="tabpanel" aria-labelledby="tab-compress">
@@ -1511,6 +1515,169 @@
               <div class="error hidden" id="inspect-error" role="alert"></div>
               <div class="hidden" id="inspect-results" style="margin-top: 16px;">
                 <div class="option-grid" id="inspect-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-blank" role="tabpanel" aria-labelledby="tab-blank">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>Remove Blank Pages</h2>
+                <p>Automatically detect and remove empty white pages from scanned PDFs.</p>
+              </div>
+              <div class="tool-drop" id="blank-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="blank-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="blank-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="blank-file-name"></span>
+                <span class="merge-size" id="blank-file-pages"></span>
+                <button class="icon-btn" id="blank-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="blank-btn" type="button" disabled>Scan &amp; Remove Blank Pages</button>
+                <span class="tool-status" id="blank-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="blank-error" role="alert"></div>
+              <div class="tool-result hidden" id="blank-result">
+                <span id="blank-result-info"></span>
+                <button class="btn ghost small" id="blank-download" type="button" data-i18n="btn.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-booklet" role="tabpanel" aria-labelledby="tab-booklet">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>PDF Booklet Maker</h2>
+                <p>Arrange pages into A4 landscape saddle-stitch spreads for double-sided folding &amp; stapling.</p>
+              </div>
+              <div class="tool-drop" id="booklet-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="booklet-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="booklet-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="booklet-file-name"></span>
+                <span class="merge-size" id="booklet-file-pages"></span>
+                <button class="icon-btn" id="booklet-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="booklet-btn" type="button" disabled>Create Booklet PDF</button>
+                <span class="tool-status" id="booklet-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="booklet-error" role="alert"></div>
+              <div class="tool-result hidden" id="booklet-result">
+                <span id="booklet-result-info"></span>
+                <button class="btn ghost small" id="booklet-download" type="button" data-i18n="btn.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-darkpdf" role="tabpanel" aria-labelledby="tab-darkpdf">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>Dark Mode / Eye-Comfort PDF</h2>
+                <p>Convert bright white PDFs into soft charcoal Dark Mode or warm Sepia for comfortable reading.</p>
+              </div>
+              <div class="tool-drop" id="darkpdf-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="darkpdf-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="darkpdf-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="darkpdf-file-name"></span>
+                <span class="merge-size" id="darkpdf-file-pages"></span>
+                <button class="icon-btn" id="darkpdf-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="option-grid" style="margin-top: 12px;">
+                <label class="tool-field">
+                  <span>Reading theme</span>
+                  <select class="tool-input" id="darkpdf-theme">
+                    <option value="dark">Dark Mode (Charcoal)</option>
+                    <option value="sepia">Eye-Comfort Sepia (Warm cream)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="darkpdf-btn" type="button" disabled>Convert PDF</button>
+                <span class="tool-status" id="darkpdf-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="darkpdf-error" role="alert"></div>
+              <div class="tool-result hidden" id="darkpdf-result">
+                <span id="darkpdf-result-info"></span>
+                <button class="btn ghost small" id="darkpdf-download" type="button" data-i18n="btn.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-invoice" role="tabpanel" aria-labelledby="tab-invoice">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>PDF Invoice Maker</h2>
+                <p>Create a clean A4 invoice with items, tax, and totals — zero watermarks, zero login.</p>
+              </div>
+              <div class="option-grid">
+                <label class="tool-field">
+                  <span>From (Business / Name)</span>
+                  <input class="tool-input" id="inv-from" type="text" placeholder="Saif Studio" />
+                </label>
+                <label class="tool-field">
+                  <span>Bill To (Client)</span>
+                  <input class="tool-input" id="inv-to" type="text" placeholder="Client Name" />
+                </label>
+                <label class="tool-field">
+                  <span>Invoice #</span>
+                  <input class="tool-input" id="inv-number" type="text" value="INV-001" />
+                </label>
+                <label class="tool-field">
+                  <span>Date</span>
+                  <input class="tool-input" id="inv-date" type="date" />
+                </label>
+                <label class="tool-field">
+                  <span>Currency</span>
+                  <select class="tool-input" id="inv-currency">
+                    <option value="INR">INR (Rs.)</option>
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR</option>
+                  </select>
+                </label>
+                <label class="tool-field">
+                  <span>Tax %</span>
+                  <input class="tool-input" id="inv-tax" type="number" min="0" max="100" value="18" />
+                </label>
+              </div>
+              <label class="tool-field" style="margin-top: 12px;">
+                <span>Items (one per line: Description, Qty, Rate)</span>
+                <textarea class="tool-textarea" id="inv-items" rows="4" placeholder="Design &amp; Development, 1, 5000">Website Setup, 1, 5000</textarea>
+              </label>
+              <div class="tool-actions">
+                <button class="btn primary" id="inv-btn" type="button">Generate Invoice PDF</button>
+                <span class="tool-status" id="inv-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="inv-error" role="alert"></div>
+              <div class="tool-result hidden" id="inv-result">
+                <span id="inv-result-info"></span>
+                <button class="btn ghost small" id="inv-download" type="button" data-i18n="btn.download">Download PDF</button>
               </div>
             </div>
           </div>

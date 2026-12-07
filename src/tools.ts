@@ -28,6 +28,10 @@ import { setupIdCard } from './tools/idcard';
 import { setupPhotoSheet } from './tools/photosheet';
 import { setupQrCode } from './tools/qrcode';
 import { setupInspector } from './tools/inspector';
+import { setupBlankPages } from './tools/blankpages';
+import { setupBooklet } from './tools/booklet';
+import { setupDarkPdf } from './tools/darkpdf';
+import { setupInvoice } from './tools/invoice';
 
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
@@ -62,7 +66,11 @@ type Tool =
   | 'idcard'
   | 'photosheet'
   | 'qr'
-  | 'inspect';
+  | 'inspect'
+  | 'blank'
+  | 'booklet'
+  | 'darkpdf'
+  | 'invoice';
 const TOOL_IDS: Tool[] = [
   'compress',
   'merge',
@@ -93,6 +101,10 @@ const TOOL_IDS: Tool[] = [
   'photosheet',
   'qr',
   'inspect',
+  'blank',
+  'booklet',
+  'darkpdf',
+  'invoice',
 ];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
@@ -125,6 +137,10 @@ const panels: Record<Tool, HTMLElement> = {
   photosheet: $('tool-photosheet'),
   qr: $('tool-qr'),
   inspect: $('tool-inspect'),
+  blank: $('tool-blank'),
+  booklet: $('tool-booklet'),
+  darkpdf: $('tool-darkpdf'),
+  invoice: $('tool-invoice'),
 };
 
 function selectTool(tool: Tool, updateHash = true) {
@@ -239,6 +255,10 @@ setupIdCard();
 setupPhotoSheet();
 setupQrCode();
 setupInspector();
+setupBlankPages();
+setupBooklet();
+setupDarkPdf();
+setupInvoice();
 
 // ---------------------------------------------------------------------------
 // Paste from the clipboard into the active tool
