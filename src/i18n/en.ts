@@ -430,6 +430,13 @@ const en: Dict = {
   'tools.flatten.title': 'Flatten PDF',
   'tools.flatten.desc': 'Lock interactive form fields and annotations so your PDF cannot be edited.',
   'tools.flatten.btn': 'Flatten PDF',
+  'tools.ocr.modelNote': 'First run downloads the OCR language model once; your PDF is processed locally and never uploaded.',
+  'exam.heroLink': 'Exam Presets: SSC · UPSC · NEET · IBPS · GATE →',
+  'exam.cardTitle': 'Exam Presets',
+  'exam.cardDesc': '1-click SSC, UPSC, NEET, IBPS & GATE photo, signature and PDF presets.',
+  'exam.label': 'Exam preset (India)',
+  'exam.noneImage': 'None (Custom size & original ratio)',
+  'exam.nonePdf': 'Exam preset (SSC, UPSC, NEET, GATE...)',
 };
 
 export default en;

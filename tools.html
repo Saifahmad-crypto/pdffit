@@ -35,6 +35,12 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
     <meta name="apple-mobile-web-app-title" content="PDFFit" />
     <link rel="manifest" href="./site.webmanifest" />
+      <meta property="og:type" content="website" />
+    <meta property="og:title" content="PDF Tools: Merge, Split &amp; Manage Pages — PDFFit" />
+    <meta property="og:description" content="Free PDF tools that run in your browser: merge PDFs, split by page range or every N pages, and manage pages with thumbnails, rotation, deletion and reordering." />
+    <meta property="og:url" content="https://pdffit.vercel.app/tools" />
+    <meta property="og:image" content="https://pdffit.vercel.app/favicon-96x96.png" />
+    <meta name="twitter:card" content="summary" />
   </head>
   <body data-page="tools">
     <div class="site">
@@ -322,7 +328,7 @@
                 <span class="tool-field-label" data-i18n="exam.label">Exam preset (India)</span>
                 <div class="exam-preset-row">
                   <select class="exam-preset-select" id="imgc-exam-preset" aria-label="Exam preset for image size and dimensions">
-                    <option value="">None (Custom size &amp; original ratio)</option>
+                    <option value="" data-i18n="exam.noneImage">None (Custom size &amp; original ratio)</option>
                   </select>
                 </div>
                 <p class="compress-note hidden" id="imgc-exam-note"></p>
@@ -754,7 +760,7 @@
                   </select>
                 </label>
               </div>
-              <p class="compress-note">First run downloads the OCR language model once; your PDF is processed locally and never uploaded.</p>
+              <p class="compress-note" data-i18n="tools.ocr.modelNote">First run downloads the OCR language model once; your PDF is processed locally and never uploaded.</p>
               <div class="tool-actions">
                 <button class="btn primary" id="ocr-btn" type="button" disabled data-i18n="tools.ocr.btn">Run OCR</button>
                 <span class="tool-status" id="ocr-status" role="status"></span>
@@ -1249,20 +1255,7 @@
         </section>
       </main>
 
-      <footer class="site-footer">
-        <span>PDFFit</span>
-        <span class="footer-sep" aria-hidden="true">·</span>
-        <span data-i18n="footer.tagline">Runs entirely in your browser</span>
-        <nav class="footer-nav" aria-label="Footer">
-          <a href="./tools.html" data-i18n="nav.tools">Tools</a>
-          <a href="./about.html" data-i18n="nav.about">About</a>
-          <a href="./faq.html" data-i18n="nav.faq">FAQ</a>
-          <a href="./privacy.html" data-i18n="nav.privacy">Privacy</a>
-        </nav>
-        <span class="footer-credit" data-i18n="footer.creator">Created by Saif Ahmad</span>
-        <span class="footer-spacer"></span>
-        <span class="mono" data-i18n="footer.mono">no uploads / no accounts</span>
-      </footer>
+      <!-- include:footer -->
     </div>
     <script type="module" src="/src/tools.ts"></script>
   </body>

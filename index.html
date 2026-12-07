@@ -142,7 +142,7 @@
                 <span data-i18n="points.preview">Preview before you download</span>
               </li>
             </ul>
-            <p class="hero-exam-link"><a href="./exam-presets">Exam Presets: SSC · UPSC · NEET · IBPS · GATE →</a></p>
+            <p class="hero-exam-link"><a href="./exam-presets" data-i18n="exam.heroLink">Exam Presets: SSC · UPSC · NEET · IBPS · GATE →</a></p>
           </div>
         </section>
 
@@ -176,8 +176,8 @@
                 <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.6" /><path d="M8 9h8M8 13h5M8 17h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
               </span>
               <span class="tool-card-copy">
-                <span class="tool-card-title">Exam Presets</span>
-                <span class="tool-card-desc">1-click SSC, UPSC, NEET, IBPS &amp; GATE photo, signature and PDF presets.</span>
+                <span class="tool-card-title" data-i18n="exam.cardTitle">Exam Presets</span>
+                <span class="tool-card-desc" data-i18n="exam.cardDesc">1-click SSC, UPSC, NEET, IBPS &amp; GATE photo, signature and PDF presets.</span>
               </span>
               <span class="tool-card-arrow" aria-hidden="true">→</span>
             </a>
@@ -484,7 +484,7 @@
                 </div>
                 <div class="exam-preset-row">
                   <select class="exam-preset-select" id="pdf-exam-preset" aria-label="Exam preset for PDF size">
-                    <option value="">Exam preset (SSC, UPSC, NEET, GATE...)</option>
+                    <option value="" data-i18n="exam.nonePdf">Exam preset (SSC, UPSC, NEET, GATE...)</option>
                   </select>
                 </div>
                 <p class="compress-note hidden" id="pdf-exam-note"></p>
@@ -769,20 +769,7 @@
         </section>
       </main>
 
-      <footer class="site-footer">
-        <span>PDFFit</span>
-        <span class="footer-sep" aria-hidden="true">·</span>
-        <span data-i18n="footer.tagline">Runs entirely in your browser</span>
-        <nav class="footer-nav" aria-label="Footer">
-          <a href="./tools.html" data-i18n="nav.tools">Tools</a>
-          <a href="./about.html" data-i18n="nav.about">About</a>
-          <a href="./faq.html" data-i18n="nav.faq">FAQ</a>
-          <a href="./privacy.html" data-i18n="nav.privacy">Privacy</a>
-        </nav>
-        <span class="footer-credit" data-i18n="footer.creator">Created by Saif Ahmad</span>
-        <span class="footer-spacer"></span>
-        <span class="mono" id="local-stats" data-i18n="footer.mono">no uploads / no accounts</span>
-      </footer>
+      <!-- include:footer -->
     </div>
     <div class="page-drop-overlay hidden" id="page-drop-overlay" aria-hidden="true">
       <div class="page-drop-box">

@@ -431,6 +431,13 @@ const hi: Dict = {
   'tools.flatten.title': 'PDF फ़्लैटन करें',
   'tools.flatten.desc': 'फ़ॉर्म फ़ील्ड और एनोटेशन लॉक करें ताकि PDF एडिट न हो सके।',
   'tools.flatten.btn': 'PDF फ़्लैटन करें',
+  'tools.ocr.modelNote': 'पहली बार चलाने पर OCR भाषा मॉडल एक बार डाउनलोड होता है; आपकी PDF लोकल ही प्रोसेस होती है और कभी अपलोड नहीं होती।',
+  'exam.heroLink': 'परीक्षा प्रीसेट: SSC · UPSC · NEET · IBPS · GATE →',
+  'exam.cardTitle': 'परीक्षा प्रीसेट',
+  'exam.cardDesc': 'SSC, UPSC, NEET, IBPS और GATE फ़ोटो, हस्ताक्षर और PDF के लिए 1-क्लिक प्रीसेट।',
+  'exam.label': 'परीक्षा प्रीसेट (भारत)',
+  'exam.noneImage': 'कोई नहीं (कस्टम साइज़ और मूल अनुपात)',
+  'exam.nonePdf': 'परीक्षा प्रीसेट (SSC, UPSC, NEET, GATE...)',
 };
 
 export default hi;

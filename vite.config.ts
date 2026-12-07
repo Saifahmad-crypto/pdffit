@@ -41,11 +41,18 @@ function cleanUrlsMiddleware(): Plugin {
  */
 function htmlPartials() {
   const headerPath = fileURLToPath(new URL('partials/header.html', import.meta.url));
+  const footerPath = fileURLToPath(new URL('partials/footer.html', import.meta.url));
   return {
     name: 'pdffit-html-partials',
     transformIndexHtml(html: string) {
-      if (!html.includes('<!-- include:header -->')) return html;
-      return html.replace('<!-- include:header -->', readFileSync(headerPath, 'utf8'));
+      let out = html;
+      if (out.includes('<!-- include:header -->')) {
+        out = out.replace('<!-- include:header -->', readFileSync(headerPath, 'utf8'));
+      }
+      if (out.includes('<!-- include:footer -->')) {
+        out = out.replace('<!-- include:footer -->', readFileSync(footerPath, 'utf8'));
+      }
+      return out;
     },
   };
 }
