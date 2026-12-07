@@ -42,7 +42,7 @@
 
       <main>
         <section class="page tools-page">
-          <p class="eyebrow"><span class="dot"></span> <span>100% browser-side · No uploads</span></p>
+          <p class="eyebrow"><span class="dot"></span> <span>Local browser OCR</span></p>
           <h1 class="page-title">Extract text from scanned PDFs.</h1>
           <p class="tools-lede">Run OCR on scanned PDFs and images directly in your browser without uploading documents.</p>
           <iframe class="compress-embed" src="./tools.html#ocr" title="OCR PDF Online Free — Scanned PDF to Text | PDFFit" loading="eager"></iframe>
@@ -51,17 +51,13 @@
             <a class="btn ghost" href="./">Back to PDFFit Home</a>
           </div>
           <div class="prose" style="margin-top: 32px;">
-            <h2>How it works</h2>
+            <h2>Practical tips</h2>
             <ol class="steps">
-              <li><strong>Add your file</strong> <span>Drop your PDF or select it from your device.</span></li>
-              <li><strong>Adjust options</strong> <span>Pick your settings and preview everything locally.</span></li>
-              <li><strong>Download</strong> <span>Save the result instantly with zero server uploads.</span></li>
+              <li><strong>First run caches the language model</strong> <span>On first use, your browser downloads the English or Hindi OCR model once (~few MB); your PDF itself is never uploaded.</span></li>
+              <li><strong>Sharp scans give cleaner text</strong> <span>Higher contrast, upright scans produce noticeably better accuracy.</span></li>
             </ol>
-            <h2>Frequently asked</h2>
-            <div class="faq-list">
-              <details class="faq-item"><summary>Is Extract text from scanned PDFs really private?</summary><p>Yes. Everything runs locally in your browser. Your PDFs and passwords are never uploaded to any server.</p></details>
-              <details class="faq-item"><summary>Is there a file size limit or daily cap?</summary><p>There is no daily limit, watermark, or account required. Standard PDFs up to 100 MB run smoothly in modern browsers.</p></details>
-              <details class="faq-item"><summary>Does it work on mobile phones and tablets?</summary><p>Yes. PDFFit is responsive and works on Chrome, Safari, Firefox, and Edge across desktop, tablet, and mobile.</p></details>
+            <div class="faq-list" style="margin-top: 20px;">
+              <details class="faq-item"><summary>Why is there a small download the first time I run OCR?</summary><p>Tesseract OCR downloads the language training data into your browser cache so recognition can run 100% locally on your device.</p></details>
             </div>
           </div>
         </section>
