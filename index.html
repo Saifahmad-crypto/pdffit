@@ -368,12 +368,13 @@
                   <span class="hint" data-i18n="target.hint">Aim for an exact limit</span>
                 </div>
                 <div class="chips" id="target-chips" role="group" aria-label="Target size" data-i18n-attr="aria-label:target.aria">
-                  <button class="chip" type="button" data-target="102400">100 KB</button>
-                  <button class="chip active" type="button" data-target="204800">200 KB</button>
-                  <button class="chip" type="button" data-target="512000">500 KB</button>
-                  <button class="chip" type="button" data-target="1048576">1 MB</button>
+                  <button class="chip" type="button" data-target="102400" title="Govt / exam forms">100 KB</button>
+                  <button class="chip active" type="button" data-target="204800" title="Job &amp; visa portals">200 KB</button>
+                  <button class="chip" type="button" data-target="512000" title="General upload">500 KB</button>
+                  <button class="chip" type="button" data-target="1048576" title="Email attachments">1 MB</button>
                   <button class="chip" type="button" data-target="custom" data-i18n="target.custom">Custom</button>
                 </div>
+                <p class="preset-hint" id="preset-hint">Govt form: 100 KB · Visa / portal: 200 KB · Email: 1 MB</p>
                 <div class="custom-target hidden" id="custom-target">
                   <input id="custom-size" type="number" min="10" step="10" value="300" inputmode="numeric" aria-label="Custom target size" data-i18n-attr="aria-label:target.customAria" />
                   <select id="custom-unit" aria-label="Custom size unit" data-i18n-attr="aria-label:target.unitAria">
@@ -517,6 +518,7 @@
                 <div class="tabs" role="tablist" aria-label="Preview version" data-i18n-attr="aria-label:preview.aria">
                   <button class="tab active" id="tab-original" type="button" role="tab" aria-selected="true" data-i18n="preview.original">Original</button>
                   <button class="tab" id="tab-compressed" type="button" role="tab" aria-selected="false" disabled data-i18n="preview.compressed">Compressed</button>
+                  <button class="tab" id="tab-compare" type="button" role="tab" aria-selected="false" disabled>Compare</button>
                 </div>
                 <div class="preview-nav">
                   <button class="icon-btn small" id="prev-page" type="button" aria-label="Previous page" disabled data-i18n-attr="aria-label:preview.prev">
@@ -540,6 +542,11 @@
                   <div class="skeleton-line w-60"></div>
                 </div>
                 <canvas id="preview-canvas" aria-label="PDF page preview" data-i18n-attr="aria-label:preview.canvas"></canvas>
+                <div class="compare-split hidden" id="compare-split">
+                  <canvas id="compare-canvas" aria-hidden="true"></canvas>
+                  <div class="compare-divider" id="compare-divider" aria-hidden="true"><span>↔</span></div>
+                  <input class="compare-range" id="compare-range" type="range" min="0" max="100" value="50" aria-label="Before and after split comparison" />
+                </div>
                 <div class="preview-loading" id="preview-loading">Rendering page…</div>
               </div>
             </div>
@@ -668,8 +675,17 @@
         </nav>
         <span class="footer-credit" data-i18n="footer.creator">Created by Saif Ahmad</span>
         <span class="footer-spacer"></span>
-        <span class="mono" data-i18n="footer.mono">no uploads / no accounts</span>
+        <span class="mono" id="local-stats" data-i18n="footer.mono">no uploads / no accounts</span>
       </footer>
+    </div>
+    <div class="page-drop-overlay hidden" id="page-drop-overlay" aria-hidden="true">
+      <div class="page-drop-box">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <span>Drop PDF anywhere to open</span>
+      </div>
     </div>
     <div class="shortcut-backdrop hidden" id="shortcut-backdrop">
       <div class="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title">

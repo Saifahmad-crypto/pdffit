@@ -17,7 +17,11 @@ function ensurePdfjs(): Promise<typeof import('pdfjs-dist')> {
   return pdfjsReady;
 }
 
-export type PreviewView = 'original' | 'compressed';
+export function warmPdfjs(): void {
+  void ensurePdfjs();
+}
+
+export type PreviewView = 'original' | 'compressed' | 'compare';
 
 /**
  * Render one page of a PDF into a canvas. Used for thumbnails and the
@@ -56,6 +60,8 @@ export async function renderPdfPage(
 
 interface PreviewElements {
   canvas: HTMLCanvasElement;
+  compareCanvas?: HTMLCanvasElement;
+  compareSplit?: HTMLElement;
   stage: HTMLElement;
   loading: HTMLElement;
   pageIndicator: HTMLElement;
@@ -148,14 +154,23 @@ export class Previewer {
   }
 
   async setView(view: PreviewView) {
-    if (!this.docs.has(view) || view === this.active) return;
+    if (view === 'compare') {
+      if (!this.docs.has('original') || !this.docs.has('compressed') || view === this.active) return;
+    } else if (!this.docs.has(view) || view === this.active) {
+      return;
+    }
     this.active = view;
     this.page = 1;
     await this.render();
   }
 
+  private activeDoc(): PDFDocumentProxy | undefined {
+    const key = this.active === 'compare' ? 'compressed' : this.active;
+    return this.docs.get(key)?.doc;
+  }
+
   async go(delta: number) {
-    const doc = this.docs.get(this.active)?.doc;
+    const doc = this.activeDoc();
     if (!doc) return;
     const next = this.page + delta;
     if (next < 1 || next > doc.numPages) return;
@@ -164,15 +179,46 @@ export class Previewer {
   }
 
   private updateNav() {
-    const doc = this.docs.get(this.active)?.doc;
+    const doc = this.activeDoc();
     const total = doc?.numPages ?? 1;
     this.elements.pageIndicator.textContent = `${this.page} / ${total}`;
     this.elements.prev.disabled = !doc || this.page <= 1;
     this.elements.next.disabled = !doc || this.page >= total;
   }
 
+  private async renderPageToCanvas(
+    doc: PDFDocumentProxy,
+    pageNum: number,
+    canvas: HTMLCanvasElement,
+    token: number,
+  ): Promise<boolean> {
+    const page = await doc.getPage(pageNum);
+    if (token !== this.token) return false;
+
+    const base = page.getViewport({ scale: 1 });
+    const available = Math.max(220, this.elements.stage.clientWidth - 48);
+    const scale = available / base.width;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const viewport = page.getViewport({ scale: scale * dpr });
+
+    canvas.width = Math.max(1, Math.round(viewport.width));
+    canvas.height = Math.max(1, Math.round(viewport.height));
+    canvas.style.width = `${Math.round(viewport.width / dpr)}px`;
+    canvas.style.height = `${Math.round(viewport.height / dpr)}px`;
+
+    const context = canvas.getContext('2d', { alpha: false });
+    if (!context) return false;
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+
+    this.task = page.render({ canvas, canvasContext: context, viewport });
+    await this.task.promise;
+    page.cleanup();
+    return token === this.token;
+  }
+
   async render() {
-    const doc = this.docs.get(this.active)?.doc;
+    const doc = this.activeDoc();
     if (!doc) return;
 
     const token = ++this.token;
@@ -181,37 +227,34 @@ export class Previewer {
     this.elements.loading.classList.remove('hidden');
     this.elements.stage.classList.add('is-loading');
     this.elements.stage.setAttribute('aria-busy', 'true');
+    const isCompare =
+      this.active === 'compare' &&
+      this.docs.has('original') &&
+      this.docs.has('compressed') &&
+      !!this.elements.compareCanvas &&
+      !!this.elements.compareSplit;
+    this.elements.compareSplit?.classList.toggle('hidden', !isCompare);
 
     try {
-      const page = await doc.getPage(this.page);
-      if (token !== this.token) return;
-
-      const base = page.getViewport({ scale: 1 });
-      const available = Math.max(220, this.elements.stage.clientWidth - 48);
-      const scale = available / base.width;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const viewport = page.getViewport({ scale: scale * dpr });
-
-      const canvas = this.elements.canvas;
-      canvas.width = Math.max(1, Math.round(viewport.width));
-      canvas.height = Math.max(1, Math.round(viewport.height));
-      canvas.style.width = `${Math.round(viewport.width / dpr)}px`;
-      canvas.style.height = `${Math.round(viewport.height / dpr)}px`;
-
-      const context = canvas.getContext('2d', { alpha: false });
-      if (!context) return;
-      context.fillStyle = '#ffffff';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-
-      this.task = page.render({ canvas, canvasContext: context, viewport });
-      await this.task.promise;
+      const ok = await this.renderPageToCanvas(doc, this.page, this.elements.canvas, token);
+      if (!ok) return;
+      if (isCompare) {
+        const origDoc = this.docs.get('original')!.doc;
+        const origPage = Math.min(this.page, origDoc.numPages);
+        const okOrig = await this.renderPageToCanvas(
+          origDoc,
+          origPage,
+          this.elements.compareCanvas!,
+          token,
+        );
+        if (!okOrig) return;
+      }
       if (token === this.token) {
         this.elements.loading.classList.add('hidden');
         this.elements.stage.classList.remove('is-loading');
         this.elements.stage.setAttribute('aria-busy', 'false');
         this.updateNav();
       }
-      page.cleanup();
     } catch (error) {
       const name = (error as { name?: string })?.name;
       if (name !== 'RenderingCancelledException' && token === this.token) {
@@ -230,5 +273,6 @@ export class Previewer {
     this.elements.stage.classList.remove('is-loading');
     this.elements.stage.setAttribute('aria-busy', 'false');
     this.elements.loading.classList.add('hidden');
+    this.elements.compareSplit?.classList.add('hidden');
   }
 }

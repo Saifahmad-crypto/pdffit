@@ -124,6 +124,26 @@ const initialTab = tabs.find((tab) => tab.classList.contains('active')) ?? tabs[
 if (initialTab) selectTool(initialTab.dataset.tool as Tool, false);
 window.addEventListener('hashchange', applyHashTool);
 
+const toolSearch = document.getElementById('tool-search') as HTMLInputElement | null;
+if (toolSearch) {
+  const filterTabs = () => {
+    const query = toolSearch.value.trim().toLowerCase();
+    for (const tab of tabs) {
+      const label = `${tab.textContent ?? ''} ${tab.dataset.tool ?? ''}`.toLowerCase();
+      tab.classList.toggle('hidden', query.length > 0 && !label.includes(query));
+    }
+  };
+  toolSearch.addEventListener('input', filterTabs);
+  toolSearch.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    const first = tabs.find((tab) => !tab.classList.contains('hidden'));
+    if (first) {
+      event.preventDefault();
+      selectTool(first.dataset.tool as Tool);
+    }
+  });
+}
+
 setupMerge();
 setupSplit();
 setupPages();

@@ -115,6 +115,15 @@ export async function searchTarget<Mode, Candidate>({
   let dpi = startDpi;
   let lastDpi = dpi;
 
+  // Quick 1-sample probe: if even minQuality at startDpi exceeds budget, jump
+  // directly near the DPI where pixel area scales down to fit.
+  const probe = await estimate(dpi, minQuality, baseMode);
+  if (probe > budget && dpi > minDpi) {
+    const ratio = Math.sqrt(budget / probe) * 1.08;
+    const jumped = Math.max(minDpi, Math.min(dpi, Math.round(dpi * ratio)));
+    if (jumped < dpi) dpi = jumped;
+  }
+
   for (let attempt = 0; attempt < 5 && dpi >= minDpi; attempt++) {
     const quality = await fittingQuality(dpi, baseMode);
     if (quality !== null) {

@@ -11,7 +11,7 @@ import {
   isPasswordDialogOpen,
   isPasswordError,
 } from './password';
-import { Previewer, renderPdfPage } from './preview';
+import { Previewer, renderPdfPage, warmPdfjs } from './preview';
 import type { PreviewView } from './preview';
 
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
@@ -68,6 +68,34 @@ const downloadLabel = downloadBtn.querySelector('span') as HTMLElement;
 const againBtn = $('again-btn');
 const tabOriginal = $<HTMLButtonElement>('tab-original');
 const tabCompressed = $<HTMLButtonElement>('tab-compressed');
+const tabCompare = $<HTMLButtonElement>('tab-compare');
+const compareSplit = $('compare-split');
+const compareCanvas = $<HTMLCanvasElement>('compare-canvas');
+const compareRange = $<HTMLInputElement>('compare-range');
+const pageDropOverlay = $('page-drop-overlay');
+const localStats = document.getElementById('local-stats');
+
+function renderLocalStats() {
+  if (!localStats) return;
+  try {
+    const count = Number(localStorage.getItem('pdffit-count') || '0');
+    if (count > 0) {
+      localStats.textContent = `0 KB uploaded · ${count} compressed locally`;
+    }
+  } catch {
+    // Storage unavailable.
+  }
+}
+
+function bumpLocalStats() {
+  try {
+    const count = Number(localStorage.getItem('pdffit-count') || '0') + 1;
+    localStorage.setItem('pdffit-count', String(count));
+    renderLocalStats();
+  } catch {
+    // Storage unavailable.
+  }
+}
 const shortcutBtn = $<HTMLButtonElement>('shortcut-btn');
 const shortcutBackdrop = $('shortcut-backdrop');
 const shortcutClose = $<HTMLButtonElement>('shortcut-close');
@@ -92,6 +120,8 @@ const baAfter = $<HTMLCanvasElement>('ba-after');
 const previewer = new Previewer(
   {
     canvas: previewCanvas,
+    compareCanvas,
+    compareSplit,
     stage: previewStage,
     loading: previewLoading,
     pageIndicator,
@@ -343,10 +373,14 @@ function setProgress(update: ProgressUpdate) {
 function setView(view: PreviewView) {
   state.view = view;
   const isOriginal = view === 'original';
+  const isCompressed = view === 'compressed';
+  const isCompare = view === 'compare';
   tabOriginal.classList.toggle('active', isOriginal);
-  tabCompressed.classList.toggle('active', !isOriginal);
+  tabCompressed.classList.toggle('active', isCompressed);
+  tabCompare.classList.toggle('active', isCompare);
   tabOriginal.setAttribute('aria-selected', String(isOriginal));
-  tabCompressed.setAttribute('aria-selected', String(!isOriginal));
+  tabCompressed.setAttribute('aria-selected', String(isCompressed));
+  tabCompare.setAttribute('aria-selected', String(isCompare));
   void previewer.setView(view);
 }
 
@@ -387,6 +421,7 @@ function resetResult() {
   resultBox.classList.add('hidden');
   progress.classList.add('hidden');
   tabCompressed.disabled = true;
+  tabCompare.disabled = true;
   setView('original');
 }
 
@@ -863,12 +898,14 @@ async function runCompression() {
     renderResult(result);
 
     tabCompressed.disabled = false;
+    tabCompare.disabled = false;
     try {
       await previewer.load('compressed', result.bytes);
       setView('compressed');
     } catch {
       setView('original');
       tabCompressed.disabled = true;
+      tabCompare.disabled = true;
     }
     void renderCompare(result);
     resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -970,7 +1007,15 @@ function renderResult(result: CompressionResult, animate = true) {
 
   beforeSize.textContent = formatBytes(before);
   afterSize.textContent = formatBytes(after);
-  savingsFill.style.width = `${Math.round(saved * 100)}%`;
+  if (animate) {
+    savingsFill.style.width = '0%';
+    requestAnimationFrame(() => {
+      savingsFill.style.width = `${Math.round(saved * 100)}%`;
+    });
+    bumpLocalStats();
+  } else {
+    savingsFill.style.width = `${Math.round(saved * 100)}%`;
+  }
   savingsLabel.textContent =
     after >= before
       ? t('result.noReduction')
@@ -1027,9 +1072,11 @@ fileInput.addEventListener('change', () => {
   const files = Array.from(fileInput.files ?? []);
   if (files.length) void handleFiles(files);
 });
+dropzone.addEventListener('pointerenter', warmPdfjs, { once: true });
 for (const eventName of ['dragenter', 'dragover']) {
   dropzone.addEventListener(eventName, (event) => {
     event.preventDefault();
+    warmPdfjs();
     dropzone.classList.add('dragging');
   });
 }
@@ -1042,8 +1089,27 @@ dropzone.addEventListener('drop', (event) => {
   const files = Array.from(event.dataTransfer?.files ?? []);
   if (files.length) void handleFiles(files);
 });
+let pageDragDepth = 0;
+document.addEventListener('dragenter', (event) => {
+  if (!event.dataTransfer?.types.includes('Files')) return;
+  event.preventDefault();
+  warmPdfjs();
+  pageDragDepth++;
+  if (!state.busy) pageDropOverlay.classList.remove('hidden');
+});
 document.addEventListener('dragover', (event) => event.preventDefault());
-document.addEventListener('drop', (event) => event.preventDefault());
+document.addEventListener('dragleave', () => {
+  pageDragDepth = Math.max(0, pageDragDepth - 1);
+  if (pageDragDepth === 0) pageDropOverlay.classList.add('hidden');
+});
+document.addEventListener('drop', (event) => {
+  event.preventDefault();
+  pageDragDepth = 0;
+  pageDropOverlay.classList.add('hidden');
+  if ((event.target as HTMLElement | null)?.closest('#dropzone')) return;
+  const files = Array.from(event.dataTransfer?.files ?? []);
+  if (files.length && !state.busy) void handleFiles(files);
+});
 
 // Paste a PDF straight from the clipboard (Ctrl/Cmd+V).
 document.addEventListener('paste', (event) => {
@@ -1114,6 +1180,13 @@ tabOriginal.addEventListener('click', () => setView('original'));
 tabCompressed.addEventListener('click', () => {
   if (!tabCompressed.disabled) setView('compressed');
 });
+tabCompare.addEventListener('click', () => {
+  if (!tabCompare.disabled) setView('compare');
+});
+compareRange.addEventListener('input', () => {
+  compareSplit.style.setProperty('--split', `${compareRange.value}%`);
+});
+renderLocalStats();
 
 // Keyboard shortcuts
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
