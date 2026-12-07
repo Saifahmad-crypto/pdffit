@@ -17,3 +17,29 @@ jobs:
       - run: npm ci
       - run: npm run test:i18n
       - run: npm run build
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: browser-actions/setup-chrome@v2
+        id: chrome
+      - run: npm ci
+      - run: npm run fixture
+      - run: npm run build
+      - name: Use the installed Chrome
+        run: echo "CHROME_PATH=${{ steps.chrome.outputs.chrome-path }}" >> "$GITHUB_ENV"
+      - name: Verify Chrome is available
+        run: '"$CHROME_PATH" --version'
+      - run: npm run test:e2e
+      - run: npm run test:tools
+      - run: npm run test:new-tools
+      - run: npm run test:creator
+      - run: npm run test:regression
+      - run: npm run test:a11y
+      - run: npm run test:perf

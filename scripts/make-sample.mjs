@@ -70,7 +70,42 @@ for (let pageIndex = 0; pageIndex < 3; pageIndex++) {
   });
 }
 
-const output = path.resolve('test-fixtures', 'sample.pdf');
-fs.mkdirSync(path.dirname(output), { recursive: true });
-fs.writeFileSync(output, await pdf.save());
-console.log(`Wrote ${output} (${(fs.statSync(output).size / 1024 / 1024).toFixed(2)} MB)`);
+const outDir = path.resolve('test-fixtures');
+fs.mkdirSync(outDir, { recursive: true });
+
+const sampleOutput = path.join(outDir, 'sample.pdf');
+fs.writeFileSync(sampleOutput, await pdf.save());
+console.log(
+  `Wrote ${sampleOutput} (${(fs.statSync(sampleOutput).size / 1024 / 1024).toFixed(2)} MB)`,
+);
+
+// A high-entropy image used by the image compressor and images-to-PDF tools.
+const noiseOutput = path.join(outDir, 'noise.png');
+fs.writeFileSync(noiseOutput, noisyPng(900, 1200));
+console.log(
+  `Wrote ${noiseOutput} (${(fs.statSync(noiseOutput).size / 1024 / 1024).toFixed(2)} MB)`,
+);
+
+// A tiny text PDF used to check single-page rendering/export paths.
+const small = await PDFDocument.create();
+const smallFont = await small.embedFont(StandardFonts.Helvetica);
+const smallPage = small.addPage([320, 200]);
+smallPage.drawText('PDFFit small text fixture', {
+  x: 24,
+  y: 150,
+  size: 16,
+  font: smallFont,
+  color: rgb(0.1, 0.1, 0.1),
+});
+smallPage.drawText('Page 1 of 1', {
+  x: 24,
+  y: 118,
+  size: 11,
+  font: smallFont,
+  color: rgb(0.4, 0.4, 0.4),
+});
+const smallOutput = path.join(outDir, 'small-text.pdf');
+fs.writeFileSync(smallOutput, await small.save());
+console.log(
+  `Wrote ${smallOutput} (${(fs.statSync(smallOutput).size / 1024).toFixed(1)} KB)`,
+);

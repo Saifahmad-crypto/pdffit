@@ -54,12 +54,13 @@ npm run preview  # serve the production build
 These are development utilities and need a local Chrome install plus `playwright-core`:
 
 ```bash
-npm run fixture        # generate test-fixtures/sample.pdf
+npm run fixture        # generate sample.pdf, noise.png and small-text.pdf
 npm run test:i18n      # check every language has the same keys
 npm run test:e2e       # upload, compress to 200 KB, verify download and preview
 npm run test:tools     # merge, split, page manager, image tools
 npm run test:new-tools # rotate, crop, N-up, text export, encryption, undo/redo
 npm run test:creator   # creator section, links and structured data
+npm run test:regression # multi-page search, worker reuse, cancel, honest quality
 npm run test:a11y      # axe WCAG A/AA checks (light, dark, desktop, mobile)
 npm run test:perf      # initial bundle size and lazy worker loading
 npm run screens        # capture UI screenshots into test-fixtures/screens/
@@ -67,7 +68,7 @@ npm run screens        # capture UI screenshots into test-fixtures/screens/
 
 Set `CHROME_PATH` if Chrome is not in the default Windows location.
 
-CI runs the i18n check and the production build on every push and pull request.
+CI runs the i18n check and production build, plus every browser test on Ubuntu with Chrome, on each push and pull request. Hashed assets are served with immutable caching and the site sends standard security headers.
 
 ## Project structure
 

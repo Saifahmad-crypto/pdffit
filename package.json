@@ -12,6 +12,7 @@
     "test:tools": "node scripts/tools-e2e.mjs",
     "test:new-tools": "node scripts/new-tools-e2e.mjs",
     "test:creator": "node scripts/creator-e2e.mjs",
+    "test:regression": "node scripts/regression-e2e.mjs",
     "test:a11y": "node scripts/a11y-check.mjs",
     "test:perf": "node scripts/perf-check.mjs",
     "screens": "node scripts/visual.mjs"
