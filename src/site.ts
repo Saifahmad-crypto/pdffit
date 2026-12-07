@@ -415,6 +415,9 @@ function setupCommandPalette(): void {
     { label: 'PDF Booklet Maker', href: './tools.html#booklet' },
     { label: 'Dark Mode / Sepia PDF', href: './tools.html#darkpdf' },
     { label: 'PDF Invoice Maker', href: './tools.html#invoice' },
+    { label: 'PDF Table to CSV (Excel)', href: './tools.html#csv' },
+    { label: 'Bulk Certificate Maker', href: './tools.html#cert' },
+    { label: 'Chapter & Bookmark Splitter', href: './tools.html#chapters' },
     { label: 'Exam Presets (SSC, UPSC, NEET, PAN)', href: './exam-presets' },
     { label: 'Toggle Light / Dark Theme', action: () => document.getElementById('theme-toggle')?.click() },
   ];

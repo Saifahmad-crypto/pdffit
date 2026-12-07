@@ -103,6 +103,9 @@
             <button class="tool-tab" id="tab-booklet" type="button" role="tab" aria-selected="false" aria-controls="tool-booklet" data-tool="booklet" data-cat="organize">Booklet</button>
             <button class="tool-tab" id="tab-darkpdf" type="button" role="tab" aria-selected="false" aria-controls="tool-darkpdf" data-tool="darkpdf" data-cat="edit">Dark Mode</button>
             <button class="tool-tab" id="tab-invoice" type="button" role="tab" aria-selected="false" aria-controls="tool-invoice" data-tool="invoice" data-cat="convert">Invoice</button>
+            <button class="tool-tab" id="tab-csv" type="button" role="tab" aria-selected="false" aria-controls="tool-csv" data-tool="csv" data-cat="convert">PDF to CSV</button>
+            <button class="tool-tab" id="tab-cert" type="button" role="tab" aria-selected="false" aria-controls="tool-cert" data-tool="cert" data-cat="convert">Certificates</button>
+            <button class="tool-tab" id="tab-chapters" type="button" role="tab" aria-selected="false" aria-controls="tool-chapters" data-tool="chapters" data-cat="organize">Chapters</button>
           </div>
 
           <div class="tool-panel hidden" id="tool-compress" role="tabpanel" aria-labelledby="tab-compress">
@@ -1679,6 +1682,121 @@
               <div class="tool-result hidden" id="inv-result">
                 <span id="inv-result-info"></span>
                 <button class="btn ghost small" id="inv-download" type="button" data-i18n="btn.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-csv" role="tabpanel" aria-labelledby="tab-csv">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>PDF Table to CSV (Excel)</h2>
+                <p>Extract table rows from bank statements or PDFs into Excel-ready CSV locally.</p>
+              </div>
+              <div class="tool-drop" id="csv-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="csv-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="csv-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="csv-file-name"></span>
+                <span class="merge-size" id="csv-file-pages"></span>
+                <button class="icon-btn" id="csv-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="csv-btn" type="button" disabled>Extract CSV</button>
+                <span class="tool-status" id="csv-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="csv-error" role="alert"></div>
+              <textarea class="tool-textarea hidden" id="csv-output" readonly aria-label="Extracted CSV"></textarea>
+              <div class="tool-actions hidden" id="csv-actions">
+                <button class="btn ghost small" id="csv-copy" type="button">Copy CSV</button>
+                <button class="btn ghost small" id="csv-download" type="button">Download .csv</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-cert" role="tabpanel" aria-labelledby="tab-cert">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>Bulk Certificate Maker</h2>
+                <p>Generate personalized PDF certificates for a list of names from one template.</p>
+              </div>
+              <div class="option-grid">
+                <label class="tool-field">
+                  <span>Template (PDF, JPG, PNG)</span>
+                  <input class="tool-input" id="cert-template" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
+                </label>
+                <label class="tool-field">
+                  <span>Name vertical position (% from top)</span>
+                  <input class="tool-input" id="cert-y" type="number" min="5" max="95" value="52" />
+                </label>
+                <label class="tool-field">
+                  <span>Font size (pt)</span>
+                  <input class="tool-input" id="cert-size" type="number" min="12" max="72" value="28" />
+                </label>
+                <label class="tool-field">
+                  <span>Text color</span>
+                  <input class="tool-input" id="cert-color" type="color" value="#111827" />
+                </label>
+              </div>
+              <label class="tool-field" style="margin-top: 12px;">
+                <span>Recipient names (one per line)</span>
+                <textarea class="tool-textarea" id="cert-names" rows="4" placeholder="Saif Ahmad&#10;Aarav Sharma">Saif Ahmad</textarea>
+              </label>
+              <div class="tool-actions">
+                <button class="btn primary" id="cert-btn" type="button" disabled>Generate Certificates ZIP</button>
+                <span class="tool-status" id="cert-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="cert-error" role="alert"></div>
+              <div class="tool-result hidden" id="cert-result">
+                <span id="cert-result-info"></span>
+                <button class="btn ghost small" id="cert-download" type="button" data-i18n="tools.zip">Download all as ZIP</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-chapters" role="tabpanel" aria-labelledby="tab-chapters">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>Chapter &amp; Bookmark Splitter</h2>
+                <p>Split ebooks or notes into chapters using bookmarks, or fixed page chunks.</p>
+              </div>
+              <div class="tool-drop" id="chapters-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="chapters-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="chapters-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="chapters-file-name"></span>
+                <span class="merge-size" id="chapters-file-pages"></span>
+                <button class="icon-btn" id="chapters-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="option-grid" style="margin-top: 12px;">
+                <label class="tool-field">
+                  <span>Fallback pages per chapter (if no bookmarks)</span>
+                  <input class="tool-input" id="chapters-pages" type="number" min="1" value="5" />
+                </label>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="chapters-btn" type="button" disabled>Split into Chapters ZIP</button>
+                <span class="tool-status" id="chapters-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="chapters-error" role="alert"></div>
+              <div class="tool-result hidden" id="chapters-result">
+                <span id="chapters-result-info"></span>
+                <button class="btn ghost small" id="chapters-download" type="button" data-i18n="tools.zip">Download all as ZIP</button>
               </div>
             </div>
           </div>

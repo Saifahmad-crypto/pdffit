@@ -32,6 +32,9 @@ import { setupBlankPages } from './tools/blankpages';
 import { setupBooklet } from './tools/booklet';
 import { setupDarkPdf } from './tools/darkpdf';
 import { setupInvoice } from './tools/invoice';
+import { setupPdfToCsv } from './tools/pdftocsv';
+import { setupCertificates } from './tools/certificates';
+import { setupChapters } from './tools/chapters';
 
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
@@ -70,7 +73,10 @@ type Tool =
   | 'blank'
   | 'booklet'
   | 'darkpdf'
-  | 'invoice';
+  | 'invoice'
+  | 'csv'
+  | 'cert'
+  | 'chapters';
 const TOOL_IDS: Tool[] = [
   'compress',
   'merge',
@@ -105,6 +111,9 @@ const TOOL_IDS: Tool[] = [
   'booklet',
   'darkpdf',
   'invoice',
+  'csv',
+  'cert',
+  'chapters',
 ];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
@@ -141,6 +150,9 @@ const panels: Record<Tool, HTMLElement> = {
   booklet: $('tool-booklet'),
   darkpdf: $('tool-darkpdf'),
   invoice: $('tool-invoice'),
+  csv: $('tool-csv'),
+  cert: $('tool-cert'),
+  chapters: $('tool-chapters'),
 };
 
 function selectTool(tool: Tool, updateHash = true) {
@@ -259,6 +271,9 @@ setupBlankPages();
 setupBooklet();
 setupDarkPdf();
 setupInvoice();
+setupPdfToCsv();
+setupCertificates();
+setupChapters();
 
 // ---------------------------------------------------------------------------
 // Paste from the clipboard into the active tool

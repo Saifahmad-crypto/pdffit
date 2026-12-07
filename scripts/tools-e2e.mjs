@@ -51,7 +51,7 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check((await page.locator('.tool-panel').count()) === 33, 'thirty-three tool panels render');
+  check((await page.locator('.tool-panel').count()) === 36, 'thirty-six tool panels render');
 
   // 1. Merge PDFs
   await page.setInputFiles('#merge-input', [
@@ -338,6 +338,28 @@ try {
   await page.locator('#inv-btn').click();
   await page.locator('#inv-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#inv-download').isVisible(), 'invoice maker generated PDF');
+
+  // 24. PDF Table to CSV
+  await page.locator('#tab-csv').click();
+  await page.setInputFiles('#csv-input', path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#csv-btn').click();
+  await page.locator('#csv-actions:not(.hidden)').waitFor({ timeout: 20000 });
+  check((await page.locator('#csv-output').inputValue()).length > 0, 'PDF to CSV extracted table rows');
+
+  // 25. Bulk Certificate Maker
+  await page.locator('#tab-cert').click();
+  await page.setInputFiles('#cert-template', path.join(fixtures, 'small-text.pdf'));
+  await page.fill('#cert-names', 'Saif Ahmad\nAarav Sharma');
+  await page.locator('#cert-btn').click();
+  await page.locator('#cert-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#cert-download').isVisible(), 'certificate maker generated ZIP');
+
+  // 26. Chapter & Bookmark Splitter
+  await page.locator('#tab-chapters').click();
+  await page.setInputFiles('#chapters-input', path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#chapters-btn').click();
+  await page.locator('#chapters-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#chapters-download').isVisible(), 'chapter splitter generated ZIP');
 
   await page.locator('#tab-compress').click();
   check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');

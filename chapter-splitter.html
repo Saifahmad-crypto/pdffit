@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Split long PDF ebooks or study notes into individual chapter PDFs by bookmarks or fixed page counts locally in your browser." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/chapter-splitter" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="PDF Chapter &amp; Bookmark Splitter (ZIP Export) | PDFFit" />
+    <meta property="og:description" content="Split long PDF ebooks or study notes into individual chapter PDFs by bookmarks or fixed page counts locally in your browser." />
+    <meta property="og:url" content="https://pdffit.vercel.app/chapter-splitter" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>PDF Chapter &amp; Bookmark Splitter (ZIP Export) | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+
+      <main>
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Bookmark &amp; chapter splitter</span></p>
+          <h1 class="page-title">Split long PDFs into chapters.</h1>
+          <p class="tools-lede">Automatically split ebooks and lecture notes by embedded PDF bookmarks (or every N pages if no bookmarks exist) and download as a ZIP.</p>
+          <iframe class="compress-embed" src="./tools.html#chapters" title="PDF Chapter Splitter | PDFFit" loading="eager"></iframe>
+          <div class="page-actions" style="margin-top: 20px;">
+            <a class="btn ghost" href="./tools.html#chapters">Open in full workspace</a>
+            <a class="btn ghost" href="./">Back to PDFFit Home</a>
+          </div>
+          <div class="prose" style="margin-top: 32px;">
+            <h2>Practical tips</h2>
+            <ol class="steps">
+              <li><strong>Uses embedded Table of Contents first</strong> <span>Top-level bookmarks become cleanly named chapter PDFs inside the ZIP.</span></li>
+              <li><strong>Automatic fallback chunking</strong> <span>If your notes PDF has no bookmarks, it splits cleanly into equal N-page parts.</span></li>
+            </ol>
+          </div>
+        </section>
+      </main>
+
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>
