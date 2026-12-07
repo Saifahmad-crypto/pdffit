@@ -1,8 +1,39 @@
-import { defineConfig } from 'vite';
-import { readFileSync } from 'node:fs';
+import { defineConfig, type Plugin } from 'vite';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const page = (name: string) => fileURLToPath(new URL(name, import.meta.url));
+const rootDir = fileURLToPath(new URL('.', import.meta.url));
+
+/**
+ * Resolves extensionless URLs (e.g. /merge-pdf -> /merge-pdf.html) in Vite dev
+ * and preview servers so local navigation matches Vercel's cleanUrls: true.
+ */
+function cleanUrlsMiddleware(): Plugin {
+  const rewrite = (baseDir: string) => (req: { url?: string }, _res: unknown, next: () => void) => {
+    if (req.url) {
+      const [pathname, search = ''] = req.url.split('?');
+      if (pathname !== '/' && !path.extname(pathname)) {
+        const candidate = path.join(baseDir, `${pathname.replace(/^\/+/, '')}.html`);
+        if (existsSync(candidate)) {
+          req.url = `${pathname}.html${search ? `?${search}` : ''}`;
+        }
+      }
+    }
+    next();
+  };
+
+  return {
+    name: 'pdffit-clean-urls',
+    configureServer(server) {
+      server.middlewares.use(rewrite(rootDir));
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(rewrite(path.join(rootDir, 'dist')));
+    },
+  };
+}
 
 /**
  * Inlines small shared HTML partials so the header lives in one file while
@@ -21,7 +52,7 @@ function htmlPartials() {
 
 export default defineConfig({
   base: './',
-  plugins: [htmlPartials()],
+  plugins: [htmlPartials(), cleanUrlsMiddleware()],
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 2000,
@@ -35,16 +66,23 @@ export default defineConfig({
         compressPdf: page('compress-pdf.html'),
         mergePdf: page('merge-pdf.html'),
         splitPdf: page('split-pdf.html'),
+        pageManager: page('page-manager.html'),
         imageToPdf: page('image-to-pdf.html'),
         pdfToImage: page('pdf-to-image.html'),
-        editPdf: page('edit-pdf.html'),
-        signPdf: page('sign-pdf.html'),
-        watermarkPdf: page('watermark-pdf.html'),
-        unlockPdf: page('unlock-pdf.html'),
-        protectPdf: page('protect-pdf.html'),
-        ocrPdf: page('ocr-pdf.html'),
+        imageCompressor: page('image-compressor.html'),
         rotatePdf: page('rotate-pdf.html'),
+        extractPdfPages: page('extract-pdf-pages.html'),
+        headerFooterPdf: page('header-footer-pdf.html'),
+        cropPdf: page('crop-pdf.html'),
+        nupPdf: page('nup-pdf.html'),
         pdfToText: page('pdf-to-text.html'),
+        pdfToLongImage: page('pdf-to-long-image.html'),
+        ocrPdf: page('ocr-pdf.html'),
+        protectPdf: page('protect-pdf.html'),
+        unlockPdf: page('unlock-pdf.html'),
+        watermarkPdf: page('watermark-pdf.html'),
+        signPdf: page('sign-pdf.html'),
+        editPdf: page('edit-pdf.html'),
         comparePdf: page('compare-pdf.html'),
         textToPdf: page('text-to-pdf.html'),
         flattenPdf: page('flatten-pdf.html'),

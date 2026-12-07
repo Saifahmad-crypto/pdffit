@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Compress JPG, PNG, and WebP images locally in your browser with target size or quality controls and instant preview." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/image-compressor" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Image Compressor really private?","acceptedAnswer":{"@type":"Answer","text":"Yes. Everything runs locally in your browser. Your images are never uploaded to any server."}},{"@type":"Question","name":"Which image formats are supported?","acceptedAnswer":{"@type":"Answer","text":"You can compress JPG, PNG, and WebP images and export them as JPG, WebP, or PNG."}},{"@type":"Question","name":"Does it preserve transparency?","acceptedAnswer":{"@type":"Answer","text":"Yes, when exporting as WebP or PNG, alpha transparency is preserved."}}]}</script>
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>Image Compressor Online Free — JPG, PNG &amp; WebP | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+
+      <main>
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>100% browser-side · No uploads</span></p>
+          <h1 class="page-title">Compress images in seconds.</h1>
+          <p class="tools-lede">Shrink JPG, PNG, and WebP file sizes locally with quality or target-size controls and before/after preview.</p>
+          <iframe class="compress-embed" src="./tools.html#imgcompress" title="Image Compressor Online Free — JPG, PNG &amp; WebP | PDFFit" loading="eager"></iframe>
+          <div class="page-actions" style="margin-top: 20px;">
+            <a class="btn ghost" href="./tools.html#imgcompress">Open in full workspace</a>
+            <a class="btn ghost" href="./">Back to PDFFit Home</a>
+          </div>
+          <div class="prose" style="margin-top: 32px;">
+            <h2>How it works</h2>
+            <ol class="steps">
+              <li><strong>Add your image</strong> <span>Drop JPG, PNG, or WebP files from your device.</span></li>
+              <li><strong>Adjust options</strong> <span>Choose output format, quality, or target KB size.</span></li>
+              <li><strong>Download</strong> <span>Save the compressed image instantly with zero server uploads.</span></li>
+            </ol>
+            <h2>Frequently asked</h2>
+            <div class="faq-list">
+              <details class="faq-item"><summary>Is Image Compressor really private?</summary><p>Yes. Everything runs locally in your browser. Your images are never uploaded to any server.</p></details>
+              <details class="faq-item"><summary>Which image formats are supported?</summary><p>You can compress JPG, PNG, and WebP images and export them as JPG, WebP, or PNG.</p></details>
+              <details class="faq-item"><summary>Does it preserve transparency?</summary><p>Yes, when exporting as WebP or PNG, alpha transparency is preserved.</p></details>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>PDFFit</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span data-i18n="footer.tagline">Runs entirely in your browser</span>
+        <span class="footer-spacer"></span>
+        <span class="mono" data-i18n="footer.mono">no uploads / no accounts</span>
+      </footer>
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>

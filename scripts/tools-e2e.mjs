@@ -22,6 +22,9 @@ const mime = {
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent((req.url ?? '/').split('?')[0]);
   let file = path.join(dist, urlPath === '/' ? 'index.html' : urlPath);
+  if (file.startsWith(dist) && !path.extname(file) && fs.existsSync(`${file}.html`)) {
+    file = `${file}.html`;
+  }
   if (!file.startsWith(dist) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     file = path.join(dist, 'index.html');
   }
@@ -121,10 +124,14 @@ try {
   await page.locator('#pdf2img-results:not(.hidden)').waitFor({ timeout: 20000 });
   check((await page.locator('#pdf2img-list img').count()) >= 1, 'PDF to images exported page');
 
-  // 6. Dropdown + hash navigation + Image Compressor (JPG transparency warning -> WebP)
+  // 6. Dropdown clean URL navigation + hash navigation + Image Compressor (JPG transparency warning -> WebP)
   await page.locator('.nav-dropdown-trigger').click();
   check(await page.locator('.nav-dropdown-menu.show').isVisible(), 'tools dropdown opens');
-  await page.locator('.nav-dropdown-item[href="./tools.html#imgcompress"]').click();
+  await page.locator('.nav-dropdown-item[href="./image-compressor"]').click();
+  await page.locator('iframe.compress-embed[src="./tools.html#imgcompress"]').waitFor({ state: 'visible', timeout: 15000 });
+  check(page.url().endsWith('/image-compressor'), 'dropdown navigates to clean tool URL');
+
+  await page.goto('http://127.0.0.1:4179/tools.html#imgcompress', { waitUntil: 'networkidle' });
   await page.locator('#tool-imgcompress').waitFor({ state: 'visible', timeout: 15000 });
   check(true, 'hash navigation switches to image compressor');
 
