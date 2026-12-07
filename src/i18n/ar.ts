@@ -424,6 +424,15 @@ const ar: Dict = {
   'tools.text2pdf.title': 'نص / Markdown إلى PDF',
   'tools.text2pdf.desc': 'الصق نصًا أو Markdown وصدّر ملف PDF نظيفًا.',
   'tools.text2pdf.btn': 'إنشاء PDF',
+  'tools.tab.meta': 'البيانات الوصفية',
+  'tools.tab.flatten': 'تسطيح',
+  'tools.meta.title': 'عارض ومنظف البيانات الوصفية',
+  'tools.meta.desc': 'افحص أو عدّل أو احذف البيانات الوصفية المخفية مثل المؤلف والعنوان.',
+  'tools.meta.save': 'حفظ البيانات الوصفية',
+  'tools.meta.strip': 'إزالة كل البيانات الوصفية',
+  'tools.flatten.title': 'تسطيح PDF',
+  'tools.flatten.desc': 'اقفل حقول النماذج والتعليقات التوضيحية لمنع تعديل ملف PDF.',
+  'tools.flatten.btn': 'تسطيح PDF',
 };
 
 export default ar;

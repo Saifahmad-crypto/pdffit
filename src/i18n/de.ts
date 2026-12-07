@@ -426,6 +426,15 @@ const de: Dict = {
   'tools.text2pdf.title': 'Text / Markdown zu PDF',
   'tools.text2pdf.desc': 'Text oder Markdown einfügen und als sauberes PDF exportieren.',
   'tools.text2pdf.btn': 'PDF erstellen',
+  'tools.tab.meta': 'Metadaten',
+  'tools.tab.flatten': 'Reduzieren',
+  'tools.meta.title': 'Metadaten-Viewer & -Reiniger',
+  'tools.meta.desc': 'Versteckte PDF-Metadaten wie Autor, Titel und Ersteller ansehen oder entfernen.',
+  'tools.meta.save': 'Metadaten speichern',
+  'tools.meta.strip': 'Alle Metadaten entfernen',
+  'tools.flatten.title': 'PDF reduzieren (Flatten)',
+  'tools.flatten.desc': 'Formularfelder und Kommentare sperren, damit das PDF nicht mehr bearbeitet werden kann.',
+  'tools.flatten.btn': 'PDF reduzieren',
 };
 
 export default de;

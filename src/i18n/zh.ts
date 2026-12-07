@@ -416,6 +416,15 @@ const zh: Dict = {
   'tools.text2pdf.title': '文本 / Markdown 转 PDF',
   'tools.text2pdf.desc': '粘贴文本或 Markdown（或上传 .txt/.md），导出整洁 PDF。',
   'tools.text2pdf.btn': '生成 PDF',
+  'tools.tab.meta': '元数据',
+  'tools.tab.flatten': '拼合',
+  'tools.meta.title': '元数据查看与清理',
+  'tools.meta.desc': '查看、编辑或清除 PDF 中隐藏的作者、标题和创建者信息。',
+  'tools.meta.save': '保存元数据',
+  'tools.meta.strip': '清除全部元数据',
+  'tools.flatten.title': '拼合 PDF',
+  'tools.flatten.desc': '锁定交互式表单域和批注，防止 PDF 被再次编辑。',
+  'tools.flatten.btn': '拼合 PDF',
 };
 
 export default zh;

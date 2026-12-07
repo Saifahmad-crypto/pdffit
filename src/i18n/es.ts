@@ -425,6 +425,15 @@ const es: Dict = {
   'tools.text2pdf.title': 'Texto / Markdown a PDF',
   'tools.text2pdf.desc': 'Pega texto o Markdown y exporta un PDF limpio.',
   'tools.text2pdf.btn': 'Crear PDF',
+  'tools.tab.meta': 'Metadatos',
+  'tools.tab.flatten': 'Aplanar',
+  'tools.meta.title': 'Visor y limpiador de metadatos',
+  'tools.meta.desc': 'Inspecciona, edita o elimina metadatos ocultos como Autor, Título y Creador.',
+  'tools.meta.save': 'Guardar metadatos',
+  'tools.meta.strip': 'Eliminar todos los metadatos',
+  'tools.flatten.title': 'Aplanar PDF',
+  'tools.flatten.desc': 'Bloquea formularios interactivos y anotaciones para que no se puedan editar.',
+  'tools.flatten.btn': 'Aplanar PDF',
 };
 
 export default es;
