@@ -83,6 +83,8 @@
             <button class="tool-tab" id="tab-edit" type="button" role="tab" aria-selected="false" aria-controls="tool-edit" data-tool="edit" data-cat="edit" data-i18n="tools.tab.edit">Edit PDF</button>
             <button class="tool-tab" id="tab-comparepdfs" type="button" role="tab" aria-selected="false" aria-controls="tool-comparepdfs" data-tool="comparepdfs" data-cat="organize" data-i18n="tools.tab.comparepdfs">Compare PDFs</button>
             <button class="tool-tab" id="tab-text2pdf" type="button" role="tab" aria-selected="false" aria-controls="tool-text2pdf" data-tool="text2pdf" data-cat="convert" data-i18n="tools.tab.text2pdf">Text to PDF</button>
+            <button class="tool-tab" id="tab-meta" type="button" role="tab" aria-selected="false" aria-controls="tool-meta" data-tool="meta" data-cat="security" data-i18n="tools.tab.meta">Metadata</button>
+            <button class="tool-tab" id="tab-flatten" type="button" role="tab" aria-selected="false" aria-controls="tool-flatten" data-tool="flatten" data-cat="security" data-i18n="tools.tab.flatten">Flatten</button>
           </div>
 
           <div class="tool-panel hidden" id="tool-compress" role="tabpanel" aria-labelledby="tab-compress">
@@ -1149,6 +1151,85 @@
               <div class="tool-result hidden" id="text2pdf-result">
                 <span id="text2pdf-result-info"></span>
                 <button class="btn ghost small" id="text2pdf-download" type="button" data-i18n="btn.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-meta" role="tabpanel" aria-labelledby="tab-meta">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2 data-i18n="tools.meta.title">Metadata Viewer &amp; Cleaner</h2>
+                <p data-i18n="tools.meta.desc">Inspect, edit, or strip hidden PDF metadata like Author, Title, and Creator.</p>
+              </div>
+              <div class="tool-drop" id="meta-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="meta-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="meta-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="meta-file-name"></span>
+                <span class="merge-size" id="meta-file-pages"></span>
+                <button class="icon-btn" id="meta-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="option-grid hidden" id="meta-fields">
+                <label class="tool-field"><span>Title</span><input class="tool-input" id="meta-title" type="text" /></label>
+                <label class="tool-field"><span>Author</span><input class="tool-input" id="meta-author" type="text" /></label>
+                <label class="tool-field"><span>Subject</span><input class="tool-input" id="meta-subject" type="text" /></label>
+                <label class="tool-field"><span>Creator</span><input class="tool-input" id="meta-creator" type="text" /></label>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="meta-btn" type="button" disabled data-i18n="tools.meta.save">Save metadata</button>
+                <button class="btn ghost" id="meta-strip-btn" type="button" disabled data-i18n="tools.meta.strip">Strip all metadata</button>
+                <span class="tool-status" id="meta-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="meta-error" role="alert"></div>
+              <div class="tool-result hidden" id="meta-result">
+                <span id="meta-result-info"></span>
+                <button class="btn ghost small" id="meta-download" type="button" data-i18n="btn.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-flatten" role="tabpanel" aria-labelledby="tab-flatten">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2 data-i18n="tools.flatten.title">Flatten PDF</h2>
+                <p data-i18n="tools.flatten.desc">Lock interactive form fields and annotations so your PDF cannot be edited.</p>
+              </div>
+              <div class="tool-drop" id="flatten-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="flatten-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="flatten-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="flatten-file-name"></span>
+                <span class="merge-size" id="flatten-file-pages"></span>
+                <button class="icon-btn" id="flatten-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <label class="toggle-row compact" style="margin-top: 12px;">
+                <input id="flatten-raster" type="checkbox" />
+                <span>Also flatten visual annotations &amp; layers (rasterize at 150 DPI)</span>
+              </label>
+              <div class="tool-actions">
+                <button class="btn primary" id="flatten-btn" type="button" disabled data-i18n="tools.flatten.btn">Flatten PDF</button>
+                <span class="tool-status" id="flatten-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="flatten-error" role="alert"></div>
+              <div class="tool-result hidden" id="flatten-result">
+                <span id="flatten-result-info"></span>
+                <button class="btn ghost small" id="flatten-download" type="button" data-i18n="btn.download">Download PDF</button>
               </div>
             </div>
           </div>

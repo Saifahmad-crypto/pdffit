@@ -21,6 +21,8 @@ import { setupSign } from './tools/sign';
 import { setupEditPdf } from './tools/editpdf';
 import { setupComparePdfs } from './tools/comparepdfs';
 import { setupTextToPdf } from './tools/text2pdf';
+import { setupMetadata } from './tools/metadata';
+import { setupFlatten } from './tools/flatten';
 
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
@@ -48,7 +50,9 @@ type Tool =
   | 'sign'
   | 'edit'
   | 'comparepdfs'
-  | 'text2pdf';
+  | 'text2pdf'
+  | 'meta'
+  | 'flatten';
 const TOOL_IDS: Tool[] = [
   'compress',
   'merge',
@@ -72,6 +76,8 @@ const TOOL_IDS: Tool[] = [
   'edit',
   'comparepdfs',
   'text2pdf',
+  'meta',
+  'flatten',
 ];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
@@ -97,6 +103,8 @@ const panels: Record<Tool, HTMLElement> = {
   edit: $('tool-edit'),
   comparepdfs: $('tool-comparepdfs'),
   text2pdf: $('tool-text2pdf'),
+  meta: $('tool-meta'),
+  flatten: $('tool-flatten'),
 };
 
 function selectTool(tool: Tool, updateHash = true) {
@@ -204,6 +212,8 @@ setupSign();
 setupEditPdf();
 setupComparePdfs();
 setupTextToPdf();
+setupMetadata();
+setupFlatten();
 
 // ---------------------------------------------------------------------------
 // Paste from the clipboard into the active tool

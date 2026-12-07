@@ -422,6 +422,15 @@ const hi: Dict = {
   'tools.text2pdf.title': 'टेक्स्ट / मार्कडाउन से PDF',
   'tools.text2pdf.desc': 'टेक्स्ट या मार्कडाउन पेस्ट करें (या .txt/.md अपलोड करें) और साफ़ PDF बनाएँ।',
   'tools.text2pdf.btn': 'PDF बनाएँ',
+  'tools.tab.meta': 'मेटाडेटा',
+  'tools.tab.flatten': 'फ़्लैटन',
+  'tools.meta.title': 'मेटाडेटा व्यूअर और क्लीनर',
+  'tools.meta.desc': 'PDF का छिपा हुआ मेटाडेटा (Author, Title, Creator) देखें, एडिट करें या हटाएँ।',
+  'tools.meta.save': 'मेटाडेटा सेव करें',
+  'tools.meta.strip': 'सारा मेटाडेटा हटाएँ',
+  'tools.flatten.title': 'PDF फ़्लैटन करें',
+  'tools.flatten.desc': 'फ़ॉर्म फ़ील्ड और एनोटेशन लॉक करें ताकि PDF एडिट न हो सके।',
+  'tools.flatten.btn': 'PDF फ़्लैटन करें',
 };
 
 export default hi;

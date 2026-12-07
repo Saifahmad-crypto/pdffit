@@ -48,7 +48,7 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check((await page.locator('.tool-panel').count()) === 22, 'twenty-two tool panels render');
+  check((await page.locator('.tool-panel').count()) === 24, 'twenty-four tool panels render');
 
   // 1. Merge PDFs
   await page.setInputFiles('#merge-input', [
@@ -84,7 +84,7 @@ try {
   // Tool chaining from Merge -> Page Manager
   await page.locator('#merge-result .tool-chain button', { hasText: 'Page Manager' }).click();
   await page.locator('#tool-pages').waitFor({ state: 'visible', timeout: 10000 });
-  await page.locator('#page-grid .page-card').first().waitFor({ timeout: 20000 });
+  await page.waitForFunction(() => document.querySelectorAll('#page-grid .page-card').length >= 2, { timeout: 20000 });
   check((await page.locator('#page-grid .page-card').count()) >= 2, 'tool chaining loads merged PDF into Page Manager');
 
   // 2. Split PDF
@@ -180,6 +180,10 @@ try {
   await page.setInputFiles('#cmp-input-a', path.join(fixtures, 'small-text.pdf'));
   await page.setInputFiles('#cmp-input-b', path.join(fixtures, 'small-text.pdf'));
   await page.locator('#cmp-view:not(.hidden)').waitFor({ timeout: 20000 });
+  await page.waitForFunction(
+    () => (document.getElementById('cmp-diff-info')?.textContent ?? '').includes('Page '),
+    { timeout: 20000 },
+  );
   const cmpText = (await page.locator('#cmp-diff-info').textContent()) ?? '';
   check(cmpText.includes('Identical'), `compare PDFs detected layout (${cmpText})`);
 
@@ -189,6 +193,21 @@ try {
   await page.locator('#text2pdf-btn').click();
   await page.locator('#text2pdf-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#text2pdf-download').isVisible(), 'text to PDF created PDF');
+
+  // 13. Metadata Cleaner
+  await page.locator('#tab-meta').click();
+  await page.setInputFiles('#meta-input', path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#meta-fields:not(.hidden)').waitFor({ timeout: 10000 });
+  await page.locator('#meta-strip-btn').click();
+  await page.locator('#meta-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#meta-download').isVisible(), 'metadata cleaner stripped metadata');
+
+  // 14. Flatten PDF
+  await page.locator('#tab-flatten').click();
+  await page.setInputFiles('#flatten-input', path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#flatten-btn').click();
+  await page.locator('#flatten-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#flatten-download').isVisible(), 'flatten PDF produced output');
 
   await page.locator('#tab-compress').click();
   check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');

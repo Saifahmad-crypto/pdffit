@@ -404,6 +404,8 @@ function setupCommandPalette(): void {
     { label: 'Edit PDF', href: './tools.html#edit' },
     { label: 'Compare PDFs', href: './tools.html#comparepdfs' },
     { label: 'Text / Markdown to PDF', href: './tools.html#text2pdf' },
+    { label: 'Metadata Viewer & Cleaner', href: './tools.html#meta' },
+    { label: 'Flatten PDF', href: './tools.html#flatten' },
     { label: 'Toggle Light / Dark Theme', action: () => document.getElementById('theme-toggle')?.click() },
   ];
 

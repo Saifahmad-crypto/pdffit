@@ -421,6 +421,15 @@ const en: Dict = {
   'tools.text2pdf.title': 'Text / Markdown to PDF',
   'tools.text2pdf.desc': 'Paste text or Markdown (or upload a .txt / .md file) and export a clean PDF.',
   'tools.text2pdf.btn': 'Create PDF',
+  'tools.tab.meta': 'Metadata',
+  'tools.tab.flatten': 'Flatten',
+  'tools.meta.title': 'Metadata Viewer & Cleaner',
+  'tools.meta.desc': 'Inspect, edit, or strip hidden PDF metadata like Author, Title, and Creator.',
+  'tools.meta.save': 'Save metadata',
+  'tools.meta.strip': 'Strip all metadata',
+  'tools.flatten.title': 'Flatten PDF',
+  'tools.flatten.desc': 'Lock interactive form fields and annotations so your PDF cannot be edited.',
+  'tools.flatten.btn': 'Flatten PDF',
 };
 
 export default en;
