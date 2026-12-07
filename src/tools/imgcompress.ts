@@ -67,6 +67,7 @@ const imgcStampEnable = document.getElementById('imgc-stamp-enable') as HTMLInpu
 const imgcStampFields = document.getElementById('imgc-stamp-fields');
 const imgcStampName = document.getElementById('imgc-stamp-name') as HTMLInputElement | null;
 const imgcStampDate = document.getElementById('imgc-stamp-date') as HTMLInputElement | null;
+const imgcCleanSign = document.getElementById('imgc-clean-sign') as HTMLInputElement | null;
 const joinPhotoInput = document.getElementById('join-photo') as HTMLInputElement | null;
 const joinSignInput = document.getElementById('join-sign') as HTMLInputElement | null;
 const joinKbInput = document.getElementById('join-kb') as HTMLInputElement | null;
@@ -118,12 +119,37 @@ function activeStamp(): StampOptions | null {
   return { name, date };
 }
 
+function applyCleanSignatureFilter(context: CanvasRenderingContext2D, width: number, height: number) {
+  const imageData = context.getImageData(0, 0, width, height);
+  const d = imageData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i];
+    const g = d[i + 1];
+    const b = d[i + 2];
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const sat = max > 0 ? (max - min) / max : 0;
+    if (lum > 168 && sat < 0.28) {
+      d[i] = 255;
+      d[i + 1] = 255;
+      d[i + 2] = 255;
+    } else if (lum < 145) {
+      d[i] = Math.max(0, Math.round(r * 0.72));
+      d[i + 1] = Math.max(0, Math.round(g * 0.72));
+      d[i + 2] = Math.max(0, Math.round(b * 0.72));
+    }
+  }
+  context.putImageData(imageData, 0, 0);
+}
+
 function drawBitmapWithOptionalStamp(
   context: CanvasRenderingContext2D,
   bitmap: ImageBitmap,
   width: number,
   height: number,
   stamp: StampOptions | null,
+  cleanSign = false,
 ) {
   if (!stamp) {
     const fitScale = Math.min(width / bitmap.width, height / bitmap.height);
@@ -132,6 +158,7 @@ function drawBitmapWithOptionalStamp(
     const drawX = Math.round((width - drawW) / 2);
     const drawY = Math.round((height - drawH) / 2);
     context.drawImage(bitmap, drawX, drawY, drawW, drawH);
+    if (cleanSign) applyCleanSignatureFilter(context, width, height);
     return;
   }
   const lines = [stamp.name, stamp.date].filter(Boolean);
@@ -143,6 +170,7 @@ function drawBitmapWithOptionalStamp(
   const drawX = Math.round((width - drawW) / 2);
   const drawY = Math.round((photoH - drawH) / 2);
   context.drawImage(bitmap, drawX, drawY, drawW, drawH);
+  if (cleanSign) applyCleanSignatureFilter(context, width, photoH);
 
   context.fillStyle = '#ffffff';
   context.fillRect(0, photoH, width, stripH);
@@ -175,6 +203,7 @@ async function compressImage(
   onProgress: (progress: number) => void,
   targetDimensions?: { width: number; height: number } | null,
   stamp?: StampOptions | null,
+  cleanSign = false,
 ): Promise<ImageCompressResult> {
   if (targetDimensions) {
     const { width, height } = targetDimensions;
@@ -187,7 +216,7 @@ async function compressImage(
     context.fillRect(0, 0, width, height);
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-    drawBitmapWithOptionalStamp(context, bitmap, width, height, stamp ?? null);
+    drawBitmapWithOptionalStamp(context, bitmap, width, height, stamp ?? null, cleanSign);
 
     let low = 0.12;
     let high = 0.95;
@@ -238,7 +267,7 @@ async function compressImage(
     }
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-    drawBitmapWithOptionalStamp(context, bitmap, width, height, stamp ?? null);
+    drawBitmapWithOptionalStamp(context, bitmap, width, height, stamp ?? null, cleanSign);
 
     let low = 0.35;
     let high = 0.92;
@@ -482,6 +511,7 @@ async function runImageCompression() {
           ? { width: activeExamPreset.width, height: activeExamPreset.height }
           : resolveTargetDimensions(bitmap),
         activeStamp(),
+        Boolean(imgcCleanSign?.checked),
       );
       bitmap.close();
       item.resultBlob = result.blob;

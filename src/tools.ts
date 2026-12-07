@@ -24,6 +24,10 @@ import { setupTextToPdf } from './tools/text2pdf';
 import { setupMetadata } from './tools/metadata';
 import { setupFlatten } from './tools/flatten';
 import { setupRepair } from './tools/repair';
+import { setupIdCard } from './tools/idcard';
+import { setupPhotoSheet } from './tools/photosheet';
+import { setupQrCode } from './tools/qrcode';
+import { setupInspector } from './tools/inspector';
 
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => event.preventDefault());
@@ -54,7 +58,11 @@ type Tool =
   | 'text2pdf'
   | 'meta'
   | 'flatten'
-  | 'repair';
+  | 'repair'
+  | 'idcard'
+  | 'photosheet'
+  | 'qr'
+  | 'inspect';
 const TOOL_IDS: Tool[] = [
   'compress',
   'merge',
@@ -81,6 +89,10 @@ const TOOL_IDS: Tool[] = [
   'meta',
   'flatten',
   'repair',
+  'idcard',
+  'photosheet',
+  'qr',
+  'inspect',
 ];
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tab'));
 const panels: Record<Tool, HTMLElement> = {
@@ -109,6 +121,10 @@ const panels: Record<Tool, HTMLElement> = {
   meta: $('tool-meta'),
   flatten: $('tool-flatten'),
   repair: $('tool-repair'),
+  idcard: $('tool-idcard'),
+  photosheet: $('tool-photosheet'),
+  qr: $('tool-qr'),
+  inspect: $('tool-inspect'),
 };
 
 function selectTool(tool: Tool, updateHash = true) {
@@ -219,6 +235,10 @@ setupTextToPdf();
 setupMetadata();
 setupFlatten();
 setupRepair();
+setupIdCard();
+setupPhotoSheet();
+setupQrCode();
+setupInspector();
 
 // ---------------------------------------------------------------------------
 // Paste from the clipboard into the active tool

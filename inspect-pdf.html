@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Check PDF word count, reading time, page dimensions (A4/Letter), fonts, and whether a PDF is scanned or searchable locally." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/inspect-pdf" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="PDF Inspector — Word Count, Page Size &amp; Fonts | PDFFit" />
+    <meta property="og:description" content="Check PDF word count, reading time, page dimensions (A4/Letter), fonts, and whether a PDF is scanned or searchable locally." />
+    <meta property="og:url" content="https://pdffit.vercel.app/inspect-pdf" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>PDF Inspector — Word Count, Page Size &amp; Fonts | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+
+      <main>
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Local PDF analyzer</span></p>
+          <h1 class="page-title">Inspect PDF word count, page size &amp; fonts.</h1>
+          <p class="tools-lede">Quickly check page count, A4 vs Letter dimensions, word count, reading time, fonts, and whether your PDF is scanned or searchable.</p>
+          <iframe class="compress-embed" src="./tools.html#inspect" title="PDF Inspector | PDFFit" loading="eager"></iframe>
+          <div class="page-actions" style="margin-top: 20px;">
+            <a class="btn ghost" href="./tools.html#inspect">Open in full workspace</a>
+            <a class="btn ghost" href="./">Back to PDFFit Home</a>
+          </div>
+          <div class="prose" style="margin-top: 32px;">
+            <h2>Practical tips</h2>
+            <ol class="steps">
+              <li><strong>Verify before printing or submitting</strong> <span>Check whether mixed pages are A4 or Letter before sending to a printer or portal.</span></li>
+              <li><strong>Spot image-only PDFs</strong> <span>If word count is near zero, your PDF is a scan — run it through OCR to make it searchable.</span></li>
+            </ol>
+          </div>
+        </section>
+      </main>
+
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>

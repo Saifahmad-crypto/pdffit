@@ -51,7 +51,7 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check((await page.locator('.tool-panel').count()) === 25, 'twenty-five tool panels render');
+  check((await page.locator('.tool-panel').count()) === 29, 'twenty-nine tool panels render');
 
   // 1. Merge PDFs
   await page.setInputFiles('#merge-input', [
@@ -279,6 +279,36 @@ try {
   await page.locator('#repair-btn').click();
   await page.locator('#repair-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#repair-download').isVisible(), 'repair PDF rebuilt file');
+
+  // 16. ID Card Front + Back to A4
+  await page.locator('#tab-idcard').click();
+  await page.setInputFiles('#idcard-front', path.join(fixtures, 'noise.png'));
+  await page.setInputFiles('#idcard-back', path.join(fixtures, 'noise.png'));
+  await page.locator('#idcard-btn').click();
+  await page.locator('#idcard-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#idcard-download').isVisible(), 'ID card PDF created A4 sheet');
+
+  // 17. Passport Photo Print Sheet
+  await page.locator('#tab-photosheet').click();
+  await page.setInputFiles('#photosheet-input', path.join(fixtures, 'noise.png'));
+  await page.locator('#photosheet-btn').click();
+  await page.locator('#photosheet-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#photosheet-download-pdf').isVisible(), 'passport photo sheet generated PDF & JPG');
+
+  // 18. QR Code Stamp
+  await page.locator('#tab-qr').click();
+  await page.setInputFiles('#qr-input', path.join(fixtures, 'small-text.pdf'));
+  await page.fill('#qr-content', 'https://pdffit.vercel.app');
+  await page.locator('#qr-btn').click();
+  await page.locator('#qr-result:not(.hidden)').waitFor({ timeout: 20000 });
+  check(await page.locator('#qr-download').isVisible(), 'QR code stamped onto PDF');
+
+  // 19. PDF Inspector
+  await page.locator('#tab-inspect').click();
+  await page.setInputFiles('#inspect-input', path.join(fixtures, 'small-text.pdf'));
+  await page.locator('#inspect-btn').click();
+  await page.locator('#inspect-results:not(.hidden)').waitFor({ timeout: 20000 });
+  check((await page.locator('#inspect-grid .faq-item').count()) >= 5, 'PDF inspector reported document metrics');
 
   await page.locator('#tab-compress').click();
   check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');

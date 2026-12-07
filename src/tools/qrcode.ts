@@ -1,0 +1,81 @@
+import QRCode from 'qrcode';
+import {
+  $,
+  attachToolChain,
+  baseName,
+  downloadBlob,
+  formatBytes,
+  hideToolError,
+  loadPdf,
+  pdfBlob,
+  resetToolResult,
+  setStatus,
+  setupSinglePdf,
+  showToolError,
+} from './shared';
+
+export function setupQrCode() {
+  const state = setupSinglePdf('qr');
+  const contentInput = $<HTMLInputElement>('qr-content');
+  const posSelect = $<HTMLSelectElement>('qr-position');
+  const sizeInput = $<HTMLInputElement>('qr-size');
+  const pageInput = $<HTMLInputElement>('qr-page');
+  let output: Uint8Array | null = null;
+
+  $('qr-btn').addEventListener('click', () => {
+    void (async () => {
+      if (!state.bytes) return;
+      const text = contentInput.value.trim();
+      if (!text) {
+        showToolError('qr-error', 'Enter a URL or text to encode in the QR code.');
+        return;
+      }
+      hideToolError('qr-error');
+      resetToolResult('qr');
+      setStatus('qr-status', 'Generating QR stamp…');
+      try {
+        const dataUrl = await QRCode.toDataURL(text, {
+          width: 320,
+          margin: 1,
+          color: { dark: '#111827', light: '#ffffff' },
+        });
+        const pngBytes = new Uint8Array(await (await fetch(dataUrl)).arrayBuffer());
+        const doc = await loadPdf(state.bytes);
+        const qrImg = await doc.embedPng(pngBytes);
+        const pages = doc.getPages();
+        const sizePt = Math.max(40, Math.min(240, Number(sizeInput.value) || 80));
+        const margin = 24;
+        const targetPage = Math.max(0, Number(pageInput.value) || 0);
+        const targets = targetPage === 0 ? pages : pages[targetPage - 1] ? [pages[targetPage - 1]] : [pages[0]];
+
+        for (const page of targets) {
+          const { width, height } = page.getSize();
+          const pos = posSelect.value;
+          const x = pos.includes('right') ? width - sizePt - margin : margin;
+          const y = pos.includes('top') ? height - sizePt - margin : margin;
+          page.drawImage(qrImg, { x, y, width: sizePt, height: sizePt });
+        }
+
+        output = new Uint8Array(await doc.save());
+        $('qr-result-info').textContent = `Stamped QR on ${targets.length} page${targets.length === 1 ? '' : 's'} · ${formatBytes(output.length)}`;
+        $('qr-result').classList.remove('hidden');
+        attachToolChain(
+          $('qr-result'),
+          [
+            { id: 'compress', label: 'Compress PDF' },
+            { id: 'flatten', label: 'Flatten' },
+          ],
+          () => (output ? { bytes: output, name: `${baseName(state.file?.name ?? 'document')}-qr.pdf` } : null),
+        );
+      } catch {
+        showToolError('qr-error', 'Could not stamp QR code on this PDF.');
+      } finally {
+        setStatus('qr-status', '');
+      }
+    })();
+  });
+
+  $('qr-download').addEventListener('click', () => {
+    if (output) downloadBlob(pdfBlob(output), `${baseName(state.file?.name ?? 'document')}-qr.pdf`);
+  });
+}

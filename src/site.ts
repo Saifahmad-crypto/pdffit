@@ -407,6 +407,10 @@ function setupCommandPalette(): void {
     { label: 'Metadata Viewer & Cleaner', href: './tools.html#meta' },
     { label: 'Flatten PDF', href: './tools.html#flatten' },
     { label: 'Repair PDF', href: './tools.html#repair' },
+    { label: 'ID Card Front & Back to A4', href: './tools.html#idcard' },
+    { label: 'Passport Photo Print Sheet', href: './tools.html#photosheet' },
+    { label: 'QR Code Stamp', href: './tools.html#qr' },
+    { label: 'PDF Inspector (Words, Size, Fonts)', href: './tools.html#inspect' },
     { label: 'Exam Presets (SSC, UPSC, NEET, PAN)', href: './exam-presets' },
     { label: 'Toggle Light / Dark Theme', action: () => document.getElementById('theme-toggle')?.click() },
   ];

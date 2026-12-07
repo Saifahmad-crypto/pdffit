@@ -95,6 +95,10 @@
             <button class="tool-tab" id="tab-meta" type="button" role="tab" aria-selected="false" aria-controls="tool-meta" data-tool="meta" data-cat="security" data-i18n="tools.tab.meta">Metadata</button>
             <button class="tool-tab" id="tab-flatten" type="button" role="tab" aria-selected="false" aria-controls="tool-flatten" data-tool="flatten" data-cat="security" data-i18n="tools.tab.flatten">Flatten</button>
             <button class="tool-tab" id="tab-repair" type="button" role="tab" aria-selected="false" aria-controls="tool-repair" data-tool="repair" data-cat="organize">Repair</button>
+            <button class="tool-tab" id="tab-idcard" type="button" role="tab" aria-selected="false" aria-controls="tool-idcard" data-tool="idcard" data-cat="convert">ID Card</button>
+            <button class="tool-tab" id="tab-photosheet" type="button" role="tab" aria-selected="false" aria-controls="tool-photosheet" data-tool="photosheet" data-cat="optimize">Photo Sheet</button>
+            <button class="tool-tab" id="tab-qr" type="button" role="tab" aria-selected="false" aria-controls="tool-qr" data-tool="qr" data-cat="edit">QR Stamp</button>
+            <button class="tool-tab" id="tab-inspect" type="button" role="tab" aria-selected="false" aria-controls="tool-inspect" data-tool="inspect" data-cat="organize">Inspector</button>
           </div>
 
           <div class="tool-panel hidden" id="tool-compress" role="tabpanel" aria-labelledby="tab-compress">
@@ -377,6 +381,10 @@
               </div>
               <div class="imgc-target">
                 <label class="tool-check">
+                  <input id="imgc-clean-sign" type="checkbox" />
+                  <span>Clean signature background (pure white BG + crisp ink)</span>
+                </label>
+                <label class="tool-check" style="margin-top: 6px;">
                   <input id="imgc-stamp-enable" type="checkbox" />
                   <span>Add Name &amp; Date strip below photo (SSC / Exam)</span>
                 </label>
@@ -1337,6 +1345,172 @@
               <div class="tool-result hidden" id="repair-result">
                 <span id="repair-result-info"></span>
                 <button class="btn ghost small" id="repair-download" type="button" data-i18n="btn.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-idcard" role="tabpanel" aria-labelledby="tab-idcard">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>ID Card Front &amp; Back to A4</h2>
+                <p>Combine Aadhaar, PAN, or Voter ID front and back photos at exact 85.6×54 mm card size.</p>
+              </div>
+              <div class="option-grid">
+                <label class="tool-field">
+                  <span>Front image</span>
+                  <input class="tool-input" id="idcard-front" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
+                </label>
+                <label class="tool-field">
+                  <span>Back image</span>
+                  <input class="tool-input" id="idcard-back" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
+                </label>
+                <label class="tool-field">
+                  <span>Layout</span>
+                  <select class="tool-input" id="idcard-layout">
+                    <option value="side">Side by side (A4)</option>
+                    <option value="stack">Top &amp; bottom (A4)</option>
+                  </select>
+                </label>
+              </div>
+              <label class="toggle-row compact" style="margin-top: 12px;">
+                <input id="idcard-gray" type="checkbox" />
+                <span>Convert to crisp grayscale (print-friendly)</span>
+              </label>
+              <div class="tool-actions">
+                <button class="btn primary" id="idcard-btn" type="button" disabled>Create ID Card PDF</button>
+                <span class="tool-status" id="idcard-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="idcard-error" role="alert"></div>
+              <div class="tool-result hidden" id="idcard-result">
+                <span id="idcard-result-info"></span>
+                <button class="btn ghost small" id="idcard-download" type="button" data-i18n="btn.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-photosheet" role="tabpanel" aria-labelledby="tab-photosheet">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>Passport Photo Print Sheet</h2>
+                <p>Tile one passport photo onto a 300 DPI 4×6 or A4 sheet with cut lines.</p>
+              </div>
+              <div class="option-grid">
+                <label class="tool-field">
+                  <span>Passport photo</span>
+                  <input class="tool-input" id="photosheet-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
+                </label>
+                <label class="tool-field">
+                  <span>Sheet layout</span>
+                  <select class="tool-input" id="photosheet-layout">
+                    <option value="4x6-8">4×6 inch (8 copies)</option>
+                    <option value="a4-12">A4 sheet (12 copies)</option>
+                    <option value="a4-24">A4 sheet (24 copies)</option>
+                  </select>
+                </label>
+              </div>
+              <label class="toggle-row compact" style="margin-top: 12px;">
+                <input id="photosheet-cutlines" type="checkbox" checked />
+                <span>Draw light cut lines around photos</span>
+              </label>
+              <div class="tool-actions">
+                <button class="btn primary" id="photosheet-btn" type="button" disabled>Generate Sheet</button>
+                <span class="tool-status" id="photosheet-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="photosheet-error" role="alert"></div>
+              <div class="tool-result hidden" id="photosheet-result">
+                <span id="photosheet-result-info"></span>
+                <button class="btn ghost small" id="photosheet-download-pdf" type="button">Download PDF</button>
+                <button class="btn ghost small" id="photosheet-download-jpg" type="button">Download JPG</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-qr" role="tabpanel" aria-labelledby="tab-qr">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>QR Code Stamp</h2>
+                <p>Generate a QR code locally and place it onto your PDF pages.</p>
+              </div>
+              <div class="tool-drop" id="qr-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="qr-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="qr-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="qr-file-name"></span>
+                <span class="merge-size" id="qr-file-pages"></span>
+                <button class="icon-btn" id="qr-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="option-grid" style="margin-top: 12px;">
+                <label class="tool-field">
+                  <span>URL or text</span>
+                  <input class="tool-input" id="qr-content" type="text" placeholder="https://..." value="https://pdffit.vercel.app" />
+                </label>
+                <label class="tool-field">
+                  <span>Corner</span>
+                  <select class="tool-input" id="qr-position">
+                    <option value="top-right">Top right</option>
+                    <option value="bottom-right">Bottom right</option>
+                    <option value="top-left">Top left</option>
+                    <option value="bottom-left">Bottom left</option>
+                  </select>
+                </label>
+                <label class="tool-field">
+                  <span>Size (pt)</span>
+                  <input class="tool-input" id="qr-size" type="number" min="40" max="240" value="72" />
+                </label>
+                <label class="tool-field">
+                  <span>Page (0 = all)</span>
+                  <input class="tool-input" id="qr-page" type="number" min="0" value="1" />
+                </label>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="qr-btn" type="button" disabled>Stamp QR Code</button>
+                <span class="tool-status" id="qr-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="qr-error" role="alert"></div>
+              <div class="tool-result hidden" id="qr-result">
+                <span id="qr-result-info"></span>
+                <button class="btn ghost small" id="qr-download" type="button" data-i18n="btn.download">Download PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-inspect" role="tabpanel" aria-labelledby="tab-inspect">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>PDF Inspector</h2>
+                <p>Check word count, reading time, A4/Letter dimensions, fonts, and scan status.</p>
+              </div>
+              <div class="tool-drop" id="inspect-drop" tabindex="0" role="button" aria-label="Add a PDF">
+                <input id="inspect-input" type="file" accept="application/pdf,.pdf" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span data-i18n-html="tools.drop.pdf">Drop a PDF here or <span class="link">browse files</span></span>
+              </div>
+              <div class="split-file hidden" id="inspect-file">
+                <span class="file-icon tiny" aria-hidden="true">PDF</span>
+                <span class="merge-name" id="inspect-file-name"></span>
+                <span class="merge-size" id="inspect-file-pages"></span>
+                <button class="icon-btn" id="inspect-clear" type="button" aria-label="Remove file">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="inspect-btn" type="button" disabled>Inspect PDF</button>
+                <span class="tool-status" id="inspect-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="inspect-error" role="alert"></div>
+              <div class="hidden" id="inspect-results" style="margin-top: 16px;">
+                <div class="option-grid" id="inspect-grid"></div>
               </div>
             </div>
           </div>

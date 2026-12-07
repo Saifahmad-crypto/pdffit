@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Create a printable 4×6 or A4 passport photo sheet (8, 12, or 24 copies) with cut lines locally in your browser. Zero uploads." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/passport-photo-sheet" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Passport Photo Sheet Maker (4×6 &amp; A4 Grid) | PDFFit" />
+    <meta property="og:description" content="Create a printable 4×6 or A4 passport photo sheet (8, 12, or 24 copies) with cut lines locally in your browser. Zero uploads." />
+    <meta property="og:url" content="https://pdffit.vercel.app/passport-photo-sheet" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>Passport Photo Sheet Maker (4×6 &amp; A4 Grid) | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+
+      <main>
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>300 DPI printable photo sheet</span></p>
+          <h1 class="page-title">Make a printable passport photo sheet.</h1>
+          <p class="tools-lede">Turn one passport photo into an 8-photo 4×6 sheet or 12/24-photo A4 sheet at 300 DPI with optional cut lines.</p>
+          <iframe class="compress-embed" src="./tools.html#photosheet" title="Passport Photo Sheet Maker | PDFFit" loading="eager"></iframe>
+          <div class="page-actions" style="margin-top: 20px;">
+            <a class="btn ghost" href="./tools.html#photosheet">Open in full workspace</a>
+            <a class="btn ghost" href="./">Back to PDFFit Home</a>
+          </div>
+          <div class="prose" style="margin-top: 32px;">
+            <h2>Practical tips</h2>
+            <ol class="steps">
+              <li><strong>4×6 in for photo labs</strong> <span>Pick 4×6 (8 copies) to print cheaply at any local photo studio or inkjet photo printer.</span></li>
+              <li><strong>Export as PDF or JPG</strong> <span>Download the 300 DPI JPG for photo kiosks or the PDF for regular A4 printing.</span></li>
+            </ol>
+          </div>
+        </section>
+      </main>
+
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>
