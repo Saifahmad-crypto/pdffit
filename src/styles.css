@@ -49,10 +49,10 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0a0a0a;
-  --surface: #111111;
-  --surface-soft: #1a1a1a;
-  --surface-raised: #161616;
+  --bg: #0a0a0c;
+  --surface: #121215;
+  --surface-soft: #1a1a1e;
+  --surface-raised: #18181c;
   --text: #ededed;
   --muted: #a1a1a1;
   --faint: #7d7d7d;
@@ -684,6 +684,41 @@ button:disabled {
   margin: 0;
   color: var(--faint);
   font-size: 13px;
+}
+
+.dropzone::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px dashed transparent;
+  border-radius: 13px;
+  pointer-events: none;
+  transition: border-color 0.2s ease;
+}
+
+.dropzone:hover::after,
+.dropzone.dragging::after {
+  border-color: var(--primary-ring);
+}
+
+.dropzone-formats {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.dropzone-formats span {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
 }
 
 .link {
@@ -2104,7 +2139,7 @@ button:disabled {
 }
 
 .tool-tab {
-  padding: 7px 14px;
+  padding: 6px 12px;
   border: 1px solid transparent;
   border-radius: 7px;
   background: transparent;
@@ -2113,18 +2148,22 @@ button:disabled {
   font-weight: 500;
   transition:
     color 0.15s ease,
-    background 0.15s ease;
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .tool-tab:hover {
   color: var(--text);
+  background: var(--surface);
 }
 
 .tool-tab.active {
   border-color: var(--primary-ring);
   background: var(--surface);
   color: var(--text);
-  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--primary), var(--shadow-sm);
 }
 
 .subtool-bar {
@@ -3706,23 +3745,44 @@ button:disabled {
 .features {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
+  gap: 20px;
   max-width: 1080px;
   margin: 0 auto;
-  padding: 48px 24px 72px;
+  padding: 40px 24px 72px;
   border-top: 1px solid var(--border);
+}
+
+.feature {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  transition: border-color 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.feature:hover {
+  border-color: var(--primary-ring);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
 }
 
 .feature-icon {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   margin-bottom: 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
+  border: 1px solid var(--primary-ring);
+  border-radius: 9px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+[data-theme="dark"] .dropzone,
+[data-theme="dark"] .proof-card,
+[data-theme="dark"] .feature,
+[data-theme="dark"] .tool-grid .tool-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), var(--shadow-sm);
 }
 
 .feature-icon svg {
