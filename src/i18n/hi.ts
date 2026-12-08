@@ -22,7 +22,7 @@ const hi: Dict = {
   'theme.toLight': 'लाइट मोड चालू करें',
 
   'hero.eyebrow': 'मुफ़्त PDF और इमेज टूल्स',
-  'hero.title': 'कोई भी PDF या इमेज <span class="accent">फ़िट</span> करो।',
+  'hero.title': 'कोई भी फ़ाइल <span class="accent">फ़िट</span> करो।',
   'hero.lede':
     'सटीक KB लिमिट पाओ, मर्ज, एडिट, OCR करो, या परीक्षा की फ़ोटो और साइन तैयार करो — 70+ टूल्स सीधे आपके ब्राउज़र में।',
   'drop.aria': 'PDF फ़ाइल अपलोड करें',

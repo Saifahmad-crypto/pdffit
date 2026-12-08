@@ -23,7 +23,7 @@ const en: Dict = {
   'theme.toLight': 'Switch to light mode',
 
   'hero.eyebrow': 'FREE PDF & IMAGE TOOLS',
-  'hero.title': 'Make any PDF or image <span class="accent">fit.</span>',
+  'hero.title': 'Make any file <span class="accent">fit.</span>',
   'hero.lede':
     'Hit exact KB limits, merge, edit, OCR, or prep exam photos & signatures — 70+ tools running 100% in your browser.',
   'drop.aria': 'Upload a PDF file',
