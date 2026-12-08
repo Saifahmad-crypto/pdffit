@@ -6,6 +6,7 @@ import {
   getPdfjs,
   hideToolError,
   resetToolResult,
+  runBusy,
   setStatus,
   setupSinglePdf,
   showToolError,
@@ -70,7 +71,7 @@ export function setupExtractImages() {
   let zipBlob: Blob | null = null;
 
   $('extractimg-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('extractimg-btn', async () => {
       if (!state.bytes) return;
       hideToolError('extractimg-error');
       resetToolResult('extractimg');
@@ -141,7 +142,7 @@ export function setupExtractImages() {
       } finally {
         setStatus('extractimg-status', '');
       }
-    })();
+    });
   });
 
   $('extractimg-download').addEventListener('click', () => {

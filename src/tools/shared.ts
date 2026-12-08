@@ -307,3 +307,13 @@ export function attachToolChain(
   }
   resultEl.append(bar);
 }
+
+export async function runBusy(btnId: string, task: () => Promise<void>): Promise<void> {
+  const btn = document.getElementById(btnId) as HTMLButtonElement | null;
+  if (btn) btn.disabled = true;
+  try {
+    await task();
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}

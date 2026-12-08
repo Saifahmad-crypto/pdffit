@@ -9,6 +9,7 @@ import {
   hideToolError,
   pdfBlob,
   resetToolResult,
+  runBusy,
   setStatus,
   setupSinglePdf,
   showToolError,
@@ -20,7 +21,7 @@ export function setupGrayscale() {
   let output: Uint8Array | null = null;
 
   $('grayscale-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('grayscale-btn', async () => {
       if (!state.bytes) return;
       hideToolError('grayscale-error');
       resetToolResult('grayscale');
@@ -85,7 +86,7 @@ export function setupGrayscale() {
       } finally {
         setStatus('grayscale-status', '');
       }
-    })();
+    });
   });
 
   $('grayscale-download').addEventListener('click', () => {

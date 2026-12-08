@@ -9,6 +9,7 @@ import {
   hideToolError,
   pdfBlob,
   resetToolResult,
+  runBusy,
   setStatus,
   setupSinglePdf,
   showToolError,
@@ -20,7 +21,7 @@ export function setupSepiaPdf() {
   let output: Uint8Array | null = null;
 
   $('sepiapdf-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('sepiapdf-btn', async () => {
       if (!state.bytes) return;
       hideToolError('sepiapdf-error');
       resetToolResult('sepiapdf');
@@ -95,7 +96,7 @@ export function setupSepiaPdf() {
       } finally {
         setStatus('sepiapdf-status', '');
       }
-    })();
+    });
   });
 
   $('sepiapdf-download').addEventListener('click', () => {

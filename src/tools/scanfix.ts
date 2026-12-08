@@ -9,6 +9,7 @@ import {
   hideToolError,
   pdfBlob,
   resetToolResult,
+  runBusy,
   setStatus,
   setupSinglePdf,
   showToolError,
@@ -20,7 +21,7 @@ export function setupScanFix() {
   let output: Uint8Array | null = null;
 
   $('scanfix-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('scanfix-btn', async () => {
       if (!state.bytes) return;
       hideToolError('scanfix-error');
       resetToolResult('scanfix');
@@ -111,7 +112,7 @@ export function setupScanFix() {
       } finally {
         setStatus('scanfix-status', '');
       }
-    })();
+    });
   });
 
   $('scanfix-download').addEventListener('click', () => {

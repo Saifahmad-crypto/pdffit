@@ -9,6 +9,7 @@ import {
   hideToolError,
   pdfBlob,
   resetToolResult,
+  runBusy,
   setStatus,
   setupSinglePdf,
   showToolError,
@@ -20,7 +21,7 @@ export function setupMirror() {
   let output: Uint8Array | null = null;
 
   $('mirror-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('mirror-btn', async () => {
       if (!state.bytes) return;
       hideToolError('mirror-error');
       resetToolResult('mirror');
@@ -87,7 +88,7 @@ export function setupMirror() {
       } finally {
         setStatus('mirror-status', '');
       }
-    })();
+    });
   });
 
   $('mirror-download').addEventListener('click', () => {

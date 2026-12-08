@@ -1,4 +1,4 @@
-import { $, baseName, downloadBlob, formatBytes, hideToolError, setStatus, showToolError } from './shared';
+import { $, baseName, downloadBlob, formatBytes, hideToolError, runBusy, setStatus, showToolError } from './shared';
 
 async function convertImageFile(file: File, format: 'jpeg' | 'png' | 'webp'): Promise<{ name: string; blob: Blob }> {
   const url = URL.createObjectURL(file);
@@ -70,7 +70,7 @@ export function setupImgConvert() {
   input.addEventListener('change', () => setFiles(input.files));
 
   btn.addEventListener('click', () => {
-    void (async () => {
+    void runBusy('imgconvert-btn', async () => {
       if (files.length === 0) return;
       hideToolError('imgconvert-error');
       resultEl.classList.add('hidden');
@@ -99,7 +99,7 @@ export function setupImgConvert() {
       } finally {
         setStatus('imgconvert-status', '');
       }
-    })();
+    });
   });
 
   downloadBtn.addEventListener('click', () => {

@@ -10,6 +10,7 @@ import {
   loadPdf,
   pdfBlob,
   resetToolResult,
+  runBusy,
   setStatus,
   setupSinglePdf,
   showToolError,
@@ -171,7 +172,7 @@ export function setupRedact() {
   });
 
   $('redact-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('redact-btn', async () => {
       if (!state.bytes) return;
       const totalBoxes = Array.from(boxesByPage.values()).reduce((acc, b) => acc + b.length, 0);
       if (totalBoxes === 0) {
@@ -236,7 +237,7 @@ export function setupRedact() {
       } finally {
         setStatus('redact-status', '');
       }
-    })();
+    });
   });
 
   $('redact-download').addEventListener('click', () => {
