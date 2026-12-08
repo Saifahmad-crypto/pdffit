@@ -20,15 +20,12 @@
             document.documentElement.lang = lang;
             document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
           }
-          if (window.self !== window.top || new URLSearchParams(location.search).has('embed')) {
-            document.documentElement.dataset.embed = '1';
-          }
         } catch (error) {
           document.documentElement.dataset.theme = 'light';
         }
       })();
     </script>
-    <title>All PDF &amp; Image Tools - Free, Private, In Your Browser | PDFFit</title>
+    <title>All PDF &amp; Image Tools — Free, Private, In Your Browser | PDFFit</title>
     <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
     <link rel="shortcut icon" href="./favicon.ico?v=3" />
@@ -36,7 +33,7 @@
     <meta name="apple-mobile-web-app-title" content="PDFFit" />
     <link rel="manifest" href="./site.webmanifest" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="All PDF &amp; Image Tools - Free, Private, In Your Browser | PDFFit" />
+    <meta property="og:title" content="All PDF &amp; Image Tools — Free, Private, In Your Browser | PDFFit" />
     <meta property="og:description" content="Free PDF & image tools that run entirely in your browser. Compress, merge, split, convert, edit, and protect your files — 100% private, no uploads, no accounts." />
     <meta property="og:url" content="https://pdffit.vercel.app/tools" />
     <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
@@ -44,45 +41,245 @@
   </head>
   <body data-page="tools">
     <div class="site">
-            <!-- include:header -->
+      <!-- include:header -->
 
       <main id="main-content">
-        <section class="page tools-page">
-          <p class="eyebrow"><span class="dot"></span> <span data-i18n="tools.eyebrow">Browser-side PDF compression</span></p>
-          <h1 class="page-title" data-i18n="tools.heading">All PDF &amp; image tools</h1>
+        <section class="page tools-dir-page">
+          <div class="tools-dir-hero">
+            <p class="eyebrow"><span class="dot"></span> <span>100% client-side · Zero uploads</span></p>
+            <h1 class="page-title">All PDF &amp; Image Tools</h1>
+            <p class="tools-lede">Pick any tool below to process files privately right inside your browser.</p>
 
-          <p class="lede" data-i18n="tools.lede">
-            All the PDF and image tools you need, running completely in your browser. No uploads, no accounts, no privacy concerns.
-          </p>
+            <div class="tools-filter-bar" style="margin-top: 16px;">
+              <div class="chips" id="dir-cat-filters" role="group" aria-label="Filter tools by category">
+                <button class="chip active" type="button" data-cat="all">All</button>
+                <button class="chip" type="button" data-cat="optimize">Optimize &amp; Images</button>
+                <button class="chip" type="button" data-cat="organize">Organize</button>
+                <button class="chip" type="button" data-cat="convert">Convert</button>
+                <button class="chip" type="button" data-cat="edit">Edit &amp; Sign</button>
+                <button class="chip" type="button" data-cat="security">Security</button>
+              </div>
+              <div class="tool-search-wrap">
+                <input class="tool-input tool-search" id="dir-search" type="search" placeholder="Search tools… (e.g. merge, crop, ocr)" aria-label="Search tools" />
+              </div>
+            </div>
+          </div>
 
-          <nav class="tools-nav" aria-label="Tool directory">
-            <ul>
-              <li><a href="./compress-pdf" data-i18n="tools.compress">Compress PDF</a></li>
-              <li><a href="./image-compressor" data-i18n="tools.imgcompress">Compress Images</a></li>
-              <li><a href="./merge-pdf" data-i18n="tools.merge">Merge PDFs</a></li>
-              <li><a href="./split-pdf" data-i18n="tools.split">Split PDF</a></li>
-              <li><a href="./protect-pdf" data-i18n="tools.protect">Protect PDF</a></li>
-              <li><a href="./unlock-pdf" data-i18n="tools.unlock">Unlock PDF</a></li>
-              <li><a href="./watermark-pdf" data-i18n="tools.watermark">Watermark PDF</a></li>
-              <li><a href="./sign-pdf" data-i18n="tools.sign">Sign PDF</a></li>
-              <li><a href="./metadata-cleaner" data-i18n="tools.meta">Metadata Cleaner</a></li>
-              <li><a href="./flatten-pdf" data-i18n="tools.flatten">Flatten PDF</a></li>
-              <li><a href="./repair-pdf" data-i18n="tools.repair">Repair PDF</a></li>
-              <li><a href="./redact-pdf" data-i18n="tools.redact">Redact PDF</a></li>
-              <li><a href="./compare-pdf" data-i18n="tools.compare">Compare PDFs</a></li>
-              <li><a href="./edit-pdf" data-i18n="tools.edit">Edit PDF</a></li>
-              <li><a href="./img2pdf" data-i18n="tools.img2pdf">Images to PDF</a></li>
-              <li><a href="./pdf2img" data-i18n="tools.pdf2img">PDF to Images</a></li>
-              <li><a href="./pdf2text" data-i18n="tools.pdf2txt">PDF to Text</a></li>
-              <li><a href="./ocr-pdf" data-i18n="tools.ocr">OCR PDF</a></li>
-              <li><a href="./pdf2long" data-i18n="tools.pdf2long">PDF to Long Image</a></li>
-              <li><a href="./text2pdf" data-i18n="tools.text2pdf">Text to PDF</a></li>
-              <li><a href="./id-card-pdf" data-i18n="tools.idcard">ID Card to A4 PDF</a></li>
-              <li><a href="./invoice-pdf" data-i18n="tools.invoice">Invoice Generator</a></li>
-            </ul>
-          </nav>
+          <div class="tools-dir-grid" id="dir-grid">
+            <a class="dir-card" href="./compress-pdf" data-cat="optimize">
+              <span class="dir-badge">Optimize</span>
+              <strong>Compress PDF</strong>
+              <span>Shrink PDF to exact KB or MB</span>
+            </a>
+            <a class="dir-card" href="./exam-presets" data-cat="optimize">
+              <span class="dir-badge">Exam</span>
+              <strong>Exam Presets</strong>
+              <span>SSC, UPSC, NEET, GATE exact sizes</span>
+            </a>
+            <a class="dir-card" href="./image-compressor" data-cat="optimize">
+              <span class="dir-badge">Images</span>
+              <strong>Image Compressor</strong>
+              <span>Shrink JPG, PNG, WebP to target KB</span>
+            </a>
+            <a class="dir-card" href="./image-editor" data-cat="optimize">
+              <span class="dir-badge">Images</span>
+              <strong>Image Editor &amp; Crop</strong>
+              <span>Crop, rotate, filters &amp; privacy blur</span>
+            </a>
+            <a class="dir-card" href="./passport-photo-sheet" data-cat="optimize">
+              <span class="dir-badge">Images</span>
+              <strong>Passport Photo Sheet</strong>
+              <span>300 DPI 4×6 &amp; A4 printable grid</span>
+            </a>
+            <a class="dir-card" href="./batch-image-converter" data-cat="optimize">
+              <span class="dir-badge">Images</span>
+              <strong>Batch Image Converter</strong>
+              <span>Convert JPG, PNG, WebP in bulk</span>
+            </a>
+            <a class="dir-card" href="./scan-enhancer-pdf" data-cat="optimize">
+              <span class="dir-badge">Optimize</span>
+              <strong>Scan Enhancer</strong>
+              <span>Whiten paper &amp; sharpen scanned text</span>
+            </a>
+            <a class="dir-card" href="./grayscale-pdf" data-cat="optimize">
+              <span class="dir-badge">Optimize</span>
+              <strong>Grayscale PDF</strong>
+              <span>Ink-saver black &amp; white PDF</span>
+            </a>
+            <a class="dir-card" href="./dark-mode-pdf" data-cat="optimize">
+              <span class="dir-badge">Optimize</span>
+              <strong>Dark &amp; Sepia Reader</strong>
+              <span>Comfortable night reading PDF</span>
+            </a>
+
+            <a class="dir-card" href="./merge-pdf" data-cat="organize">
+              <span class="dir-badge">Organize</span>
+              <strong>Merge PDFs</strong>
+              <span>Combine multiple PDFs in order</span>
+            </a>
+            <a class="dir-card" href="./split-pdf" data-cat="organize">
+              <span class="dir-badge">Organize</span>
+              <strong>Split PDF</strong>
+              <span>Split by page range or every N pages</span>
+            </a>
+            <a class="dir-card" href="./extract-pdf-pages" data-cat="organize">
+              <span class="dir-badge">Organize</span>
+              <strong>Extract Pages</strong>
+              <span>Pull specific pages into a new PDF</span>
+            </a>
+            <a class="dir-card" href="./page-manager" data-cat="organize">
+              <span class="dir-badge">Organize</span>
+              <strong>Page Manager</strong>
+              <span>Reorder, rotate &amp; delete visually</span>
+            </a>
+            <a class="dir-card" href="./rotate-pdf" data-cat="organize">
+              <span class="dir-badge">Organize</span>
+              <strong>Rotate &amp; Mirror PDF</strong>
+              <span>Fix orientation or reverse pages</span>
+            </a>
+            <a class="dir-card" href="./compare-pdf" data-cat="organize">
+              <span class="dir-badge">Organize</span>
+              <strong>Compare PDFs &amp; Diff</strong>
+              <span>Spot visual &amp; text differences</span>
+            </a>
+            <a class="dir-card" href="./repair-pdf" data-cat="organize">
+              <span class="dir-badge">Organize</span>
+              <strong>Repair &amp; Clean Blank</strong>
+              <span>Recover damaged PDFs or drop blanks</span>
+            </a>
+            <a class="dir-card" href="./inspect-pdf" data-cat="organize">
+              <span class="dir-badge">Organize</span>
+              <strong>Inspect &amp; ATS Resume</strong>
+              <span>Page metrics, links, word count, ATS</span>
+            </a>
+
+            <a class="dir-card" href="./image-to-pdf" data-cat="convert">
+              <span class="dir-badge">Convert</span>
+              <strong>Images to PDF</strong>
+              <span>Combine JPG/PNG photos into PDF</span>
+            </a>
+            <a class="dir-card" href="./pdf-to-image" data-cat="convert">
+              <span class="dir-badge">Convert</span>
+              <strong>PDF to Images</strong>
+              <span>Export pages as PNG, JPG, or long image</span>
+            </a>
+            <a class="dir-card" href="./ocr-pdf" data-cat="convert">
+              <span class="dir-badge">Convert</span>
+              <strong>OCR &amp; Searchable PDF</strong>
+              <span>Extract text or make scans searchable</span>
+            </a>
+            <a class="dir-card" href="./pdf-to-text" data-cat="convert">
+              <span class="dir-badge">Convert</span>
+              <strong>PDF to Text / MD / CSV</strong>
+              <span>Extract plain text, Markdown, JSON, CSV</span>
+            </a>
+            <a class="dir-card" href="./text-to-pdf" data-cat="convert">
+              <span class="dir-badge">Convert</span>
+              <strong>Text / HTML / CSV to PDF</strong>
+              <span>Turn notes, markup, or tables into PDF</span>
+            </a>
+            <a class="dir-card" href="./id-card-pdf" data-cat="convert">
+              <span class="dir-badge">Convert</span>
+              <strong>ID Card to A4 PDF</strong>
+              <span>Front &amp; back Aadhaar/PAN at exact size</span>
+            </a>
+            <a class="dir-card" href="./invoice-pdf" data-cat="convert">
+              <span class="dir-badge">Convert</span>
+              <strong>Invoice &amp; Certificate</strong>
+              <span>Generate A4 invoices or bulk certificates</span>
+            </a>
+
+            <a class="dir-card" href="./sign-pdf" data-cat="edit">
+              <span class="dir-badge">Edit</span>
+              <strong>Sign PDF</strong>
+              <span>Draw, type, or save signature locally</span>
+            </a>
+            <a class="dir-card" href="./edit-pdf" data-cat="edit">
+              <span class="dir-badge">Edit</span>
+              <strong>Edit, Highlight &amp; Forms</strong>
+              <span>Add text, whiteout, boxes &amp; fill forms</span>
+            </a>
+            <a class="dir-card" href="./watermark-pdf" data-cat="edit">
+              <span class="dir-badge">Edit</span>
+              <strong>Watermark, Stamp &amp; QR</strong>
+              <span>Tiled text, PNG logo, office stamps</span>
+            </a>
+            <a class="dir-card" href="./crop-pdf" data-cat="edit">
+              <span class="dir-badge">Edit</span>
+              <strong>Crop, Margins &amp; N-Up</strong>
+              <span>Trim margins, booklet &amp; crop marks</span>
+            </a>
+            <a class="dir-card" href="./header-footer-pdf" data-cat="edit">
+              <span class="dir-badge">Edit</span>
+              <strong>Headers, Bates &amp; TOC</strong>
+              <span>Page numbers, bookmarks, cover page</span>
+            </a>
+
+            <a class="dir-card" href="./protect-pdf" data-cat="security">
+              <span class="dir-badge">Security</span>
+              <strong>Protect / Lock PDF</strong>
+              <span>Encrypt PDFs with AES-256 password</span>
+            </a>
+            <a class="dir-card" href="./unlock-pdf" data-cat="security">
+              <span class="dir-badge">Security</span>
+              <strong>Unlock PDF</strong>
+              <span>Remove password with known key</span>
+            </a>
+            <a class="dir-card" href="./redact-pdf" data-cat="security">
+              <span class="dir-badge">Security</span>
+              <strong>Permanent Redact</strong>
+              <span>Black out sensitive info permanently</span>
+            </a>
+            <a class="dir-card" href="./metadata-cleaner" data-cat="security">
+              <span class="dir-badge">Security</span>
+              <strong>Metadata Cleaner</strong>
+              <span>Strip hidden author &amp; edit history</span>
+            </a>
+            <a class="dir-card" href="./flatten-pdf" data-cat="security">
+              <span class="dir-badge">Security</span>
+              <strong>Flatten PDF</strong>
+              <span>Bake form fields &amp; annotations in</span>
+            </a>
+          </div>
+
+          <p class="tools-empty hidden" id="dir-empty" style="margin-top: 16px;">No matching tools found.</p>
         </section>
       </main>
+
+      <!-- include:footer -->
     </div>
-</body>
+    <script type="module" src="/src/site.ts"></script>
+    <script>
+      (function () {
+        var grid = document.getElementById('dir-grid');
+        var search = document.getElementById('dir-search');
+        var empty = document.getElementById('dir-empty');
+        var chips = Array.from(document.querySelectorAll('#dir-cat-filters .chip'));
+        var cards = Array.from(grid ? grid.querySelectorAll('.dir-card') : []);
+        var cat = 'all';
+
+        function apply() {
+          var q = (search ? search.value : '').trim().toLowerCase();
+          var visible = 0;
+          cards.forEach(function (card) {
+            var matchCat = cat === 'all' || card.dataset.cat === cat;
+            var matchQuery = !q || card.textContent.toLowerCase().includes(q);
+            var show = matchCat && matchQuery;
+            card.classList.toggle('hidden', !show);
+            if (show) visible++;
+          });
+          if (empty) empty.classList.toggle('hidden', visible > 0);
+        }
+
+        chips.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            cat = btn.dataset.cat || 'all';
+            chips.forEach(function (c) { c.classList.toggle('active', c === btn); });
+            apply();
+          });
+        });
+        if (search) search.addEventListener('input', apply);
+      })();
+    </script>
+  </body>
 </html>
