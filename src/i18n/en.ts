@@ -27,8 +27,8 @@ const en: Dict = {
   'hero.lede':
     'Hit exact KB limits, merge, edit, OCR, or prep exam photos & signatures — 70+ tools running 100% in your browser.',
   'drop.aria': 'Upload a PDF file',
-  'drop.title': 'Drop a PDF here',
-  'drop.sub': 'or <span class="link">browse files</span> · up to 100 MB',
+  'drop.title': 'Drop a PDF or image here',
+  'drop.sub': 'or <span class="link">browse files</span> · PDF, JPG, PNG up to 100 MB',
   'points.aria': 'Highlights',
   'points.target': 'Target an exact size',
   'points.local': '100% local processing',

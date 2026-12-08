@@ -26,8 +26,8 @@ const hi: Dict = {
   'hero.lede':
     'सटीक KB लिमिट पाओ, मर्ज, एडिट, OCR करो, या परीक्षा की फ़ोटो और साइन तैयार करो — 70+ टूल्स सीधे आपके ब्राउज़र में।',
   'drop.aria': 'PDF फ़ाइल अपलोड करें',
-  'drop.title': 'PDF यहाँ छोड़ो',
-  'drop.sub': 'या <span class="link">फ़ाइलें चुनो</span> · 100 MB तक',
+  'drop.title': 'PDF या इमेज यहाँ छोड़ो',
+  'drop.sub': 'या <span class="link">फ़ाइलें चुनो</span> · PDF, JPG, PNG (100 MB तक)',
   'points.aria': 'खास बातें',
   'points.target': 'सटीक साइज़ का लक्ष्य',
   'points.local': '100% लोकल प्रोसेसिंग',

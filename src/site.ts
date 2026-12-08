@@ -584,6 +584,11 @@ function setupCommandPalette(): void {
     input?.focus();
   };
 
+  document.getElementById('cmd-palette-btn')?.addEventListener('click', () => {
+    if (backdrop && !backdrop.classList.contains('hidden')) close();
+    else open();
+  });
+
   document.addEventListener('keydown', (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
