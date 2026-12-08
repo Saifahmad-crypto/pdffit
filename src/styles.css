@@ -3758,6 +3758,9 @@ body.has-dialog {
 [data-embed] .tools-page > .page-title,
 [data-embed] .tools-page > .tools-lede,
 [data-embed] .tools-toolbar,
+[data-embed] .tools-filter-bar,
+[data-embed] .workflow-bar,
+[data-embed] .recent-tools-bar,
 [data-embed] .tool-tabs,
 [data-embed] .tools-page .tool-head {
   display: none !important;
