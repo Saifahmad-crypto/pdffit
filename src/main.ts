@@ -1890,6 +1890,7 @@ if (initialPreset && findPdfExamPreset(initialPreset)) {
   applyPdfExamPreset(initialPreset);
 }
 
+const homeToolsSection = document.getElementById('home-tools');
 const homeToolFilters = document.getElementById('home-tool-filters');
 homeToolFilters?.addEventListener('click', (event) => {
   const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
@@ -1897,9 +1898,17 @@ homeToolFilters?.addEventListener('click', (event) => {
   const cat = chip.dataset.cat ?? 'all';
   homeToolFilters.querySelectorAll('.chip').forEach((node) => node.classList.remove('active'));
   chip.classList.add('active');
+  homeToolsSection?.classList.toggle('filtered', cat !== 'all');
   document.querySelectorAll<HTMLElement>('#home-tools .tool-card').forEach((card) => {
     card.classList.toggle('hidden', cat !== 'all' && card.dataset.category !== cat);
   });
+});
+
+const homeToolsExpand = document.getElementById('home-tools-expand');
+homeToolsExpand?.addEventListener('click', () => {
+  if (!homeToolsSection) return;
+  const expanded = homeToolsSection.classList.toggle('show-all');
+  homeToolsExpand.textContent = expanded ? 'Show top 8 only' : 'Show all on this page';
 });
 
 // Web Share Target handoff: the service worker stored the shared file in a cache.

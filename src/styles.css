@@ -3466,6 +3466,19 @@ button:disabled {
   display: none;
 }
 
+.home-tools:not(.show-all):not(.filtered) .tool-grid .tool-card:nth-child(n + 9) {
+  display: none;
+}
+
+.home-tools-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
 .tool-grid .tool-card:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
