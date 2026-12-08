@@ -438,6 +438,7 @@ const hi: Dict = {
   'exam.label': 'परीक्षा प्रीसेट (भारत)',
   'exam.noneImage': 'कोई नहीं (कस्टम साइज़ और मूल अनुपात)',
   'exam.nonePdf': 'परीक्षा प्रीसेट (SSC, UPSC, NEET, GATE...)',
+  'a11y.skip': 'मुख्य सामग्री पर जाएँ',
 };
 
 export default hi;

@@ -108,7 +108,9 @@ export function downloadBlob(blob: Blob, name: string) {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  // Large files can take a while to start downloading (especially Safari), so
+  // keep the object URL alive long enough for the browser to finish reading it.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
   showToast(`Downloaded ${finalName}`);
 }
 

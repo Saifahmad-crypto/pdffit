@@ -435,6 +435,14 @@ const fr: Dict = {
   'tools.flatten.title': 'Aplatir le PDF',
   'tools.flatten.desc': 'Verrouillez les champs de formulaire et annotations pour empêcher toute modification.',
   'tools.flatten.btn': 'Aplatir le PDF',
+  'tools.ocr.modelNote': 'Le premier lancement télécharge le modèle de langue OCR une seule fois ; votre PDF est traité localement et jamais envoyé.',
+  'exam.heroLink': 'Préréglages d’examen : SSC · UPSC · NEET · IBPS · GATE →',
+  'exam.cardTitle': 'Préréglages d’examen',
+  'exam.cardDesc': 'Photo, signature et PDF en 1 clic pour SSC, UPSC, NEET, IBPS et GATE.',
+  'exam.label': 'Préréglage d’examen (Inde)',
+  'exam.noneImage': 'Aucun (taille personnalisée et ratio d’origine)',
+  'exam.nonePdf': 'Préréglage d’examen (SSC, UPSC, NEET, GATE...)',
+  'a11y.skip': 'Aller au contenu',
 };
 
 export default fr;

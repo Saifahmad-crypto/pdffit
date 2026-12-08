@@ -433,6 +433,14 @@ const ar: Dict = {
   'tools.flatten.title': 'تسطيح PDF',
   'tools.flatten.desc': 'اقفل حقول النماذج والتعليقات التوضيحية لمنع تعديل ملف PDF.',
   'tools.flatten.btn': 'تسطيح PDF',
+  'tools.ocr.modelNote': 'يتم تنزيل نموذج لغة OCR مرة واحدة عند التشغيل الأول؛ تتم معالجة ملف PDF محليًا ولا يُرفع أبدًا.',
+  'exam.heroLink': 'إعدادات الاختبارات: SSC · UPSC · NEET · IBPS · GATE →',
+  'exam.cardTitle': 'إعدادات الاختبارات',
+  'exam.cardDesc': 'إعدادات بنقرة واحدة للصورة والتوقيع وPDF لاختبارات SSC وUPSC وNEET وIBPS وGATE.',
+  'exam.label': 'إعداد الاختبار (الهند)',
+  'exam.noneImage': 'بلا (حجم مخصص ونسبة أصلية)',
+  'exam.nonePdf': 'إعداد الاختبار (SSC، UPSC، NEET، GATE...)',
+  'a11y.skip': 'تخطَّ إلى المحتوى',
 };
 
 export default ar;

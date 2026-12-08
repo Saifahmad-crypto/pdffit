@@ -425,6 +425,14 @@ const zh: Dict = {
   'tools.flatten.title': '拼合 PDF',
   'tools.flatten.desc': '锁定交互式表单域和批注，防止 PDF 被再次编辑。',
   'tools.flatten.btn': '拼合 PDF',
+  'tools.ocr.modelNote': '首次运行会下载一次 OCR 语言模型；你的 PDF 在本机处理，绝不会上传。',
+  'exam.heroLink': '考试预设：SSC · UPSC · NEET · IBPS · GATE →',
+  'exam.cardTitle': '考试预设',
+  'exam.cardDesc': '一键设置 SSC、UPSC、NEET、IBPS 和 GATE 的照片、签名和 PDF 参数。',
+  'exam.label': '考试预设（印度）',
+  'exam.noneImage': '无（自定义尺寸并保持原始比例）',
+  'exam.nonePdf': '考试预设（SSC、UPSC、NEET、GATE...）',
+  'a11y.skip': '跳到主要内容',
 };
 
 export default zh;

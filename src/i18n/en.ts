@@ -437,6 +437,7 @@ const en: Dict = {
   'exam.label': 'Exam preset (India)',
   'exam.noneImage': 'None (Custom size & original ratio)',
   'exam.nonePdf': 'Exam preset (SSC, UPSC, NEET, GATE...)',
+  'a11y.skip': 'Skip to content',
 };
 
 export default en;

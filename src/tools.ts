@@ -505,7 +505,9 @@ function renderSubtoolBar(activeTool: Tool) {
     btn.type = 'button';
     btn.className = `subtool-btn${item.id === activeTool ? ' active' : ''}`;
     btn.dataset.subtool = item.id;
+    btn.id = `subtab-${item.id}`;
     btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-controls', `tool-${item.id}`);
     btn.setAttribute('aria-selected', String(item.id === activeTool));
     btn.tabIndex = item.id === activeTool ? 0 : -1;
     btn.textContent = item.label;
@@ -642,6 +644,10 @@ function selectTool(tool: Tool, updateHash = true) {
     panels[key].classList.toggle('hidden', key !== tool);
   }
   renderSubtoolBar(tool);
+  panels[tool].setAttribute(
+    'aria-labelledby',
+    group ? `subtab-${tool}` : `tab-${tool}`,
+  );
   if (updateHash) recordRecentTool(tool);
   renderRecentTools(tool);
   tabs.find((tab) => tab.dataset.tool === activeTabTool)?.scrollIntoView({

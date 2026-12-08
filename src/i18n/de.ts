@@ -435,6 +435,14 @@ const de: Dict = {
   'tools.flatten.title': 'PDF reduzieren (Flatten)',
   'tools.flatten.desc': 'Formularfelder und Kommentare sperren, damit das PDF nicht mehr bearbeitet werden kann.',
   'tools.flatten.btn': 'PDF reduzieren',
+  'tools.ocr.modelNote': 'Beim ersten Start wird das OCR-Sprachmodell einmalig heruntergeladen; dein PDF wird lokal verarbeitet und nie hochgeladen.',
+  'exam.heroLink': 'Prüfungs-Presets: SSC · UPSC · NEET · IBPS · GATE →',
+  'exam.cardTitle': 'Prüfungs-Presets',
+  'exam.cardDesc': 'Foto-, Signatur- und PDF-Presets mit einem Klick für SSC, UPSC, NEET, IBPS und GATE.',
+  'exam.label': 'Prüfungs-Preset (Indien)',
+  'exam.noneImage': 'Keine (eigene Größe und Originalverhältnis)',
+  'exam.nonePdf': 'Prüfungs-Preset (SSC, UPSC, NEET, GATE...)',
+  'a11y.skip': 'Zum Inhalt springen',
 };
 
 export default de;
