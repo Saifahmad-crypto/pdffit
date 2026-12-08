@@ -1,11 +1,11 @@
-import { $, MM_TO_PT, formatBytes, hideToolError, resetToolResult, setStatus, loadPdf, getPdfLib, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
+import { $, MM_TO_PT, attachToolChain, formatBytes, hideToolError, resetToolResult, runBusy, setStatus, loadPdf, getPdfLib, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
 
 export function setupHeaderFooter() {
 const headerFooterState = setupSinglePdf('headerfooter');
 {
   let output: Uint8Array | null = null;
   $('headerfooter-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('headerfooter-btn', async () => {
       if (!headerFooterState.bytes) return;
       hideToolError('headerfooter-error');
       resetToolResult('headerfooter');
@@ -52,13 +52,22 @@ const headerFooterState = setupSinglePdf('headerfooter');
         });
         output = await doc.save();
         $('headerfooter-result-info').textContent = `${formatBytes(output.length)} · ${total} pages`;
-        $('headerfooter-result').classList.remove('hidden');
+        const resultEl = $('headerfooter-result');
+        resultEl.classList.remove('hidden');
+        attachToolChain(
+          resultEl,
+          [
+            { id: 'compress', label: 'Compress PDF' },
+            { id: 'protect', label: 'Protect' },
+          ],
+          () => (output ? { bytes: output, name: `${baseName(headerFooterState.file?.name ?? 'document')}-header-footer.pdf` } : null),
+        );
       } catch {
         showToolError('headerfooter-error', 'Could not add the header or footer to this PDF.');
       } finally {
         setStatus('headerfooter-status', '');
       }
-    })();
+    });
   });
   $('headerfooter-download').addEventListener('click', () => {
     if (output) {

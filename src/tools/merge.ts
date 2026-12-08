@@ -142,6 +142,7 @@ async function mergePdfs() {
     attachToolChain(
       mergeResult,
       [
+        { id: 'toc', label: 'Bookmarks / TOC' },
         { id: 'compress', label: 'Compress PDF' },
         { id: 'pages', label: 'Page Manager' },
         { id: 'protect', label: 'Protect' },

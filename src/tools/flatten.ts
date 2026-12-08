@@ -10,6 +10,7 @@ import {
   loadPdf,
   pdfBlob,
   resetToolResult,
+  runBusy,
   setStatus,
   setupSinglePdf,
   showToolError,
@@ -21,7 +22,7 @@ export function setupFlatten() {
   let output: Uint8Array | null = null;
 
   $('flatten-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('flatten-btn', async () => {
       if (!state.bytes) return;
       hideToolError('flatten-error');
       resetToolResult('flatten');
@@ -83,7 +84,7 @@ export function setupFlatten() {
       } finally {
         setStatus('flatten-status', '');
       }
-    })();
+    });
   });
 
   $('flatten-download').addEventListener('click', () => {

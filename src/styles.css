@@ -2348,6 +2348,72 @@ button:disabled {
   font-size: 8px;
 }
 
+.input-thumb {
+  display: block;
+  width: 36px;
+  height: auto;
+  max-height: 48px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  object-fit: contain;
+}
+
+.tool-preview-box {
+  flex-basis: 100%;
+  width: 100%;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.tool-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tool-preview-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tool-preview-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tool-preview-page {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+  text-align: center;
+}
+
+.tool-preview-stage {
+  display: flex;
+  justify-content: flex-start;
+  overflow: auto;
+  max-height: 520px;
+}
+
+.tool-preview-canvas {
+  display: block;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
 .split-options {
   display: grid;
   gap: 8px;

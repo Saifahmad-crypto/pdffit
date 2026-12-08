@@ -9,6 +9,7 @@ import {
   loadPdf,
   pdfBlob,
   resetToolResult,
+  runBusy,
   setStatus,
   setupSinglePdf,
   showToolError,
@@ -29,7 +30,7 @@ export function setupStamp() {
   });
 
   $('stamp-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('stamp-btn', async () => {
       if (!state.bytes) return;
       hideToolError('stamp-error');
       resetToolResult('stamp');
@@ -124,7 +125,11 @@ export function setupStamp() {
         $('stamp-result').classList.remove('hidden');
         attachToolChain(
           $('stamp-result'),
-          [{ id: 'compress', label: 'Compress PDF' }],
+          [
+            { id: 'flatten', label: 'Flatten' },
+            { id: 'protect', label: 'Protect' },
+            { id: 'compress', label: 'Compress PDF' },
+          ],
           () => (output ? { bytes: output, name: `${baseName(state.file?.name ?? 'document')}-stamped.pdf` } : null),
         );
       } catch {
@@ -132,7 +137,7 @@ export function setupStamp() {
       } finally {
         setStatus('stamp-status', '');
       }
-    })();
+    });
   });
 
   $('stamp-download').addEventListener('click', () => {

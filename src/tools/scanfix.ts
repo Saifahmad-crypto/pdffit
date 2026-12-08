@@ -104,7 +104,10 @@ export function setupScanFix() {
         $('scanfix-result').classList.remove('hidden');
         attachToolChain(
           $('scanfix-result'),
-          [{ id: 'compress', label: 'Compress PDF' }],
+          [
+            { id: 'ocr', label: 'OCR Text' },
+            { id: 'compress', label: 'Compress PDF' },
+          ],
           () => (output ? { bytes: output, name: `${baseName(state.file?.name ?? 'scan')}-enhanced.pdf` } : null),
         );
       } catch {

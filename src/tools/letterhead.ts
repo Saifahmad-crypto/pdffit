@@ -7,34 +7,62 @@ import {
   hideToolError,
   loadPdf,
   pdfBlob,
+  runBusy,
   setStatus,
+  setupDrop,
   showToolError,
+  validatePdfFile,
 } from './shared';
 
 export function setupLetterhead() {
+  const docDrop = $('lh-doc-drop');
+  const bgDrop = $('lh-bg-drop');
   const docInput = $<HTMLInputElement>('lh-doc');
   const bgInput = $<HTMLInputElement>('lh-bg');
+  const docName = $('lh-doc-name');
+  const bgName = $('lh-bg-name');
   const layerSelect = $<HTMLSelectElement>('lh-layer');
   const btn = $<HTMLButtonElement>('lh-btn');
   const resultEl = $('lh-result');
   const resultInfo = $('lh-result-info');
   const downloadBtn = $<HTMLButtonElement>('lh-download');
+  let docFile: File | null = null;
+  let bgFile: File | null = null;
   let output: Uint8Array | null = null;
 
   const updateBtn = () => {
-    btn.disabled = !(docInput.files?.length && bgInput.files?.length);
+    btn.disabled = !(docFile && bgFile);
   };
-  docInput.addEventListener('change', updateBtn);
-  bgInput.addEventListener('change', updateBtn);
+  setupDrop(docDrop, docInput, (files) => {
+    const file = files[0];
+    const invalid = validatePdfFile(file);
+    if (invalid) {
+      showToolError('lh-error', invalid);
+      return;
+    }
+    hideToolError('lh-error');
+    docFile = file;
+    docName.textContent = `${file.name} (${formatBytes(file.size)})`;
+    updateBtn();
+  });
+  setupDrop(bgDrop, bgInput, (files) => {
+    const file = files[0];
+    const invalid = validatePdfFile(file);
+    if (invalid) {
+      showToolError('lh-error', invalid);
+      return;
+    }
+    hideToolError('lh-error');
+    bgFile = file;
+    bgName.textContent = `${file.name} (${formatBytes(file.size)})`;
+    updateBtn();
+  });
 
   btn.addEventListener('click', () => {
-    void (async () => {
-      const docFile = docInput.files?.[0];
-      const bgFile = bgInput.files?.[0];
+    void runBusy('lh-btn', async () => {
       if (!docFile || !bgFile) return;
       hideToolError('lh-error');
       resultEl.classList.add('hidden');
-      btn.disabled = true;
       setStatus('lh-status', 'Applying letterhead…');
       try {
         const [{ PDFDocument }, docBytes, bgBytes] = await Promise.all([
@@ -65,7 +93,10 @@ export function setupLetterhead() {
         resultEl.classList.remove('hidden');
         attachToolChain(
           resultEl,
-          [{ id: 'compress', label: 'Compress PDF' }],
+          [
+            { id: 'compress', label: 'Compress PDF' },
+            { id: 'protect', label: 'Protect' },
+          ],
           () => (output ? { bytes: output, name: 'pdffit-letterhead.pdf' } : null),
         );
       } catch {
@@ -74,7 +105,7 @@ export function setupLetterhead() {
         setStatus('lh-status', '');
         updateBtn();
       }
-    })();
+    });
   });
 
   downloadBtn.addEventListener('click', () => {

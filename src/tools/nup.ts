@@ -1,4 +1,4 @@
-import { $, formatBytes, hideToolError, resetToolResult, setStatus, loadPdf, getPdfLib, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
+import { $, attachToolChain, formatBytes, hideToolError, resetToolResult, runBusy, setStatus, loadPdf, getPdfLib, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
 
 export function setupNup() {
 const nupState = setupSinglePdf('nup');
@@ -7,7 +7,7 @@ const nupState = setupSinglePdf('nup');
   const orientation = $<HTMLSelectElement>('nup-orientation');
   let output: Uint8Array | null = null;
   $('nup-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('nup-btn', async () => {
       if (!nupState.bytes) return;
       hideToolError('nup-error');
       resetToolResult('nup');
@@ -47,13 +47,22 @@ const nupState = setupSinglePdf('nup');
         }
         output = await outputDoc.save();
         $('nup-result-info').textContent = `${formatBytes(output.length)} · ${outputDoc.getPageCount()} sheets`;
-        $('nup-result').classList.remove('hidden');
+        const resultEl = $('nup-result');
+        resultEl.classList.remove('hidden');
+        attachToolChain(
+          resultEl,
+          [
+            { id: 'compress', label: 'Compress PDF' },
+            { id: 'protect', label: 'Protect' },
+          ],
+          () => (output ? { bytes: output, name: `${baseName(nupState.file?.name ?? 'document')}-nup.pdf` } : null),
+        );
       } catch {
         showToolError('nup-error', 'Could not build the sheets from this PDF.');
       } finally {
         setStatus('nup-status', '');
       }
-    })();
+    });
   });
   $('nup-download').addEventListener('click', () => {
     if (output) downloadBlob(pdfBlob(output), `${baseName(nupState.file?.name ?? 'document')}-nup.pdf`);

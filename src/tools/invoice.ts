@@ -1,4 +1,4 @@
-import { $, downloadBlob, formatBytes, getPdfLib, hideToolError, pdfBlob, setStatus, showToolError } from './shared';
+import { $, attachToolChain, downloadBlob, formatBytes, getPdfLib, hideToolError, pdfBlob, setStatus, showToolError } from './shared';
 
 function safeAscii(text: string): string {
   return text.replace(/[^\x20-\x7E]/g, ' ').trim();
@@ -108,6 +108,18 @@ export function setupInvoice() {
         output = new Uint8Array(await doc.save());
         resultInfo.textContent = `${safeAscii(numInput.value || 'INV-001')} · ${cur} ${grandTotal.toFixed(2)} · ${formatBytes(output.length)}`;
         resultEl.classList.remove('hidden');
+        attachToolChain(
+          resultEl,
+          [
+            { id: 'compress', label: 'Compress PDF' },
+            { id: 'protect', label: 'Protect' },
+          ],
+          () => {
+            if (!output) return null;
+            const id = safeAscii(numInput.value || 'invoice').replace(/[^a-zA-Z0-9_-]/g, '-');
+            return { bytes: output, name: `pdffit-${id}.pdf` };
+          },
+        );
       } catch {
         showToolError('inv-error', 'Could not generate invoice PDF. Check your inputs.');
       } finally {

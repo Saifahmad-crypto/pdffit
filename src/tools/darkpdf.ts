@@ -9,6 +9,7 @@ import {
   hideToolError,
   pdfBlob,
   resetToolResult,
+  runBusy,
   setStatus,
   setupSinglePdf,
   showToolError,
@@ -20,7 +21,7 @@ export function setupDarkPdf() {
   let output: Uint8Array | null = null;
 
   $('darkpdf-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('darkpdf-btn', async () => {
       if (!state.bytes) return;
       hideToolError('darkpdf-error');
       resetToolResult('darkpdf');
@@ -79,7 +80,10 @@ export function setupDarkPdf() {
         $('darkpdf-result').classList.remove('hidden');
         attachToolChain(
           $('darkpdf-result'),
-          [{ id: 'compress', label: 'Compress PDF' }],
+          [
+            { id: 'compress', label: 'Compress PDF' },
+            { id: 'ocr', label: 'OCR Text' },
+          ],
           () => (output ? { bytes: output, name: `${baseName(state.file?.name ?? 'document')}-${mode}.pdf` } : null),
         );
       } catch {
@@ -87,7 +91,7 @@ export function setupDarkPdf() {
       } finally {
         setStatus('darkpdf-status', '');
       }
-    })();
+    });
   });
 
   $('darkpdf-download').addEventListener('click', () => {

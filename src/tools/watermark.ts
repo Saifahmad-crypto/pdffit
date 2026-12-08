@@ -9,6 +9,7 @@ import {
   loadPdf,
   pdfBlob,
   resetToolResult,
+  runBusy,
   setStatus,
   setupSinglePdf,
   showToolError,
@@ -19,7 +20,7 @@ export function setupWatermark() {
   let output: Uint8Array | null = null;
 
   $('watermark-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('watermark-btn', async () => {
       if (!state.bytes) return;
       hideToolError('watermark-error');
       resetToolResult('watermark');
@@ -63,8 +64,9 @@ export function setupWatermark() {
         attachToolChain(
           resultEl,
           [
-            { id: 'compress', label: 'Compress PDF' },
+            { id: 'flatten', label: 'Flatten' },
             { id: 'protect', label: 'Protect' },
+            { id: 'compress', label: 'Compress PDF' },
           ],
           () => (output ? { bytes: output, name: `${baseName(state.file?.name ?? 'document')}-watermarked.pdf` } : null),
         );
@@ -73,7 +75,7 @@ export function setupWatermark() {
       } finally {
         setStatus('watermark-status', '');
       }
-    })();
+    });
   });
 
   $('watermark-download').addEventListener('click', () => {

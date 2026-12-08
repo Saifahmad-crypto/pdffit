@@ -185,10 +185,41 @@ export function baseName(name: string): string {
   return name.replace(/\.[^.]+$/, '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').trim() || 'document';
 }
 
+export async function renderPdfPageCanvas(
+  bytes: Uint8Array,
+  pageNum: number,
+  canvas: HTMLCanvasElement,
+  maxWidth: number,
+): Promise<number> {
+  const pdfjs = await getPdfjs();
+  const task = pdfjs.getDocument({ data: bytes.slice() });
+  try {
+    const doc = await task.promise;
+    const page = await doc.getPage(Math.min(Math.max(1, pageNum), doc.numPages));
+    const baseViewport = page.getViewport({ scale: 1 });
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const scale = (maxWidth / Math.max(1, baseViewport.width)) * dpr;
+    const viewport = page.getViewport({ scale });
+    canvas.width = Math.max(1, Math.round(viewport.width));
+    canvas.height = Math.max(1, Math.round(viewport.height));
+    canvas.style.width = `${Math.round(viewport.width / dpr)}px`;
+    canvas.style.height = `${Math.round(viewport.height / dpr)}px`;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      await page.render({ canvas, canvasContext: ctx, viewport }).promise;
+    }
+    return doc.numPages;
+  } finally {
+    void task.destroy();
+  }
+}
+
 export function resetToolResult(prefix: string) {
-  document.getElementById(`${prefix}-result`)?.classList.add('hidden');
+  const resultEl = document.getElementById(`${prefix}-result`);
+  resultEl?.classList.add('hidden');
   const info = document.getElementById(`${prefix}-result-info`);
   if (info) info.textContent = '';
+  resultEl?.querySelector('.tool-preview-box')?.classList.add('hidden');
 }
 
 export function setupSinglePdf(
@@ -204,6 +235,14 @@ export function setupSinglePdf(
   const clearBtn = document.getElementById(`${prefix}-clear`);
   const button = document.getElementById(`${prefix}-btn`) as HTMLButtonElement | null;
   if (!drop || !input || !fileRow || !nameEl || !pagesEl || !clearBtn || !button) return state;
+
+  const fileIcon = fileRow.querySelector<HTMLElement>('.file-icon');
+  let thumbCanvas = fileRow.querySelector<HTMLCanvasElement>('.input-thumb');
+  if (!thumbCanvas) {
+    thumbCanvas = document.createElement('canvas');
+    thumbCanvas.className = 'input-thumb hidden';
+    fileRow.insertBefore(thumbCanvas, fileRow.firstChild);
+  }
 
   async function load(file: File) {
     hideToolError(`${prefix}-error`);
@@ -224,6 +263,16 @@ export function setupSinglePdf(
       fileRow!.classList.remove('hidden');
       button!.disabled = false;
       options.onLoad?.(state);
+      void renderPdfPageCanvas(bytes, 1, thumbCanvas!, 44)
+        .then(() => {
+          if (state.bytes === bytes) {
+            thumbCanvas!.classList.remove('hidden');
+            fileIcon?.classList.add('hidden');
+          }
+        })
+        .catch(() => {
+          // Keep the fallback PDF badge if thumbnail rendering fails.
+        });
     } catch (error) {
       showToolError(`${prefix}-error`, t(pdfErrorKey(error)));
     }
@@ -234,6 +283,8 @@ export function setupSinglePdf(
     state.bytes = null;
     state.pages = 0;
     fileRow!.classList.add('hidden');
+    thumbCanvas!.classList.add('hidden');
+    fileIcon?.classList.remove('hidden');
     button!.disabled = true;
     hideToolError(`${prefix}-error`);
     resetToolResult(prefix);
@@ -281,31 +332,149 @@ export async function chainToTool(toolId: string, bytes: Uint8Array, fileName: s
   input.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
+type RefreshPreviewFn = () => void;
+const previewRefreshers = new WeakMap<HTMLElement, RefreshPreviewFn>();
+
+export function attachPdfPreview(
+  resultEl: HTMLElement,
+  getOutput: () => { bytes: Uint8Array; name: string } | null,
+) {
+  const existing = previewRefreshers.get(resultEl);
+  if (existing) {
+    existing();
+    return;
+  }
+
+  const box = document.createElement('div');
+  box.className = 'tool-preview-box hidden';
+
+  const head = document.createElement('div');
+  head.className = 'tool-preview-head';
+
+  const title = document.createElement('span');
+  title.className = 'tool-preview-title';
+  title.textContent = 'Output Preview';
+
+  const nav = document.createElement('div');
+  nav.className = 'tool-preview-nav';
+
+  const prevBtn = document.createElement('button');
+  prevBtn.type = 'button';
+  prevBtn.className = 'btn ghost small';
+  prevBtn.textContent = '‹';
+  prevBtn.setAttribute('aria-label', 'Previous preview page');
+
+  const pageLabel = document.createElement('span');
+  pageLabel.className = 'tool-preview-page';
+  pageLabel.textContent = '1 / 1';
+
+  const nextBtn = document.createElement('button');
+  nextBtn.type = 'button';
+  nextBtn.className = 'btn ghost small';
+  nextBtn.textContent = '›';
+  nextBtn.setAttribute('aria-label', 'Next preview page');
+
+  const zoomBtn = document.createElement('button');
+  zoomBtn.type = 'button';
+  zoomBtn.className = 'btn ghost small';
+  zoomBtn.textContent = 'Larger';
+
+  nav.append(prevBtn, pageLabel, nextBtn, zoomBtn);
+  head.append(title, nav);
+
+  const stage = document.createElement('div');
+  stage.className = 'tool-preview-stage';
+  const canvas = document.createElement('canvas');
+  canvas.className = 'tool-preview-canvas';
+  stage.append(canvas);
+
+  box.append(head, stage);
+  resultEl.append(box);
+
+  let currentPage = 1;
+  let totalPages = 1;
+  let expanded = false;
+  let renderSeq = 0;
+
+  const draw = async () => {
+    const output = getOutput();
+    if (!output) {
+      box.classList.add('hidden');
+      return;
+    }
+    const seq = ++renderSeq;
+    box.classList.remove('hidden');
+    try {
+      const count = await renderPdfPageCanvas(
+        output.bytes,
+        currentPage,
+        canvas,
+        expanded ? 420 : 180,
+      );
+      if (seq !== renderSeq) return;
+      totalPages = count;
+      currentPage = Math.min(currentPage, totalPages);
+      pageLabel.textContent = `${currentPage} / ${totalPages}`;
+      prevBtn.disabled = currentPage <= 1;
+      nextBtn.disabled = currentPage >= totalPages;
+    } catch {
+      if (seq === renderSeq) box.classList.add('hidden');
+    }
+  };
+
+  prevBtn.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage -= 1;
+      void draw();
+    }
+  });
+  nextBtn.addEventListener('click', () => {
+    if (currentPage < totalPages) {
+      currentPage += 1;
+      void draw();
+    }
+  });
+  zoomBtn.addEventListener('click', () => {
+    expanded = !expanded;
+    zoomBtn.textContent = expanded ? 'Compact' : 'Larger';
+    void draw();
+  });
+
+  const refresh = () => {
+    currentPage = 1;
+    void draw();
+  };
+  previewRefreshers.set(resultEl, refresh);
+  refresh();
+}
+
 export function attachToolChain(
   resultEl: HTMLElement,
   targets: Array<{ id: string; label: string }>,
   getOutput: () => { bytes: Uint8Array; name: string } | null,
 ) {
-  if (resultEl.querySelector('.tool-chain')) return;
-  const bar = document.createElement('div');
-  bar.className = 'tool-chain';
-  const label = document.createElement('span');
-  label.className = 'tool-chain-label';
-  label.dataset.i18n = 'tools.continueWith';
-  label.textContent = t('tools.continueWith');
-  bar.append(label);
-  for (const target of targets) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn ghost small';
-    btn.textContent = target.label;
-    btn.addEventListener('click', () => {
-      const output = getOutput();
-      if (output) void chainToTool(target.id, output.bytes, output.name);
-    });
-    bar.append(btn);
+  if (!resultEl.querySelector('.tool-chain')) {
+    const bar = document.createElement('div');
+    bar.className = 'tool-chain';
+    const label = document.createElement('span');
+    label.className = 'tool-chain-label';
+    label.dataset.i18n = 'tools.continueWith';
+    label.textContent = t('tools.continueWith');
+    bar.append(label);
+    for (const target of targets) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn ghost small';
+      btn.textContent = target.label;
+      btn.addEventListener('click', () => {
+        const output = getOutput();
+        if (output) void chainToTool(target.id, output.bytes, output.name);
+      });
+      bar.append(btn);
+    }
+    resultEl.append(bar);
   }
-  resultEl.append(bar);
+  attachPdfPreview(resultEl, getOutput);
 }
 
 export async function runBusy(btnId: string, task: () => Promise<void>): Promise<void> {

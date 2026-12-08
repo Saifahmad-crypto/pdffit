@@ -1,4 +1,4 @@
-import { $, MM_TO_PT, formatBytes, hideToolError, resetToolResult, setStatus, loadPdf, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
+import { $, MM_TO_PT, attachToolChain, formatBytes, hideToolError, resetToolResult, runBusy, setStatus, loadPdf, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
 
 export function setupCrop() {
 const cropState = setupSinglePdf('crop');
@@ -14,7 +14,7 @@ const cropState = setupSinglePdf('crop');
   syncMode();
   let output: Uint8Array | null = null;
   $('crop-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('crop-btn', async () => {
       if (!cropState.bytes) return;
       hideToolError('crop-error');
       resetToolResult('crop');
@@ -49,13 +49,22 @@ const cropState = setupSinglePdf('crop');
         }
         output = await doc.save();
         $('crop-result-info').textContent = `${formatBytes(output.length)} · ${doc.getPageCount()} pages`;
-        $('crop-result').classList.remove('hidden');
+        const resultEl = $('crop-result');
+        resultEl.classList.remove('hidden');
+        attachToolChain(
+          resultEl,
+          [
+            { id: 'compress', label: 'Compress PDF' },
+            { id: 'protect', label: 'Protect' },
+          ],
+          () => (output ? { bytes: output, name: `${baseName(cropState.file?.name ?? 'document')}-cropped.pdf` } : null),
+        );
       } catch {
         showToolError('crop-error', 'Could not crop or resize this PDF. Check the values and try again.');
       } finally {
         setStatus('crop-status', '');
       }
-    })();
+    });
   });
   $('crop-download').addEventListener('click', () => {
     if (output) downloadBlob(pdfBlob(output), `${baseName(cropState.file?.name ?? 'document')}-cropped.pdf`);

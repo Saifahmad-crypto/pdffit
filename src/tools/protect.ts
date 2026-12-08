@@ -1,11 +1,11 @@
-import { $, formatBytes, hideToolError, resetToolResult, setStatus, getPdfLib, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
+import { $, attachToolChain, formatBytes, hideToolError, resetToolResult, runBusy, setStatus, getPdfLib, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
 
 export function setupProtect() {
 const protectState = setupSinglePdf('protect');
 {
   let output: Uint8Array | null = null;
   $('protect-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('protect-btn', async () => {
       if (!protectState.bytes) return;
       hideToolError('protect-error');
       resetToolResult('protect');
@@ -26,13 +26,19 @@ const protectState = setupSinglePdf('protect');
         });
         output = await doc.save();
         $('protect-result-info').textContent = `${formatBytes(output.length)} · AES-256`;
-        $('protect-result').classList.remove('hidden');
+        const resultEl = $('protect-result');
+        resultEl.classList.remove('hidden');
+        attachToolChain(
+          resultEl,
+          [{ id: 'unlock', label: 'Unlock PDF' }],
+          () => (output ? { bytes: output, name: `${baseName(protectState.file?.name ?? 'document')}-protected.pdf` } : null),
+        );
       } catch {
         showToolError('protect-error', 'Could not encrypt this PDF. It may already be protected.');
       } finally {
         setStatus('protect-status', '');
       }
-    })();
+    });
   });
   $('protect-download').addEventListener('click', () => {
     if (output) downloadBlob(pdfBlob(output), `${baseName(protectState.file?.name ?? 'document')}-protected.pdf`);

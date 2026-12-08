@@ -9,6 +9,7 @@ import {
   loadPdf,
   pdfBlob,
   resetToolResult,
+  runBusy,
   setStatus,
   setupSinglePdf,
   showToolError,
@@ -119,7 +120,7 @@ export function setupSign() {
   });
 
   btn.addEventListener('click', () => {
-    void (async () => {
+    void runBusy('sign-btn', async () => {
       if (!state.bytes) return;
       hideToolError('sign-error');
       resetToolResult('sign');
@@ -167,8 +168,9 @@ export function setupSign() {
         attachToolChain(
           resultEl,
           [
-            { id: 'compress', label: 'Compress PDF' },
+            { id: 'flatten', label: 'Flatten' },
             { id: 'protect', label: 'Protect' },
+            { id: 'compress', label: 'Compress PDF' },
           ],
           () => (output ? { bytes: output, name: `${baseName(state.file?.name ?? 'document')}-signed.pdf` } : null),
         );
@@ -177,7 +179,7 @@ export function setupSign() {
       } finally {
         setStatus('sign-status', '');
       }
-    })();
+    });
   });
 
   $('sign-download').addEventListener('click', () => {

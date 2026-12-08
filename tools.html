@@ -1800,14 +1800,20 @@
                 <p>Apply a letterhead, watermark template, or background PDF onto every page of your document.</p>
               </div>
               <div class="tool-controls">
-                <label class="field">
+                <div class="field">
                   <span>Main Document PDF</span>
-                  <input class="input" id="lh-doc" type="file" accept="application/pdf,.pdf" />
-                </label>
-                <label class="field">
+                  <div class="tool-drop" id="lh-doc-drop" tabindex="0" role="button" aria-label="Select Main Document PDF">
+                    <input id="lh-doc" type="file" accept="application/pdf,.pdf" hidden />
+                    <span id="lh-doc-name">Drop main PDF or click to browse</span>
+                  </div>
+                </div>
+                <div class="field">
                   <span>Letterhead / Template PDF (1st page used)</span>
-                  <input class="input" id="lh-bg" type="file" accept="application/pdf,.pdf" />
-                </label>
+                  <div class="tool-drop" id="lh-bg-drop" tabindex="0" role="button" aria-label="Select Letterhead PDF">
+                    <input id="lh-bg" type="file" accept="application/pdf,.pdf" hidden />
+                    <span id="lh-bg-name">Drop letterhead PDF or click to browse</span>
+                  </div>
+                </div>
                 <label class="field">
                   <span>Placement</span>
                   <select class="input" id="lh-layer">
@@ -2295,14 +2301,18 @@
                 <p>Compare two PDFs line-by-line to spot added and removed text revisions.</p>
               </div>
               <div class="option-grid">
-                <label class="tool-field">
-                  <span>Original PDF (A)</span>
-                  <input class="tool-input" id="textdiff-a" type="file" accept="application/pdf,.pdf" />
-                </label>
-                <label class="tool-field">
-                  <span>Updated PDF (B)</span>
-                  <input class="tool-input" id="textdiff-b" type="file" accept="application/pdf,.pdf" />
-                </label>
+                <div>
+                  <div class="tool-drop" id="textdiff-a-drop" tabindex="0" role="button" aria-label="Select Original PDF (A)">
+                    <input id="textdiff-a" type="file" accept="application/pdf,.pdf" hidden />
+                    <span id="textdiff-a-name">Drop Original PDF (A)</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="tool-drop" id="textdiff-b-drop" tabindex="0" role="button" aria-label="Select Updated PDF (B)">
+                    <input id="textdiff-b" type="file" accept="application/pdf,.pdf" hidden />
+                    <span id="textdiff-b-name">Drop Updated PDF (B)</span>
+                  </div>
+                </div>
               </div>
               <div class="tool-actions">
                 <button class="btn primary" id="textdiff-btn" type="button" disabled>Compare Text</button>
@@ -2489,14 +2499,18 @@
                 <p>Merge odd-page and even-page PDFs from single-sided scanners into alternating 1, 2, 3, 4 order.</p>
               </div>
               <div class="option-grid">
-                <label class="tool-field">
-                  <span>Odd Pages PDF (1, 3, 5…)</span>
-                  <input class="tool-input" id="interleave-odd" type="file" accept="application/pdf,.pdf" />
-                </label>
-                <label class="tool-field">
-                  <span>Even Pages PDF (2, 4, 6…)</span>
-                  <input class="tool-input" id="interleave-even" type="file" accept="application/pdf,.pdf" />
-                </label>
+                <div>
+                  <div class="tool-drop" id="interleave-odd-drop" tabindex="0" role="button" aria-label="Select Odd Pages PDF">
+                    <input id="interleave-odd" type="file" accept="application/pdf,.pdf" hidden />
+                    <span id="interleave-odd-name">Drop Odd Pages PDF (1, 3, 5…)</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="tool-drop" id="interleave-even-drop" tabindex="0" role="button" aria-label="Select Even Pages PDF">
+                    <input id="interleave-even" type="file" accept="application/pdf,.pdf" hidden />
+                    <span id="interleave-even-name">Drop Even Pages PDF (2, 4, 6…)</span>
+                  </div>
+                </div>
                 <label class="tool-field" style="justify-content: center;">
                   <span><input id="interleave-reverse" type="checkbox" /> Reverse even pages (e.g. 6, 4, 2)</span>
                 </label>

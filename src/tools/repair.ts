@@ -9,6 +9,7 @@ import {
   hideToolError,
   pdfBlob,
   resetToolResult,
+  runBusy,
   setStatus,
   setupSinglePdf,
   showToolError,
@@ -19,7 +20,7 @@ export function setupRepair() {
   let output: Uint8Array | null = null;
 
   $('repair-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('repair-btn', async () => {
       if (!state.bytes) return;
       hideToolError('repair-error');
       resetToolResult('repair');
@@ -72,6 +73,7 @@ export function setupRepair() {
         attachToolChain(
           $('repair-result'),
           [
+            { id: 'ocr', label: 'OCR Text' },
             { id: 'compress', label: 'Compress PDF' },
             { id: 'pages', label: 'Page Manager' },
           ],
@@ -85,7 +87,7 @@ export function setupRepair() {
       } finally {
         setStatus('repair-status', '');
       }
-    })();
+    });
   });
 
   $('repair-download').addEventListener('click', () => {

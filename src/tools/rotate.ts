@@ -1,4 +1,4 @@
-import { $, formatBytes, hideToolError, resetToolResult, setStatus, loadPdf, getPdfLib, parseRanges, expandRanges, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
+import { $, attachToolChain, formatBytes, hideToolError, resetToolResult, runBusy, setStatus, loadPdf, getPdfLib, parseRanges, expandRanges, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
 
 export function setupRotate() {
 const rotateState = setupSinglePdf('rotate');
@@ -12,7 +12,7 @@ const rotateState = setupSinglePdf('rotate');
     rangeWrap.classList.toggle('hidden', scope.value !== 'range');
   });
   $('rotate-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('rotate-btn', async () => {
       if (!rotateState.bytes) return;
       hideToolError('rotate-error');
       resetToolResult('rotate');
@@ -38,13 +38,22 @@ const rotateState = setupSinglePdf('rotate');
         }
         output = await doc.save();
         $('rotate-result-info').textContent = `${formatBytes(output.length)} · ${indices.length} pages`;
-        $('rotate-result').classList.remove('hidden');
+        const resultEl = $('rotate-result');
+        resultEl.classList.remove('hidden');
+        attachToolChain(
+          resultEl,
+          [
+            { id: 'compress', label: 'Compress PDF' },
+            { id: 'crop', label: 'Crop' },
+          ],
+          () => (output ? { bytes: output, name: `${baseName(rotateState.file?.name ?? 'document')}-rotated.pdf` } : null),
+        );
       } catch {
         showToolError('rotate-error', 'Could not rotate this PDF. It may be encrypted or damaged.');
       } finally {
         setStatus('rotate-status', '');
       }
-    })();
+    });
   });
   $('rotate-download').addEventListener('click', () => {
     if (output) downloadBlob(pdfBlob(output), `${baseName(rotateState.file?.name ?? 'document')}-rotated.pdf`);

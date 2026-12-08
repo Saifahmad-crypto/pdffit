@@ -1,4 +1,4 @@
-import { $, downloadBlob, formatBytes, getPdfLib, hideToolError, pdfBlob, setStatus, showToolError } from './shared';
+import { $, attachToolChain, downloadBlob, formatBytes, getPdfLib, hideToolError, pdfBlob, setStatus, showToolError } from './shared';
 
 export function setupPhotoSheet() {
   const input = $<HTMLInputElement>('photosheet-input');
@@ -97,6 +97,11 @@ export function setupPhotoSheet() {
 
         resultInfo.textContent = `${count} photos (${is4x6 ? '4×6 in' : 'A4'}) · ${formatBytes(pdfOutput.length)}`;
         resultEl.classList.remove('hidden');
+        attachToolChain(
+          resultEl,
+          [{ id: 'compress', label: 'Compress PDF' }],
+          () => (pdfOutput ? { bytes: pdfOutput, name: 'pdffit-passport-sheet.pdf' } : null),
+        );
       } catch {
         showToolError('photosheet-error', 'Could not create photo sheet. Use a valid JPG, PNG, or WebP image.');
       } finally {

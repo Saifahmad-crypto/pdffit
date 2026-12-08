@@ -7,30 +7,59 @@ import {
   hideToolError,
   loadPdf,
   pdfBlob,
+  runBusy,
   setStatus,
+  setupDrop,
   showToolError,
+  validatePdfFile,
 } from './shared';
 
 export function setupInterleave() {
+  const oddDrop = $('interleave-odd-drop');
+  const evenDrop = $('interleave-even-drop');
   const oddInput = $<HTMLInputElement>('interleave-odd');
   const evenInput = $<HTMLInputElement>('interleave-even');
+  const oddName = $('interleave-odd-name');
+  const evenName = $('interleave-even-name');
   const revCheck = $<HTMLInputElement>('interleave-reverse');
   const btn = $<HTMLButtonElement>('interleave-btn');
   const resultEl = $('interleave-result');
   const resultInfo = $('interleave-result-info');
   const downloadBtn = $<HTMLButtonElement>('interleave-download');
+  let oddFile: File | null = null;
+  let evenFile: File | null = null;
   let output: Uint8Array | null = null;
 
   const updateBtn = () => {
-    btn.disabled = !(oddInput.files?.length && evenInput.files?.length);
+    btn.disabled = !(oddFile && evenFile);
   };
-  oddInput.addEventListener('change', updateBtn);
-  evenInput.addEventListener('change', updateBtn);
+  setupDrop(oddDrop, oddInput, (files) => {
+    const file = files[0];
+    const invalid = validatePdfFile(file);
+    if (invalid) {
+      showToolError('interleave-error', invalid);
+      return;
+    }
+    hideToolError('interleave-error');
+    oddFile = file;
+    oddName.textContent = `${file.name} (${formatBytes(file.size)})`;
+    updateBtn();
+  });
+  setupDrop(evenDrop, evenInput, (files) => {
+    const file = files[0];
+    const invalid = validatePdfFile(file);
+    if (invalid) {
+      showToolError('interleave-error', invalid);
+      return;
+    }
+    hideToolError('interleave-error');
+    evenFile = file;
+    evenName.textContent = `${file.name} (${formatBytes(file.size)})`;
+    updateBtn();
+  });
 
   btn.addEventListener('click', () => {
-    void (async () => {
-      const oddFile = oddInput.files?.[0];
-      const evenFile = evenInput.files?.[0];
+    void runBusy('interleave-btn', async () => {
       if (!oddFile || !evenFile) return;
       hideToolError('interleave-error');
       resultEl.classList.add('hidden');
@@ -62,7 +91,10 @@ export function setupInterleave() {
         resultEl.classList.remove('hidden');
         attachToolChain(
           resultEl,
-          [{ id: 'compress', label: 'Compress PDF' }],
+          [
+            { id: 'compress', label: 'Compress PDF' },
+            { id: 'pages', label: 'Page Manager' },
+          ],
           () => (output ? { bytes: output, name: 'duplex-merged.pdf' } : null),
         );
       } catch {
@@ -70,7 +102,7 @@ export function setupInterleave() {
       } finally {
         setStatus('interleave-status', '');
       }
-    })();
+    });
   });
 
   downloadBtn.addEventListener('click', () => {

@@ -8,6 +8,7 @@ import {
   hideToolError,
   pdfBlob,
   resetToolResult,
+  runBusy,
   setStatus,
   setupDrop,
   showToolError,
@@ -61,13 +62,12 @@ export function setupUnlock() {
   clearBtn.addEventListener('click', clear);
 
   btn.addEventListener('click', () => {
-    void (async () => {
+    void runBusy('unlock-btn', async () => {
       if (!currentBytes) return;
       hideToolError('unlock-error');
       resetToolResult('unlock');
       const password = passwordInput.value;
       setStatus('unlock-status', 'Unlocking…');
-      btn.disabled = true;
       try {
         const { PDFDocument } = await getPdfLib();
         const doc = await PDFDocument.load(currentBytes, { password });
@@ -90,7 +90,7 @@ export function setupUnlock() {
         setStatus('unlock-status', '');
         btn.disabled = !currentBytes;
       }
-    })();
+    });
   });
 
   $('unlock-download').addEventListener('click', () => {

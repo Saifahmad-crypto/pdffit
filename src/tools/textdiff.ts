@@ -1,4 +1,15 @@
-import { $, downloadBlob, getPdfjs, hideToolError, setStatus, showToolError } from './shared';
+import {
+  $,
+  downloadBlob,
+  formatBytes,
+  getPdfjs,
+  hideToolError,
+  runBusy,
+  setStatus,
+  setupDrop,
+  showToolError,
+  validatePdfFile,
+} from './shared';
 
 async function extractLines(file: File): Promise<string[]> {
   const pdfjs = await getPdfjs();
@@ -74,25 +85,51 @@ function diffLines(a: string[], b: string[]): DiffOp[] {
 }
 
 export function setupTextDiff() {
+  const dropA = $('textdiff-a-drop');
+  const dropB = $('textdiff-b-drop');
   const inputA = $<HTMLInputElement>('textdiff-a');
   const inputB = $<HTMLInputElement>('textdiff-b');
+  const nameA = $('textdiff-a-name');
+  const nameB = $('textdiff-b-name');
   const btn = $<HTMLButtonElement>('textdiff-btn');
   const outputEl = $('textdiff-output');
   const resultEl = $('textdiff-result');
   const resultInfo = $('textdiff-result-info');
   const downloadBtn = $<HTMLButtonElement>('textdiff-download');
+  let fileA: File | null = null;
+  let fileB: File | null = null;
   let reportText = '';
 
   const updateBtn = () => {
-    btn.disabled = !(inputA.files?.length && inputB.files?.length);
+    btn.disabled = !(fileA && fileB);
   };
-  inputA.addEventListener('change', updateBtn);
-  inputB.addEventListener('change', updateBtn);
+  setupDrop(dropA, inputA, (files) => {
+    const file = files[0];
+    const invalid = validatePdfFile(file);
+    if (invalid) {
+      showToolError('textdiff-error', invalid);
+      return;
+    }
+    hideToolError('textdiff-error');
+    fileA = file;
+    nameA.textContent = `${file.name} (${formatBytes(file.size)})`;
+    updateBtn();
+  });
+  setupDrop(dropB, inputB, (files) => {
+    const file = files[0];
+    const invalid = validatePdfFile(file);
+    if (invalid) {
+      showToolError('textdiff-error', invalid);
+      return;
+    }
+    hideToolError('textdiff-error');
+    fileB = file;
+    nameB.textContent = `${file.name} (${formatBytes(file.size)})`;
+    updateBtn();
+  });
 
   btn.addEventListener('click', () => {
-    void (async () => {
-      const fileA = inputA.files?.[0];
-      const fileB = inputB.files?.[0];
+    void runBusy('textdiff-btn', async () => {
       if (!fileA || !fileB) return;
       hideToolError('textdiff-error');
       resultEl.classList.add('hidden');
@@ -141,7 +178,7 @@ export function setupTextDiff() {
       } finally {
         setStatus('textdiff-status', '');
       }
-    })();
+    });
   });
 
   downloadBtn.addEventListener('click', () => {

@@ -1,4 +1,4 @@
-import { $, formatBytes, hideToolError, resetToolResult, setStatus, loadPdf, getPdfLib, parseRanges, expandRanges, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
+import { $, attachToolChain, formatBytes, hideToolError, resetToolResult, runBusy, setStatus, loadPdf, getPdfLib, parseRanges, expandRanges, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
 
 export function setupExtract() {
 const extractState = setupSinglePdf('extract');
@@ -6,7 +6,7 @@ const extractState = setupSinglePdf('extract');
   const range = $<HTMLInputElement>('extract-range');
   let output: Uint8Array | null = null;
   $('extract-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('extract-btn', async () => {
       if (!extractState.bytes) return;
       hideToolError('extract-error');
       resetToolResult('extract');
@@ -25,13 +25,22 @@ const extractState = setupSinglePdf('extract');
         copied.forEach((page) => outputDoc.addPage(page));
         output = await outputDoc.save();
         $('extract-result-info').textContent = `${formatBytes(output.length)} · ${indices.length} pages`;
-        $('extract-result').classList.remove('hidden');
+        const resultEl = $('extract-result');
+        resultEl.classList.remove('hidden');
+        attachToolChain(
+          resultEl,
+          [
+            { id: 'compress', label: 'Compress PDF' },
+            { id: 'protect', label: 'Protect' },
+          ],
+          () => (output ? { bytes: output, name: `${baseName(extractState.file?.name ?? 'document')}-pages.pdf` } : null),
+        );
       } catch {
         showToolError('extract-error', 'Could not extract these pages. Check the range and try again.');
       } finally {
         setStatus('extract-status', '');
       }
-    })();
+    });
   });
   $('extract-download').addEventListener('click', () => {
     if (output) downloadBlob(pdfBlob(output), `${baseName(extractState.file?.name ?? 'document')}-pages.pdf`);
