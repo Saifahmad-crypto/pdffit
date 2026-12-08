@@ -342,7 +342,9 @@ function setupShortcuts(): void {
 
 function updateTitle(): void {
   const page = document.body.dataset.page ?? 'home';
-  document.title = t(`meta.${page}.title`);
+  const key = `meta.${page}.title`;
+  const translated = t(key);
+  if (translated !== key) document.title = translated;
 }
 
 function registerServiceWorker(): void {
