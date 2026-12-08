@@ -1454,7 +1454,7 @@ async function buildReportImage(result: CompressionResult): Promise<Blob | null>
 
   ctx.fillStyle = muted;
   ctx.font = '500 20px system-ui, sans-serif';
-  ctx.fillText('pdffit.vercel.app · Make any PDF fit.', 64, 588);
+  ctx.fillText('pdffit.vercel.app · Make any file fit.', 64, 588);
 
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
 }
@@ -1675,7 +1675,7 @@ const shareBtn = document.getElementById('share-btn') as HTMLButtonElement | nul
 shareBtn?.addEventListener('click', async () => {
   const shareUrl = 'https://pdffit.vercel.app/';
   const shareData = {
-    title: 'PDFFit — Make any PDF fit',
+    title: 'PDFFit — Make any file fit',
     text: 'Compress PDFs & resize exam photos (SSC, UPSC, NEET) 100% locally in your browser.',
     url: shareUrl,
   };
