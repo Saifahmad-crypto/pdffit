@@ -160,7 +160,7 @@
 
         <section class="home-tools" id="home-tools" aria-labelledby="home-tools-title">
           <div class="home-tools-head">
-            <p class="eyebrow"><span class="dot"></span> <span data-i18n="tools.eyebrow">PDF tools</span></p>
+            <p class="eyebrow"><span class="dot"></span> <span data-i18n="tools.eyebrow">01 · PDF &amp; image tools</span></p>
             <h2 id="home-tools-title" data-i18n="home.tools.heading">Every PDF tool, in one place</h2>
             <p class="home-tools-lede" data-i18n="home.tools.lede">Compress, merge, split, convert and clean up PDFs — all on your device.</p>
           </div>
@@ -452,19 +452,37 @@
 
         <section class="proof-strip" aria-label="Real compression example">
           <div class="proof-card">
-            <div class="proof-side">
-              <span class="proof-kicker">Before</span>
-              <strong class="proof-file">application-scan.pdf</strong>
-              <span class="proof-size">1.91 MB · 6 pages</span>
+            <div class="proof-side proof-side-row">
+              <div class="proof-doc proof-doc-before" aria-hidden="true">
+                <svg viewBox="0 0 32 40" fill="none">
+                  <path d="M4 3a2 2 0 0 1 2-2h14l8 8v28a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V3Z" fill="var(--surface-soft)" stroke="var(--border-strong)" stroke-width="1.3" />
+                  <path d="M20 1v6a2 2 0 0 0 2 2h6" stroke="var(--border-strong)" stroke-width="1.3" />
+                  <path d="M9 15h14M9 20h14M9 25h10M9 30h12" stroke="var(--muted)" stroke-width="1.4" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="proof-meta">
+                <span class="proof-kicker">Before</span>
+                <strong class="proof-file">application-scan.pdf</strong>
+                <span class="proof-size">1.91 MB · 6 pages</span>
+              </div>
             </div>
             <div class="proof-mid" aria-hidden="true">
               <span class="proof-target">Target: 200 KB</span>
               <span class="proof-arrow">→</span>
             </div>
-            <div class="proof-side proof-after">
-              <span class="proof-kicker">After · Exact target hit</span>
-              <strong class="proof-file">186 KB <span class="proof-badge">−90%</span></strong>
-              <span class="proof-size">Processed locally · 0 bytes uploaded</span>
+            <div class="proof-side proof-side-row proof-after">
+              <div class="proof-meta">
+                <span class="proof-kicker">After · Exact target hit</span>
+                <strong class="proof-file">186 KB <span class="proof-badge">−90%</span></strong>
+                <span class="proof-size">Processed locally · 0 bytes uploaded</span>
+              </div>
+              <div class="proof-doc proof-doc-after" aria-hidden="true">
+                <svg viewBox="0 0 32 40" fill="none">
+                  <path d="M4 3a2 2 0 0 1 2-2h14l8 8v28a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V3Z" fill="var(--success-bg)" stroke="var(--green)" stroke-width="1.3" />
+                  <path d="M20 1v6a2 2 0 0 0 2 2h6" stroke="var(--green)" stroke-width="1.3" />
+                  <path d="m10.5 22 3.5 3.5 7.5-7.5" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
             </div>
           </div>
         </section>

@@ -277,6 +277,7 @@ button:disabled {
 .nav-link.active {
   color: var(--text);
   background: var(--surface-soft);
+  box-shadow: inset 0 -2px 0 var(--primary);
 }
 
 .nav-dropdown {
@@ -974,9 +975,9 @@ button:disabled {
 
 .chip.active,
 .chip.active:hover:not(:disabled) {
-  border-color: var(--invert-bg);
-  background: var(--invert-bg);
-  color: var(--invert-text);
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #ffffff;
 }
 
 .chip:disabled {
@@ -2600,7 +2601,7 @@ button:disabled {
 .tool-progress-fill {
   height: 100%;
   width: 0%;
-  background: #10b981;
+  background: linear-gradient(90deg, var(--primary) 0%, #ef4444 100%);
   transition: width 0.2s ease;
 }
 
@@ -3654,6 +3655,43 @@ button:disabled {
   flex-direction: column;
   gap: 3px;
   min-width: 0;
+}
+
+.proof-side-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.proof-after.proof-side-row {
+  justify-content: flex-end;
+}
+
+.proof-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.proof-doc {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 40px;
+}
+
+.proof-doc svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.proof-file,
+.proof-size,
+.proof-badge,
+.proof-target,
+.chip {
+  font-variant-numeric: tabular-nums;
 }
 
 .proof-after {
