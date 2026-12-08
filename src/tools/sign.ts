@@ -13,6 +13,7 @@ import {
   setStatus,
   setupSinglePdf,
   setupTapToPlace,
+  showToast,
   showToolError,
 } from './shared';
 
@@ -39,12 +40,83 @@ export function setupSign() {
   });
 
   const ctx = pad.getContext('2d');
+  const colorSelect = $<HTMLSelectElement>('sign-color');
+  const typeInput = $<HTMLInputElement>('sign-type-input');
+  const typeBtn = $<HTMLButtonElement>('sign-type-btn');
+  const saveLocalBtn = $<HTMLButtonElement>('sign-save-local');
+  const loadLocalBtn = $<HTMLButtonElement>('sign-load-local');
+  const SAVED_SIGN_KEY = 'pdffit-saved-sign';
+
   if (ctx) {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 3;
-    ctx.strokeStyle = '#111111';
+    ctx.strokeStyle = colorSelect.value || '#111111';
   }
+  colorSelect.addEventListener('change', () => {
+    if (ctx) ctx.strokeStyle = colorSelect.value;
+  });
+
+  const refreshSavedBtn = () => {
+    try {
+      loadLocalBtn.classList.toggle('hidden', !localStorage.getItem(SAVED_SIGN_KEY));
+    } catch {
+      loadLocalBtn.classList.add('hidden');
+    }
+  };
+  refreshSavedBtn();
+
+  typeBtn.addEventListener('click', () => {
+    const name = typeInput.value.trim();
+    if (!name || !ctx) {
+      showToolError('sign-error', 'Type a name first to generate signature.');
+      return;
+    }
+    hideToolError('sign-error');
+    ctx.clearRect(0, 0, pad.width, pad.height);
+    ctx.save();
+    ctx.fillStyle = colorSelect.value || '#111111';
+    ctx.font = 'italic 54px Georgia, "Times New Roman", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(name, pad.width / 2, pad.height / 2, pad.width - 32);
+    ctx.restore();
+    uploadedPng = null;
+    hasDrawn = true;
+  });
+
+  saveLocalBtn.addEventListener('click', () => {
+    if (!hasDrawn && !uploadedPng) {
+      showToolError('sign-error', 'Draw, type, or upload a signature first.');
+      return;
+    }
+    try {
+      const dataUrl = pad.toDataURL('image/png');
+      localStorage.setItem(SAVED_SIGN_KEY, dataUrl);
+      refreshSavedBtn();
+      showToast('Signature saved for future PDFs!');
+    } catch {
+      showToolError('sign-error', 'Could not save signature locally.');
+    }
+  });
+
+  loadLocalBtn.addEventListener('click', () => {
+    try {
+      const dataUrl = localStorage.getItem(SAVED_SIGN_KEY);
+      if (!dataUrl || !ctx) return;
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, pad.width, pad.height);
+        ctx.drawImage(img, 0, 0, pad.width, pad.height);
+        uploadedPng = null;
+        hasDrawn = true;
+        showToast('Loaded saved signature');
+      };
+      img.src = dataUrl;
+    } catch {
+      // Ignore storage errors.
+    }
+  });
 
   let drawing = false;
   const point = (event: PointerEvent) => {

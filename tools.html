@@ -1254,12 +1254,23 @@
                 <div class="sign-pad-head">
                   <span class="tool-field-label" data-i18n="tools.sign.draw">Draw signature</span>
                   <div class="sign-pad-actions">
+                    <select class="tool-input" id="sign-color" aria-label="Signature ink color" style="height: 30px; font-size: 12px; width: auto;">
+                      <option value="#111111">Black Ink</option>
+                      <option value="#1d4ed8">Blue Ink</option>
+                      <option value="#0f172a">Navy Ink</option>
+                    </select>
                     <label class="btn ghost small" for="sign-upload" data-i18n="tools.sign.upload">Upload PNG</label>
                     <input id="sign-upload" type="file" accept="image/png,image/*" hidden />
+                    <button class="btn ghost small" id="sign-save-local" type="button">Save Sign</button>
+                    <button class="btn ghost small hidden" id="sign-load-local" type="button">Use Saved</button>
                     <button class="btn ghost small" id="sign-clear-pad" type="button" data-i18n="tools.pages.clear">Clear</button>
                   </div>
                 </div>
                 <canvas id="sign-pad" class="sign-pad" width="480" height="160"></canvas>
+                <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+                  <input class="tool-input" id="sign-type-input" type="text" placeholder="Or type your name to generate signature…" style="flex: 1; min-width: 180px;" />
+                  <button class="btn ghost small" id="sign-type-btn" type="button">Apply Typed</button>
+                </div>
               </div>
               <div class="option-grid">
                 <label class="tool-field">
@@ -1893,6 +1904,13 @@
                   <span>Tax %</span>
                   <input class="tool-input" id="inv-tax" type="number" min="0" max="100" value="18" />
                 </label>
+                <div class="tool-field">
+                  <span>Company Logo (optional)</span>
+                  <div class="tool-drop" id="inv-logo-drop" tabindex="0" role="button" aria-label="Select Company Logo">
+                    <input id="inv-logo" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden />
+                    <span id="inv-logo-name">Drop PNG/JPG logo</span>
+                  </div>
+                </div>
               </div>
               <label class="tool-field" style="margin-top: 12px;">
                 <span>Items (one per line: Description, Qty, Rate)</span>

@@ -429,6 +429,18 @@ export function setupImgEditor() {
     renderPreview();
   });
 
+  document.addEventListener('keydown', (event) => {
+    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z') return;
+    const panel = document.getElementById('tool-imgeditor');
+    if (!panel || panel.classList.contains('hidden')) return;
+    if ((event.target as HTMLElement)?.matches('input, textarea')) return;
+    if (markups.length > 0) {
+      event.preventDefault();
+      markups.pop();
+      renderPreview();
+    }
+  });
+
   qualityInput.addEventListener('input', () => {
     qualityVal.textContent = `${qualityInput.value}%`;
   });

@@ -1,4 +1,4 @@
-import { $, validatePdfFile, getPdfjs, pdfErrorKey, formatBytes, iconButton, ICONS, setupDrop, downloadBlob, getPdfLib, setStatus, hideToolError, showToolError, parseRanges } from './shared';
+import { $, validatePdfFile, getPdfjs, pdfErrorKey, formatBytes, iconButton, ICONS, setupDrop, setupPagePicker, downloadBlob, getPdfLib, setStatus, hideToolError, showToolError, parseRanges } from './shared';
 import { t } from '../i18n';
 
 export function setupSplit() {
@@ -21,6 +21,7 @@ const splitResultsInfo = $('split-results-info');
 const splitList = $('split-list');
 const splitRanges = $<HTMLInputElement>('split-ranges');
 const splitEvery = $<HTMLInputElement>('split-every');
+const splitPicker = setupPagePicker(splitRanges, splitRanges);
 
 function clearSplitResults() {
   splitParts = [];
@@ -35,6 +36,7 @@ function clearSplitFile() {
   splitPageCount = 0;
   splitFileEl.classList.add('hidden');
   splitBtn.disabled = true;
+  splitPicker.clear();
   clearSplitResults();
   hideToolError('split-error');
 }
@@ -65,6 +67,7 @@ async function loadSplitFile(file: File) {
   splitFileEl.classList.remove('hidden');
   splitBtn.disabled = false;
   splitRanges.placeholder = `1-${Math.min(3, splitPageCount)}, 5…`;
+  splitPicker.load(bytes, splitPageCount);
   clearSplitResults();
 }
 

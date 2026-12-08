@@ -1,4 +1,4 @@
-import { $, attachToolChain, downloadBlob, formatBytes, getPdfLib, hideToolError, pdfBlob, setStatus, showToolError } from './shared';
+import { $, attachToolChain, downloadBlob, formatBytes, getPdfLib, hideToolError, pdfBlob, setStatus, setupDrop, showToolError } from './shared';
 
 function safeAscii(text: string): string {
   return text.replace(/[^\x20-\x7E]/g, ' ').trim();
@@ -16,7 +16,47 @@ export function setupInvoice() {
   const resultEl = $('inv-result');
   const resultInfo = $('inv-result-info');
   const downloadBtn = $<HTMLButtonElement>('inv-download');
+  const logoDrop = $('inv-logo-drop');
+  const logoInput = $<HTMLInputElement>('inv-logo');
+  const logoName = $('inv-logo-name');
+  let logoFile: File | null = null;
   let output: Uint8Array | null = null;
+
+  const INV_PREFS_KEY = 'pdffit-invoice-prefs';
+  try {
+    const saved = localStorage.getItem(INV_PREFS_KEY);
+    if (saved) {
+      const prefs = JSON.parse(saved) as { from?: string; currency?: string; tax?: string };
+      if (prefs.from) fromInput.value = prefs.from;
+      if (prefs.currency) currencySelect.value = prefs.currency;
+      if (prefs.tax) taxInput.value = prefs.tax;
+    }
+  } catch {
+    // Ignore storage errors.
+  }
+
+  const savePrefs = () => {
+    try {
+      localStorage.setItem(
+        INV_PREFS_KEY,
+        JSON.stringify({
+          from: fromInput.value,
+          currency: currencySelect.value,
+          tax: taxInput.value,
+        }),
+      );
+    } catch {
+      // Ignore storage errors.
+    }
+  };
+  fromInput.addEventListener('input', savePrefs);
+  currencySelect.addEventListener('change', savePrefs);
+  taxInput.addEventListener('input', savePrefs);
+
+  setupDrop(logoDrop, logoInput, (files) => {
+    logoFile = files[0];
+    if (logoFile) logoName.textContent = `${logoFile.name} (${formatBytes(logoFile.size)})`;
+  });
 
   if (!dateInput.value) {
     dateInput.value = new Date().toISOString().slice(0, 10);
@@ -61,6 +101,18 @@ export function setupInvoice() {
         draw('INVOICE', 48, 775, 22, true);
         draw(`#${safeAscii(numInput.value || 'INV-001')}`, 48, 754, 11, false, rgb(0.4, 0.45, 0.52));
         draw(`Date: ${safeAscii(dateInput.value)}`, 430, 775, 11, false);
+        if (logoFile) {
+          try {
+            const lBytes = new Uint8Array(await logoFile.arrayBuffer());
+            const isPng = logoFile.type === 'image/png' || /\.png$/i.test(logoFile.name);
+            const emb = isPng ? await doc.embedPng(lBytes) : await doc.embedJpg(lBytes);
+            const lh = Math.min(44, (emb.height / emb.width) * 90);
+            const lw = (emb.width / emb.height) * lh;
+            page.drawImage(emb, { x: 547 - lw, y: 742 - lh / 2, width: lw, height: lh });
+          } catch {
+            // Skip invalid logo cleanly.
+          }
+        }
 
         draw('From:', 48, 712, 10, true, rgb(0.4, 0.45, 0.52));
         draw(fromInput.value || 'Your Business', 48, 696, 12, true);

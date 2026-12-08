@@ -236,6 +236,20 @@ export function setupEditPdf() {
     void renderPage();
   });
 
+  document.addEventListener('keydown', (event) => {
+    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z') return;
+    const panel = document.getElementById('tool-edit');
+    if (!panel || panel.classList.contains('hidden')) return;
+    if ((event.target as HTMLElement)?.matches('input, textarea')) return;
+    if (annotations.length > 0) {
+      event.preventDefault();
+      annotations.pop();
+      undoBtn.disabled = annotations.length === 0;
+      resetToolResult('edit');
+      void renderPage();
+    }
+  });
+
   saveBtn.addEventListener('click', () => {
     void (async () => {
       if (!bytes) return;

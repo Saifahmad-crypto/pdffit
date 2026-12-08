@@ -1,12 +1,19 @@
-import { $, attachToolChain, createZipBlob, formatBytes, hideToolError, resetToolResult, runBusy, setStatus, loadPdf, getPdfLib, parseRanges, expandRanges, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
+import { $, attachToolChain, createZipBlob, formatBytes, hideToolError, resetToolResult, runBusy, setStatus, loadPdf, getPdfLib, parseRanges, expandRanges, showToolError, downloadBlob, pdfBlob, baseName, setupPagePicker, setupSinglePdf } from './shared';
 
 export function setupRotate() {
-const rotateState = setupSinglePdf('rotate');
+const range = $<HTMLInputElement>('rotate-range');
+const rangeWrap = $('rotate-range-wrap');
+const rotatePicker = setupPagePicker(range, rangeWrap);
+const rotateState = setupSinglePdf('rotate', {
+  onLoad: (loaded) => {
+    if (loaded.bytes && loaded.files.length === 1) rotatePicker.load(loaded.bytes, loaded.pages);
+    else rotatePicker.clear();
+  },
+});
+$('rotate-clear').addEventListener('click', () => rotatePicker.clear());
 {
   const angle = $<HTMLSelectElement>('rotate-angle');
   const scope = $<HTMLSelectElement>('rotate-scope');
-  const rangeWrap = $('rotate-range-wrap');
-  const range = $<HTMLInputElement>('rotate-range');
   let output: Uint8Array | null = null;
   let zipOutput: Blob | null = null;
   scope.addEventListener('change', () => {

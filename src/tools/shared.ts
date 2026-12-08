@@ -87,15 +87,29 @@ export function showToast(message: string) {
 }
 
 export function downloadBlob(blob: Blob, name: string) {
+  let finalName = name;
+  const customInput = document.querySelector<HTMLInputElement>(
+    '.tool-panel:not(.hidden) .tool-result:not(.hidden) .tool-filename-input',
+  );
+  const customRaw = customInput?.value.trim();
+  if (customRaw) {
+    const clean = customRaw.replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').trim();
+    if (clean) {
+      const extMatch = name.match(/\.[^.]+$/);
+      finalName = extMatch && !clean.toLowerCase().endsWith(extMatch[0].toLowerCase())
+        ? `${clean}${extMatch[0]}`
+        : clean;
+    }
+  }
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = name;
+  anchor.download = finalName;
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast(`Downloaded ${name}`);
+  showToast(`Downloaded ${finalName}`);
 }
 
 export function showToolError(id: string, message: string) {
@@ -629,6 +643,22 @@ export function attachToolChain(
   getOutput: () => { bytes: Uint8Array; name: string } | null,
   getBefore?: () => Uint8Array | null,
 ) {
+  let nameInput = resultEl.querySelector<HTMLInputElement>('.tool-filename-input');
+  if (!nameInput) {
+    const nameRow = document.createElement('div');
+    nameRow.className = 'tool-filename-row';
+    const nameLabel = document.createElement('span');
+    nameLabel.textContent = 'Filename:';
+    nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = 'tool-input tool-filename-input';
+    nameInput.setAttribute('aria-label', 'Output filename');
+    nameRow.append(nameLabel, nameInput);
+    resultEl.append(nameRow);
+  }
+  const out = getOutput();
+  if (out) nameInput.value = out.name;
+
   if (!resultEl.querySelector('.tool-chain')) {
     const bar = document.createElement('div');
     bar.className = 'tool-chain';
@@ -644,13 +674,143 @@ export function attachToolChain(
       btn.textContent = target.label;
       btn.addEventListener('click', () => {
         const output = getOutput();
-        if (output) void chainToTool(target.id, output.bytes, output.name);
+        if (output) void chainToTool(target.id, output.bytes, nameInput?.value.trim() || output.name);
       });
       bar.append(btn);
     }
     resultEl.append(bar);
   }
   attachPdfPreview(resultEl, getOutput, getBefore);
+}
+
+export interface PagePickerController {
+  load: (bytes: Uint8Array, totalPages: number) => void;
+  clear: () => void;
+}
+
+function formatPagesToRanges(selected: Set<number>): string {
+  const sorted = Array.from(selected).sort((a, b) => a - b);
+  if (!sorted.length) return '';
+  const parts: string[] = [];
+  let start = sorted[0];
+  let prev = sorted[0];
+  for (let i = 1; i <= sorted.length; i++) {
+    const cur = sorted[i];
+    if (cur === prev + 1) {
+      prev = cur;
+      continue;
+    }
+    parts.push(start === prev ? String(start) : `${start}-${prev}`);
+    start = cur;
+    prev = cur;
+  }
+  return parts.join(', ');
+}
+
+export function setupPagePicker(
+  rangeInput: HTMLInputElement,
+  hostAfterEl: HTMLElement,
+): PagePickerController {
+  const wrap = document.createElement('div');
+  wrap.className = 'page-picker-wrap hidden';
+  const hint = document.createElement('p');
+  hint.className = 'tool-status';
+  hint.style.margin = '0 0 6px';
+  hint.textContent = 'Or click pages to select/deselect:';
+  const grid = document.createElement('div');
+  grid.className = 'page-picker-grid';
+  wrap.append(hint, grid);
+  hostAfterEl.insertAdjacentElement('afterend', wrap);
+
+  const selected = new Set<number>();
+  let total = 0;
+  let loadSeq = 0;
+
+  const syncGridSelection = () => {
+    grid.querySelectorAll<HTMLButtonElement>('.page-picker-item').forEach((item) => {
+      const p = Number(item.dataset.page);
+      item.classList.toggle('selected', selected.has(p));
+    });
+  };
+
+  rangeInput.addEventListener('input', () => {
+    if (!total) return;
+    selected.clear();
+    const parsed = parseRanges(rangeInput.value, total);
+    if (parsed) {
+      for (const [a, b] of parsed) {
+        for (let p = a; p <= b; p++) selected.add(p);
+      }
+    }
+    syncGridSelection();
+  });
+
+  return {
+    load: (bytes: Uint8Array, totalPages: number) => {
+      const seq = ++loadSeq;
+      total = totalPages;
+      selected.clear();
+      grid.innerHTML = '';
+      wrap.classList.remove('hidden');
+      const cap = Math.min(totalPages, 24);
+      for (let p = 1; p <= cap; p++) {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'page-picker-item';
+        item.dataset.page = String(p);
+        const cvs = document.createElement('canvas');
+        const num = document.createElement('span');
+        num.textContent = String(p);
+        item.append(cvs, num);
+        item.addEventListener('click', () => {
+          if (selected.has(p)) selected.delete(p);
+          else selected.add(p);
+          item.classList.toggle('selected', selected.has(p));
+          rangeInput.value = formatPagesToRanges(selected);
+          rangeInput.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        grid.append(item);
+      }
+      if (totalPages > cap) {
+        hint.textContent = `Click pages (showing 1–${cap} of ${totalPages}) or type ranges:`;
+      } else {
+        hint.textContent = 'Click pages to select/deselect:';
+      }
+      void (async () => {
+        const pdfjs = await getPdfjs();
+        const task = pdfjs.getDocument({ data: bytes.slice() });
+        try {
+          const doc = await task.promise;
+          const canvases = grid.querySelectorAll<HTMLCanvasElement>('canvas');
+          for (let p = 1; p <= cap; p++) {
+            if (seq !== loadSeq) return;
+            const page = await doc.getPage(p);
+            const base = page.getViewport({ scale: 1 });
+            const scale = 56 / Math.max(1, base.width);
+            const vp = page.getViewport({ scale });
+            const c = canvases[p - 1];
+            if (!c) continue;
+            c.width = Math.max(1, Math.round(vp.width));
+            c.height = Math.max(1, Math.round(vp.height));
+            const ctx = c.getContext('2d');
+            if (ctx) await page.render({ canvas: c, canvasContext: ctx, viewport: vp }).promise;
+            page.cleanup();
+          }
+        } catch {
+          // Ignore thumbnail errors; page numbers still work.
+        } finally {
+          void task.destroy();
+        }
+      })();
+    },
+    clear: () => {
+      loadSeq++;
+      total = 0;
+      selected.clear();
+      grid.innerHTML = '';
+      wrap.classList.add('hidden');
+    },
+  };
 }
 
 export async function runBusy(btnId: string, task: () => Promise<void>): Promise<void> {

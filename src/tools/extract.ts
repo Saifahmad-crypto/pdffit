@@ -1,9 +1,15 @@
-import { $, attachToolChain, formatBytes, hideToolError, resetToolResult, runBusy, setStatus, loadPdf, getPdfLib, parseRanges, expandRanges, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
+import { $, attachToolChain, formatBytes, hideToolError, resetToolResult, runBusy, setStatus, loadPdf, getPdfLib, parseRanges, expandRanges, showToolError, downloadBlob, pdfBlob, baseName, setupPagePicker, setupSinglePdf } from './shared';
 
 export function setupExtract() {
-const extractState = setupSinglePdf('extract');
+const range = $<HTMLInputElement>('extract-range');
+const extractPicker = setupPagePicker(range, range.closest('.tool-field') ?? range);
+const extractState = setupSinglePdf('extract', {
+  onLoad: (loaded) => {
+    if (loaded.bytes) extractPicker.load(loaded.bytes, loaded.pages);
+  },
+});
+$('extract-clear').addEventListener('click', () => extractPicker.clear());
 {
-  const range = $<HTMLInputElement>('extract-range');
   let output: Uint8Array | null = null;
   $('extract-btn').addEventListener('click', () => {
     void runBusy('extract-btn', async () => {
