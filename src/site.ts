@@ -84,6 +84,8 @@ function setupActiveNav(): void {
     tools: '.nav-dropdown-trigger',
     about: '.nav-link[href="./about.html"]',
     privacy: '.nav-link[href="./privacy.html"]',
+    terms: '.nav-link[href="./terms.html"]',
+    contact: '.nav-link[href="./contact.html"]',
     faq: '.nav-link[href="./faq.html"]',
   };
   const selector = selectors[page];
