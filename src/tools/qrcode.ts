@@ -9,13 +9,20 @@ import {
   loadPdf,
   pdfBlob,
   resetToolResult,
+  runBusy,
   setStatus,
   setupSinglePdf,
+  setupTapToPlace,
   showToolError,
 } from './shared';
 
 export function setupQrCode() {
-  const state = setupSinglePdf('qr');
+  const tapPlace = setupTapToPlace('qr');
+  const state = setupSinglePdf('qr', {
+    onLoad: (loaded) => {
+      if (loaded.bytes) tapPlace.loadPage(loaded.bytes, 1);
+    },
+  });
   const contentInput = $<HTMLInputElement>('qr-content');
   const posSelect = $<HTMLSelectElement>('qr-position');
   const sizeInput = $<HTMLInputElement>('qr-size');
@@ -23,7 +30,7 @@ export function setupQrCode() {
   let output: Uint8Array | null = null;
 
   $('qr-btn').addEventListener('click', () => {
-    void (async () => {
+    void runBusy('qr-btn', async () => {
       if (!state.bytes) return;
       const text = contentInput.value.trim();
       if (!text) {
@@ -48,11 +55,20 @@ export function setupQrCode() {
         const targetPage = Math.max(0, Number(pageInput.value) || 0);
         const targets = targetPage === 0 ? pages : pages[targetPage - 1] ? [pages[targetPage - 1]] : [pages[0]];
 
+        const custom = tapPlace.getPosition();
         for (const page of targets) {
           const { width, height } = page.getSize();
           const pos = posSelect.value;
-          const x = pos.includes('right') ? width - sizePt - margin : margin;
-          const y = pos.includes('top') ? height - sizePt - margin : margin;
+          const x = custom
+            ? Math.max(4, Math.min(width - sizePt - 4, custom.nx * width - sizePt / 2))
+            : pos.includes('right')
+              ? width - sizePt - margin
+              : margin;
+          const y = custom
+            ? Math.max(4, Math.min(height - sizePt - 4, (1 - custom.ny) * height - sizePt / 2))
+            : pos.includes('top')
+              ? height - sizePt - margin
+              : margin;
           page.drawImage(qrImg, { x, y, width: sizePt, height: sizePt });
         }
 
@@ -72,7 +88,7 @@ export function setupQrCode() {
       } finally {
         setStatus('qr-status', '');
       }
-    })();
+    });
   });
 
   $('qr-download').addEventListener('click', () => {

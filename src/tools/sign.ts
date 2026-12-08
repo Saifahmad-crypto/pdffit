@@ -12,6 +12,7 @@ import {
   runBusy,
   setStatus,
   setupSinglePdf,
+  setupTapToPlace,
   showToolError,
 } from './shared';
 
@@ -28,10 +29,12 @@ export function setupSign() {
   let uploadedPng: Uint8Array | null = null;
   let output: Uint8Array | null = null;
 
+  const tapPlace = setupTapToPlace('sign');
   const state = setupSinglePdf('sign', {
     onLoad: (loaded) => {
       pageInput.max = String(loaded.pages);
       if (Number(pageInput.value) > loaded.pages) pageInput.value = String(loaded.pages);
+      if (loaded.bytes) tapPlace.loadPage(loaded.bytes, Number(pageInput.value) || 1);
     },
   });
 
@@ -151,7 +154,11 @@ export function setupSign() {
 
         let x = width - targetW - margin;
         let y = margin;
-        if (posSelect.value === 'bottom-left') {
+        const custom = tapPlace.getPosition();
+        if (custom) {
+          x = Math.max(4, Math.min(width - targetW - 4, custom.nx * width - targetW / 2));
+          y = Math.max(4, Math.min(height - targetH - 4, (1 - custom.ny) * height - targetH / 2));
+        } else if (posSelect.value === 'bottom-left') {
           x = margin;
         } else if (posSelect.value === 'bottom-center') {
           x = (width - targetW) / 2;

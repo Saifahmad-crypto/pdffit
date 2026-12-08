@@ -7,6 +7,7 @@ import {
   hideToolError,
   pdfBlob,
   setStatus,
+  setupDrop,
   showToolError,
 } from './shared';
 
@@ -40,7 +41,9 @@ function parseCsvRows(text: string): string[][] {
 }
 
 export function setupCsv2Pdf() {
+  const fileDrop = $('csv2pdf-file-drop');
   const fileInput = $<HTMLInputElement>('csv2pdf-file');
+  const fileName = $('csv2pdf-file-name');
   const textEl = $<HTMLTextAreaElement>('csv2pdf-text');
   const sizeSelect = $<HTMLSelectElement>('csv2pdf-size');
   const btn = $<HTMLButtonElement>('csv2pdf-btn');
@@ -49,9 +52,10 @@ export function setupCsv2Pdf() {
   const downloadBtn = $<HTMLButtonElement>('csv2pdf-download');
   let output: Uint8Array | null = null;
 
-  fileInput.addEventListener('change', () => {
-    const f = fileInput.files?.[0];
+  setupDrop(fileDrop, fileInput, (files) => {
+    const f = files[0];
     if (!f) return;
+    fileName.textContent = `${f.name} (${formatBytes(f.size)})`;
     void f.text().then((txt) => {
       textEl.value = txt;
     });

@@ -486,3 +486,101 @@ export async function runBusy(btnId: string, task: () => Promise<void>): Promise
     if (btn) btn.disabled = false;
   }
 }
+
+export interface TapPlacement {
+  getPosition: () => { nx: number; ny: number } | null;
+  loadPage: (bytes: Uint8Array, pageNum?: number) => void;
+  clear: () => void;
+}
+
+export function setupTapToPlace(prefix: string): TapPlacement {
+  const box = document.getElementById(`${prefix}-tap-box`);
+  const canvas = document.getElementById(`${prefix}-tap-canvas`) as HTMLCanvasElement | null;
+  const resetBtn = document.getElementById(`${prefix}-tap-reset`);
+  const statusEl = document.getElementById(`${prefix}-tap-status`);
+  if (!box || !canvas) {
+    return { getPosition: () => null, loadPage: () => {}, clear: () => {} };
+  }
+
+  let baseCanvas: HTMLCanvasElement | null = null;
+  let customPos: { nx: number; ny: number } | null = null;
+
+  const redraw = () => {
+    if (!baseCanvas) return;
+    canvas.width = baseCanvas.width;
+    canvas.height = baseCanvas.height;
+    canvas.style.width = baseCanvas.style.width;
+    canvas.style.height = baseCanvas.style.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(baseCanvas, 0, 0);
+    if (customPos) {
+      const px = customPos.nx * canvas.width;
+      const py = customPos.ny * canvas.height;
+      ctx.save();
+      ctx.strokeStyle = '#10b981';
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(px, py, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(px - 16, py);
+      ctx.lineTo(px + 16, py);
+      ctx.moveTo(px, py - 16);
+      ctx.lineTo(px, py + 16);
+      ctx.stroke();
+      ctx.restore();
+      if (statusEl) {
+        statusEl.textContent = `Custom (${Math.round(customPos.nx * 100)}%, ${Math.round(customPos.ny * 100)}%)`;
+      }
+    } else if (statusEl) {
+      statusEl.textContent = 'Using preset dropdown';
+    }
+  };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!baseCanvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = Math.max(0.03, Math.min(0.97, (e.clientX - rect.left) / rect.width));
+    const ny = Math.max(0.03, Math.min(0.97, (e.clientY - rect.top) / rect.height));
+    customPos = { nx, ny };
+    redraw();
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    customPos = null;
+    redraw();
+  });
+
+  document.getElementById(`${prefix}-clear`)?.addEventListener('click', () => {
+    customPos = null;
+    baseCanvas = null;
+    box.classList.add('hidden');
+  });
+
+  return {
+    getPosition: () => customPos,
+    loadPage: (bytes: Uint8Array, pageNum = 1) => {
+      customPos = null;
+      const offscreen = document.createElement('canvas');
+      void renderPdfPageCanvas(bytes, pageNum, offscreen, 260)
+        .then(() => {
+          baseCanvas = offscreen;
+          box.classList.remove('hidden');
+          redraw();
+        })
+        .catch(() => {
+          box.classList.add('hidden');
+        });
+    },
+    clear: () => {
+      customPos = null;
+      baseCanvas = null;
+      box.classList.add('hidden');
+    },
+  };
+}

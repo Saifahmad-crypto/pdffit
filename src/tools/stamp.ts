@@ -12,11 +12,17 @@ import {
   runBusy,
   setStatus,
   setupSinglePdf,
+  setupTapToPlace,
   showToolError,
 } from './shared';
 
 export function setupStamp() {
-  const state = setupSinglePdf('stamp');
+  const tapPlace = setupTapToPlace('stamp');
+  const state = setupSinglePdf('stamp', {
+    onLoad: (loaded) => {
+      if (loaded.bytes) tapPlace.loadPage(loaded.bytes, 1);
+    },
+  });
   const presetSelect = $<HTMLSelectElement>('stamp-preset');
   const customInput = $<HTMLInputElement>('stamp-custom');
   const colorSelect = $<HTMLSelectElement>('stamp-color');
@@ -65,7 +71,12 @@ export function setupStamp() {
           let cx = width / 2;
           let cy = height / 2;
           let angle = 25;
-          if (posSelect.value === 'top-right') {
+          const custom = tapPlace.getPosition();
+          if (custom) {
+            cx = custom.nx * width;
+            cy = (1 - custom.ny) * height;
+            angle = -8;
+          } else if (posSelect.value === 'top-right') {
             cx = width - boxW / 2 - 36;
             cy = height - boxH / 2 - 36;
             angle = -8;

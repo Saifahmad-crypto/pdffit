@@ -69,6 +69,8 @@
             </div>
           </div>
 
+          <div class="recent-tools-bar hidden" id="recent-tools-bar" aria-label="Recent tools"></div>
+
           <div class="tool-tabs" role="tablist" aria-label="PDF tools">
             <button class="tool-tab" id="tab-compress" type="button" role="tab" aria-selected="false" aria-controls="tool-compress" data-tool="compress" data-cat="optimize" data-i18n="tools.tab.compress">Compress</button>
             <button class="tool-tab active" id="tab-merge" type="button" role="tab" aria-selected="true" aria-controls="tool-merge" data-tool="merge" data-cat="organize" data-keywords="interleave duplex odd even batchrename rename">Merge, Duplex &amp; Rename</button>
@@ -435,14 +437,20 @@
                 <summary>Join Photo + Signature into one image (Exam portals)</summary>
                 <div class="imgc-joiner-body">
                   <div class="option-grid">
-                    <label class="tool-field">
+                    <div class="tool-field">
                       <span>Photo</span>
-                      <input class="tool-input" id="join-photo" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
-                    </label>
-                    <label class="tool-field">
+                      <div class="tool-drop" id="join-photo-drop" tabindex="0" role="button" aria-label="Select Photo">
+                        <input id="join-photo" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden />
+                        <span id="join-photo-name">Drop photo or click to browse</span>
+                      </div>
+                    </div>
+                    <div class="tool-field">
                       <span>Signature</span>
-                      <input class="tool-input" id="join-sign" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
-                    </label>
+                      <div class="tool-drop" id="join-sign-drop" tabindex="0" role="button" aria-label="Select Signature">
+                        <input id="join-sign" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden />
+                        <span id="join-sign-name">Drop signature or click to browse</span>
+                      </div>
+                    </div>
                   </div>
                   <div class="imgc-dims-row" style="margin-top: 10px;">
                     <input id="join-kb" type="number" min="10" max="500" step="5" value="50" inputmode="numeric" aria-label="Joined image target KB" />
@@ -1088,6 +1096,13 @@
                   <input class="tool-input" id="sign-size" type="number" min="15" max="140" value="45" />
                 </label>
               </div>
+              <div class="tap-place-box hidden" id="sign-tap-box">
+                <div class="tap-place-head">
+                  <span>Tap page to set custom signature spot: <strong id="sign-tap-status">Using preset dropdown</strong></span>
+                  <button class="btn ghost small" id="sign-tap-reset" type="button">Use Preset</button>
+                </div>
+                <canvas class="tap-place-canvas" id="sign-tap-canvas"></canvas>
+              </div>
               <div class="tool-actions">
                 <button class="btn primary" id="sign-btn" type="button" disabled data-i18n="tools.sign.btn">Sign PDF</button>
                 <span class="tool-status" id="sign-status" role="status"></span>
@@ -1356,14 +1371,20 @@
                 <p>Combine Aadhaar, PAN, or Voter ID front and back photos at exact 85.6×54 mm card size.</p>
               </div>
               <div class="option-grid">
-                <label class="tool-field">
+                <div class="tool-field">
                   <span>Front image</span>
-                  <input class="tool-input" id="idcard-front" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
-                </label>
-                <label class="tool-field">
+                  <div class="tool-drop" id="idcard-front-drop" tabindex="0" role="button" aria-label="Select Front ID Image">
+                    <input id="idcard-front" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden />
+                    <span id="idcard-front-name">Drop front ID photo</span>
+                  </div>
+                </div>
+                <div class="tool-field">
                   <span>Back image</span>
-                  <input class="tool-input" id="idcard-back" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
-                </label>
+                  <div class="tool-drop" id="idcard-back-drop" tabindex="0" role="button" aria-label="Select Back ID Image">
+                    <input id="idcard-back" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden />
+                    <span id="idcard-back-name">Drop back ID photo</span>
+                  </div>
+                </div>
                 <label class="tool-field">
                   <span>Layout</span>
                   <select class="tool-input" id="idcard-layout">
@@ -1395,10 +1416,13 @@
                 <p>Tile one passport photo onto a 300 DPI 4×6 or A4 sheet with cut lines.</p>
               </div>
               <div class="option-grid">
-                <label class="tool-field">
+                <div class="tool-field">
                   <span>Passport photo</span>
-                  <input class="tool-input" id="photosheet-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
-                </label>
+                  <div class="tool-drop" id="photosheet-drop" tabindex="0" role="button" aria-label="Select Passport Photo">
+                    <input id="photosheet-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden />
+                    <span id="photosheet-name">Drop passport photo or click to browse</span>
+                  </div>
+                </div>
                 <label class="tool-field">
                   <span>Sheet layout</span>
                   <select class="tool-input" id="photosheet-layout">
@@ -1412,6 +1436,20 @@
                 <input id="photosheet-cutlines" type="checkbox" checked />
                 <span>Draw light cut lines around photos</span>
               </label>
+              <div class="photosheet-editor hidden" id="photosheet-editor">
+                <div class="photosheet-toolbar">
+                  <label class="tool-field inline">
+                    <span>Zoom</span>
+                    <input id="photosheet-zoom" type="range" min="1" max="2.5" step="0.05" value="1" />
+                  </label>
+                  <button class="btn ghost small" id="photosheet-reset-frame" type="button">Center Photo</button>
+                  <button class="btn ghost small" id="photosheet-reset-slots" type="button">Enable All Slots</button>
+                </div>
+                <p class="tool-status" style="margin: 0 0 8px;">Drag on preview to adjust framing · Tap any slot to skip/include it</p>
+                <div class="photosheet-stage">
+                  <canvas class="photosheet-preview" id="photosheet-preview"></canvas>
+                </div>
+              </div>
               <div class="tool-actions">
                 <button class="btn primary" id="photosheet-btn" type="button" disabled>Generate Sheet</button>
                 <span class="tool-status" id="photosheet-status" role="status"></span>
@@ -1469,6 +1507,13 @@
                   <span>Page (0 = all)</span>
                   <input class="tool-input" id="qr-page" type="number" min="0" value="1" />
                 </label>
+              </div>
+              <div class="tap-place-box hidden" id="qr-tap-box">
+                <div class="tap-place-head">
+                  <span>Tap page to set custom QR spot: <strong id="qr-tap-status">Using preset dropdown</strong></span>
+                  <button class="btn ghost small" id="qr-tap-reset" type="button">Use Preset</button>
+                </div>
+                <canvas class="tap-place-canvas" id="qr-tap-canvas"></canvas>
               </div>
               <div class="tool-actions">
                 <button class="btn primary" id="qr-btn" type="button" disabled>Stamp QR Code</button>
@@ -1720,10 +1765,13 @@
                 <p>Generate personalized PDF certificates for a list of names from one template.</p>
               </div>
               <div class="option-grid">
-                <label class="tool-field">
+                <div class="tool-field">
                   <span>Template (PDF, JPG, PNG)</span>
-                  <input class="tool-input" id="cert-template" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
-                </label>
+                  <div class="tool-drop" id="cert-template-drop" tabindex="0" role="button" aria-label="Select Certificate Template">
+                    <input id="cert-template" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden />
+                    <span id="cert-template-name">Drop template (PDF/JPG/PNG)</span>
+                  </div>
+                </div>
                 <label class="tool-field">
                   <span>Name vertical position (% from top)</span>
                   <input class="tool-input" id="cert-y" type="number" min="5" max="95" value="52" />
@@ -2139,6 +2187,13 @@
                 <label class="tool-field" style="justify-content: center;">
                   <span><input id="stamp-date" type="checkbox" checked /> Include today's date</span>
                 </label>
+              </div>
+              <div class="tap-place-box hidden" id="stamp-tap-box">
+                <div class="tap-place-head">
+                  <span>Tap page to set custom stamp spot: <strong id="stamp-tap-status">Using preset dropdown</strong></span>
+                  <button class="btn ghost small" id="stamp-tap-reset" type="button">Use Preset</button>
+                </div>
+                <canvas class="tap-place-canvas" id="stamp-tap-canvas"></canvas>
               </div>
               <div class="tool-actions">
                 <button class="btn primary" id="stamp-btn" type="button" disabled>Apply Stamp</button>
@@ -2811,10 +2866,13 @@
                 <p>Upload a .csv file or paste comma-separated rows to generate a clean paginated PDF table.</p>
               </div>
               <div class="option-grid">
-                <label class="tool-field">
+                <div class="tool-field">
                   <span>Upload CSV File (optional)</span>
-                  <input class="tool-input" id="csv2pdf-file" type="file" accept=".csv,text/csv" />
-                </label>
+                  <div class="tool-drop" id="csv2pdf-file-drop" tabindex="0" role="button" aria-label="Select CSV File">
+                    <input id="csv2pdf-file" type="file" accept=".csv,text/csv" hidden />
+                    <span id="csv2pdf-file-name">Drop .csv file or click to browse</span>
+                  </div>
+                </div>
                 <label class="tool-field">
                   <span>Page Size</span>
                   <select class="tool-input" id="csv2pdf-size">

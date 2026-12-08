@@ -532,6 +532,61 @@ function renderSubtoolBar(activeTool: Tool) {
   subtoolBar.classList.remove('hidden');
 }
 
+const RECENT_TOOLS_KEY = 'pdffit-recent-tools';
+const recentToolsBar = document.getElementById('recent-tools-bar');
+
+function getToolDisplayName(tool: Tool): string {
+  return (
+    TOOL_GROUP_BY_ID.get(tool)?.items.find((item) => item.id === tool)?.label ??
+    tabs.find((t) => t.dataset.tool === tool)?.textContent?.trim() ??
+    tool
+  );
+}
+
+function renderRecentTools(activeTool: Tool) {
+  if (!recentToolsBar) return;
+  let items: Tool[] = [];
+  try {
+    const raw = localStorage.getItem(RECENT_TOOLS_KEY);
+    if (raw) {
+      items = (JSON.parse(raw) as string[]).filter((id): id is Tool => TOOL_IDS.includes(id as Tool));
+    }
+  } catch {
+    items = [];
+  }
+  const chips = items.filter((id) => id !== activeTool).slice(0, 4);
+  if (!chips.length) {
+    recentToolsBar.classList.add('hidden');
+    recentToolsBar.innerHTML = '';
+    return;
+  }
+  recentToolsBar.innerHTML = '';
+  const label = document.createElement('span');
+  label.className = 'recent-tools-label';
+  label.textContent = 'Recent:';
+  recentToolsBar.append(label);
+  for (const id of chips) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip small';
+    btn.textContent = getToolDisplayName(id);
+    btn.addEventListener('click', () => selectTool(id));
+    recentToolsBar.append(btn);
+  }
+  recentToolsBar.classList.remove('hidden');
+}
+
+function recordRecentTool(tool: Tool) {
+  try {
+    const raw = localStorage.getItem(RECENT_TOOLS_KEY);
+    const prev = raw ? (JSON.parse(raw) as string[]) : [];
+    const next = [tool, ...prev.filter((id) => id !== tool && TOOL_IDS.includes(id as Tool))].slice(0, 5);
+    localStorage.setItem(RECENT_TOOLS_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage errors in restricted contexts.
+  }
+}
+
 function selectTool(tool: Tool, updateHash = true) {
   const group = TOOL_GROUP_BY_ID.get(tool);
   const activeTabTool = group ? group.primary : tool;
@@ -545,6 +600,8 @@ function selectTool(tool: Tool, updateHash = true) {
     panels[key].classList.toggle('hidden', key !== tool);
   }
   renderSubtoolBar(tool);
+  if (updateHash) recordRecentTool(tool);
+  renderRecentTools(tool);
   tabs.find((tab) => tab.dataset.tool === activeTabTool)?.scrollIntoView({
     behavior: 'smooth',
     block: 'nearest',

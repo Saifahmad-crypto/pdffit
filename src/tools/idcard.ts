@@ -7,6 +7,7 @@ import {
   hideToolError,
   pdfBlob,
   setStatus,
+  setupDrop,
   showToolError,
 } from './shared';
 
@@ -32,26 +33,38 @@ async function imageToJpgBytes(file: File, grayscale: boolean): Promise<Uint8Arr
 }
 
 export function setupIdCard() {
+  const frontDrop = $('idcard-front-drop');
+  const backDrop = $('idcard-back-drop');
   const frontInput = $<HTMLInputElement>('idcard-front');
   const backInput = $<HTMLInputElement>('idcard-back');
+  const frontName = $('idcard-front-name');
+  const backName = $('idcard-back-name');
   const layoutSelect = $<HTMLSelectElement>('idcard-layout');
   const grayCheck = $<HTMLInputElement>('idcard-gray');
   const btn = $<HTMLButtonElement>('idcard-btn');
   const resultEl = $('idcard-result');
   const resultInfo = $('idcard-result-info');
   const downloadBtn = $<HTMLButtonElement>('idcard-download');
+  let frontFile: File | null = null;
+  let backFile: File | null = null;
   let output: Uint8Array | null = null;
 
   const updateBtn = () => {
-    btn.disabled = !(frontInput.files?.length && backInput.files?.length);
+    btn.disabled = !(frontFile && backFile);
   };
-  frontInput.addEventListener('change', updateBtn);
-  backInput.addEventListener('change', updateBtn);
+  setupDrop(frontDrop, frontInput, (files) => {
+    frontFile = files[0];
+    frontName.textContent = `${frontFile.name} (${formatBytes(frontFile.size)})`;
+    updateBtn();
+  });
+  setupDrop(backDrop, backInput, (files) => {
+    backFile = files[0];
+    backName.textContent = `${backFile.name} (${formatBytes(backFile.size)})`;
+    updateBtn();
+  });
 
   btn.addEventListener('click', () => {
     void (async () => {
-      const frontFile = frontInput.files?.[0];
-      const backFile = backInput.files?.[0];
       if (!frontFile || !backFile) return;
       hideToolError('idcard-error');
       resultEl.classList.add('hidden');

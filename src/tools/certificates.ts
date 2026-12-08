@@ -1,4 +1,4 @@
-import { $, downloadBlob, formatBytes, getPdfLib, hideToolError, setStatus, showToolError } from './shared';
+import { $, downloadBlob, formatBytes, getPdfLib, hideToolError, setStatus, setupDrop, showToolError } from './shared';
 
 function safeAscii(text: string): string {
   return text.replace(/[^\x20-\x7E]/g, ' ').trim();
@@ -12,7 +12,9 @@ function hexToRgb(hex: string): [number, number, number] {
 }
 
 export function setupCertificates() {
+  const tplDrop = $('cert-template-drop');
   const tplInput = $<HTMLInputElement>('cert-template');
+  const tplName = $('cert-template-name');
   const namesInput = $<HTMLTextAreaElement>('cert-names');
   const yInput = $<HTMLInputElement>('cert-y');
   const sizeInput = $<HTMLInputElement>('cert-size');
@@ -21,15 +23,17 @@ export function setupCertificates() {
   const resultEl = $('cert-result');
   const resultInfo = $('cert-result-info');
   const downloadBtn = $<HTMLButtonElement>('cert-download');
+  let tplFile: File | null = null;
   let zipBlob: Blob | null = null;
 
-  tplInput.addEventListener('change', () => {
-    btn.disabled = !(tplInput.files && tplInput.files.length > 0);
+  setupDrop(tplDrop, tplInput, (files) => {
+    tplFile = files[0];
+    tplName.textContent = `${tplFile.name} (${formatBytes(tplFile.size)})`;
+    btn.disabled = false;
   });
 
   btn.addEventListener('click', () => {
     void (async () => {
-      const tplFile = tplInput.files?.[0];
       if (!tplFile) return;
       const names = namesInput.value
         .split(/\r?\n/)

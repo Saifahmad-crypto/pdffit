@@ -656,15 +656,34 @@ imgcStampEnable?.addEventListener('change', () => {
   imgcStampFields?.classList.toggle('hidden', !imgcStampEnable.checked);
 });
 
+const joinPhotoDrop = document.getElementById('join-photo-drop');
+const joinSignDrop = document.getElementById('join-sign-drop');
+const joinPhotoName = document.getElementById('join-photo-name');
+const joinSignName = document.getElementById('join-sign-name');
+let joinPhotoFile: File | null = null;
+let joinSignFile: File | null = null;
+
 const updateJoinButton = () => {
   if (!joinBtn) return;
-  joinBtn.disabled = !(joinPhotoInput?.files?.length && joinSignInput?.files?.length);
+  joinBtn.disabled = !(joinPhotoFile && joinSignFile);
 };
-joinPhotoInput?.addEventListener('change', updateJoinButton);
-joinSignInput?.addEventListener('change', updateJoinButton);
+if (joinPhotoDrop && joinPhotoInput) {
+  setupDrop(joinPhotoDrop, joinPhotoInput, (files) => {
+    joinPhotoFile = files[0];
+    if (joinPhotoName) joinPhotoName.textContent = `${joinPhotoFile.name} (${formatBytes(joinPhotoFile.size)})`;
+    updateJoinButton();
+  });
+}
+if (joinSignDrop && joinSignInput) {
+  setupDrop(joinSignDrop, joinSignInput, (files) => {
+    joinSignFile = files[0];
+    if (joinSignName) joinSignName.textContent = `${joinSignFile.name} (${formatBytes(joinSignFile.size)})`;
+    updateJoinButton();
+  });
+}
 joinBtn?.addEventListener('click', async () => {
-  const photoFile = joinPhotoInput?.files?.[0];
-  const signFile = joinSignInput?.files?.[0];
+  const photoFile = joinPhotoFile;
+  const signFile = joinSignFile;
   if (!photoFile || !signFile) return;
   joinBtn.disabled = true;
   if (joinStatus) {
