@@ -64,6 +64,9 @@ export function setupImgEditor() {
   const markupText = $<HTMLInputElement>('imgeditor-markup-text');
   const markupColor = $<HTMLInputElement>('imgeditor-markup-color');
   const markupUndoBtn = $<HTMLButtonElement>('imgeditor-undo');
+  const targetWInput = $<HTMLInputElement>('imgeditor-target-w');
+  const targetHInput = $<HTMLInputElement>('imgeditor-target-h');
+  const circleCheck = $<HTMLInputElement>('imgeditor-circle');
 
   let currentFile: File | null = null;
   let sourceBmp: ImageBitmap | null = null;
@@ -171,25 +174,69 @@ export function setupImgEditor() {
     applyMarkupsToCanvas(canvas, previewScale);
 
     const ctx = canvas.getContext('2d');
-    if (ctx && (cropRect.x > 0 || cropRect.y > 0 || cropRect.w < 1 || cropRect.h < 1 || activeTab === 'crop')) {
+    if (ctx && (cropRect.x > 0 || cropRect.y > 0 || cropRect.w < 1 || cropRect.h < 1 || activeTab === 'crop' || circleCheck.checked)) {
       const cx = cropRect.x * canvas.width;
       const cy = cropRect.y * canvas.height;
       const cw = cropRect.w * canvas.width;
       const ch = cropRect.h * canvas.height;
       ctx.save();
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
       ctx.beginPath();
       ctx.rect(0, 0, canvas.width, canvas.height);
-      ctx.rect(cx, cy, cw, ch);
+      if (circleCheck.checked) {
+        ctx.ellipse(cx + cw / 2, cy + ch / 2, Math.max(1, cw / 2), Math.max(1, ch / 2), 0, 0, Math.PI * 2);
+      } else {
+        ctx.rect(cx, cy, cw, ch);
+      }
       ctx.fill('evenodd');
+
+      // 3x3 Rule-of-Thirds grid inside crop area
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 2; i++) {
+        const gx = cx + (cw * i) / 3;
+        const gy = cy + (ch * i) / 3;
+        ctx.beginPath();
+        ctx.moveTo(gx, cy);
+        ctx.lineTo(gx, cy + ch);
+        ctx.moveTo(cx, gy);
+        ctx.lineTo(cx + cw, gy);
+        ctx.stroke();
+      }
+
       ctx.strokeStyle = '#10b981';
       ctx.lineWidth = 2;
-      ctx.strokeRect(cx, cy, cw, ch);
+      if (circleCheck.checked) {
+        ctx.beginPath();
+        ctx.ellipse(cx + cw / 2, cy + ch / 2, Math.max(1, cw / 2), Math.max(1, ch / 2), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.strokeRect(cx, cy, cw, ch);
+      }
+
+      // Corner resize handles
+      const hs = 8;
+      ctx.fillStyle = '#10b981';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      for (const [hx, hy] of [
+        [cx, cy],
+        [cx + cw, cy],
+        [cx, cy + ch],
+        [cx + cw, cy + ch],
+      ]) {
+        ctx.fillRect(hx - hs / 2, hy - hs / 2, hs, hs);
+        ctx.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs);
+      }
       ctx.restore();
     }
 
-    const outW = Math.max(1, Math.round(base.w * cropRect.w));
-    const outH = Math.max(1, Math.round(base.h * cropRect.h));
+    const rawW = Math.max(1, Math.round(base.w * cropRect.w));
+    const rawH = Math.max(1, Math.round(base.h * cropRect.h));
+    const reqW = Number(targetWInput.value) || 0;
+    const reqH = Number(targetHInput.value) || 0;
+    const outW = reqW >= 16 ? Math.round(reqW) : reqH >= 16 ? Math.round((rawW / rawH) * reqH) : rawW;
+    const outH = reqH >= 16 ? Math.round(reqH) : reqW >= 16 ? Math.round((rawH / rawW) * reqW) : rawH;
     dimsEl.textContent = `${outW} × ${outH} px`;
     markupUndoBtn.disabled = markups.length === 0;
   }
@@ -212,8 +259,33 @@ export function setupImgEditor() {
     contrastInput.value = '100';
     satInput.value = '100';
     filterPreset.value = 'original';
+    targetWInput.value = '';
+    targetHInput.value = '';
+    circleCheck.checked = false;
     ratioBtns.forEach((b) => b.classList.toggle('active', b.dataset.ratio === 'free'));
   }
+
+  targetWInput.addEventListener('input', renderPreview);
+  targetHInput.addEventListener('input', renderPreview);
+  circleCheck.addEventListener('change', () => {
+    if (circleCheck.checked) {
+      formatSelect.value = 'png';
+      aspectKey = '1:1';
+      ratioBtns.forEach((b) => b.classList.toggle('active', b.dataset.ratio === '1:1'));
+      if (sourceBmp) {
+        const base = getTransformedSize(sourceBmp.width, sourceBmp.height);
+        const imgAspect = base.w / base.h;
+        let nw = 0.84;
+        let nh = nw * imgAspect;
+        if (nh > 0.84) {
+          nh = 0.84;
+          nw = nh / imgAspect;
+        }
+        cropRect = { x: (1 - nw) / 2, y: (1 - nh) / 2, w: nw, h: nh };
+      }
+    }
+    renderPreview();
+  });
 
   setupDrop(drop, input, (files) => {
     const file = files[0];
@@ -362,7 +434,25 @@ export function setupImgEditor() {
   });
 
   let dragStart: { x: number; y: number } | null = null;
+  let cropDragMode: 'draw' | 'move' | 'nw' | 'ne' | 'sw' | 'se' | null = null;
+  let cropStartRect: RectNorm | null = null;
   let activeDraw: Array<{ x: number; y: number }> | null = null;
+
+  function detectCropHandle(nx: number, ny: number): 'nw' | 'ne' | 'sw' | 'se' | 'move' | 'draw' {
+    const tol = 0.045;
+    const x0 = cropRect.x;
+    const y0 = cropRect.y;
+    const x1 = cropRect.x + cropRect.w;
+    const y1 = cropRect.y + cropRect.h;
+    if (Math.hypot(nx - x0, ny - y0) <= tol) return 'nw';
+    if (Math.hypot(nx - x1, ny - y0) <= tol) return 'ne';
+    if (Math.hypot(nx - x0, ny - y1) <= tol) return 'sw';
+    if (Math.hypot(nx - x1, ny - y1) <= tol) return 'se';
+    if ((cropRect.w < 0.98 || cropRect.h < 0.98) && nx >= x0 && nx <= x1 && ny >= y0 && ny <= y1) {
+      return 'move';
+    }
+    return 'draw';
+  }
 
   canvas.addEventListener('pointerdown', (e) => {
     if (!sourceBmp) return;
@@ -372,6 +462,10 @@ export function setupImgEditor() {
     const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
     dragStart = { x: nx, y: ny };
+    if (activeTab === 'crop') {
+      cropDragMode = detectCropHandle(nx, ny);
+      cropStartRect = { ...cropRect };
+    }
 
     if (activeTab === 'markup') {
       const mkind = markupKindSelect.value as MarkupKind;
@@ -401,24 +495,48 @@ export function setupImgEditor() {
     const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
 
     if (activeTab === 'crop') {
-      let w = Math.abs(nx - dragStart.x);
-      let h = Math.abs(ny - dragStart.y);
-      const ratio = ASPECT_MAP[aspectKey];
-      if (ratio) {
-        const base = getTransformedSize(sourceBmp.width, sourceBmp.height);
-        const imgAspect = base.w / base.h;
-        h = (w * imgAspect) / ratio;
-      }
-      const x = nx >= dragStart.x ? dragStart.x : Math.max(0, dragStart.x - w);
-      const y = ny >= dragStart.y ? dragStart.y : Math.max(0, dragStart.y - h);
-      if (w > 0.02 && h > 0.02) {
+      if (cropDragMode === 'move' && cropStartRect) {
+        const dx = nx - dragStart.x;
+        const dy = ny - dragStart.y;
         cropRect = {
-          x: Math.max(0, Math.min(0.98, x)),
-          y: Math.max(0, Math.min(0.98, y)),
-          w: Math.min(1 - x, Math.max(0.02, w)),
-          h: Math.min(1 - y, Math.max(0.02, h)),
+          x: Math.max(0, Math.min(1 - cropStartRect.w, cropStartRect.x + dx)),
+          y: Math.max(0, Math.min(1 - cropStartRect.h, cropStartRect.y + dy)),
+          w: cropStartRect.w,
+          h: cropStartRect.h,
         };
         renderPreview();
+      } else {
+        const anchorX =
+          cropDragMode === 'nw' || cropDragMode === 'sw'
+            ? (cropStartRect?.x ?? 0) + (cropStartRect?.w ?? 0)
+            : cropDragMode === 'ne' || cropDragMode === 'se'
+              ? (cropStartRect?.x ?? 0)
+              : dragStart.x;
+        const anchorY =
+          cropDragMode === 'nw' || cropDragMode === 'ne'
+            ? (cropStartRect?.y ?? 0) + (cropStartRect?.h ?? 0)
+            : cropDragMode === 'sw' || cropDragMode === 'se'
+              ? (cropStartRect?.y ?? 0)
+              : dragStart.y;
+        let w = Math.abs(nx - anchorX);
+        let h = Math.abs(ny - anchorY);
+        const ratio = ASPECT_MAP[aspectKey];
+        if (ratio) {
+          const base = getTransformedSize(sourceBmp.width, sourceBmp.height);
+          const imgAspect = base.w / base.h;
+          h = (w * imgAspect) / ratio;
+        }
+        const x = nx >= anchorX ? anchorX : Math.max(0, anchorX - w);
+        const y = ny >= anchorY ? anchorY : Math.max(0, anchorY - h);
+        if (w > 0.02 && h > 0.02) {
+          cropRect = {
+            x: Math.max(0, Math.min(0.98, x)),
+            y: Math.max(0, Math.min(0.98, y)),
+            w: Math.min(1 - x, Math.max(0.02, w)),
+            h: Math.min(1 - y, Math.max(0.02, h)),
+          };
+          renderPreview();
+        }
       }
     } else if (activeTab === 'markup' && activeDraw) {
       activeDraw.push({ x: nx, y: ny });
@@ -452,12 +570,16 @@ export function setupImgEditor() {
       }
     }
     dragStart = null;
+    cropDragMode = null;
+    cropStartRect = null;
     activeDraw = null;
   };
 
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', () => {
     dragStart = null;
+    cropDragMode = null;
+    cropStartRect = null;
     activeDraw = null;
   });
 
@@ -477,16 +599,29 @@ export function setupImgEditor() {
         const sw = Math.max(16, Math.round(cropRect.w * fullCanvas.width));
         const sh = Math.max(16, Math.round(cropRect.h * fullCanvas.height));
 
+        const reqW = Number(targetWInput.value) || 0;
+        const reqH = Number(targetHInput.value) || 0;
+        const destW = reqW >= 16 ? Math.round(reqW) : reqH >= 16 ? Math.round((sw / sh) * reqH) : sw;
+        const destH = reqH >= 16 ? Math.round(reqH) : reqW >= 16 ? Math.round((sh / sw) * reqW) : sh;
+
         const outCanvas = document.createElement('canvas');
-        outCanvas.width = sw;
-        outCanvas.height = sh;
-        const octx = outCanvas.getContext('2d', { alpha: formatSelect.value === 'png' });
+        outCanvas.width = destW;
+        outCanvas.height = destH;
+        const isCircle = circleCheck.checked;
+        if (isCircle && formatSelect.value !== 'png') formatSelect.value = 'png';
+        const octx = outCanvas.getContext('2d', { alpha: formatSelect.value === 'png' || isCircle });
         if (!octx) throw new Error('Canvas unavailable');
-        if (formatSelect.value === 'jpg') {
+        if (isCircle) {
+          octx.save();
+          octx.beginPath();
+          octx.ellipse(destW / 2, destH / 2, destW / 2, destH / 2, 0, 0, Math.PI * 2);
+          octx.clip();
+        } else if (formatSelect.value === 'jpg') {
           octx.fillStyle = '#ffffff';
-          octx.fillRect(0, 0, sw, sh);
+          octx.fillRect(0, 0, destW, destH);
         }
-        octx.drawImage(fullCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+        octx.drawImage(fullCanvas, sx, sy, sw, sh, 0, 0, destW, destH);
+        if (isCircle) octx.restore();
 
         outputExt = formatSelect.value;
         const mime =
@@ -497,7 +632,7 @@ export function setupImgEditor() {
         );
         if (!blob) throw new Error('Could not encode image');
         outputBlob = blob;
-        resultInfo.textContent = `${sw} × ${sh} px · ${formatBytes(blob.size)}`;
+        resultInfo.textContent = `${destW} × ${destH} px · ${formatBytes(blob.size)}`;
         resultEl.classList.remove('hidden');
       } catch {
         showToolError('imgeditor-error', 'Could not export edited image.');

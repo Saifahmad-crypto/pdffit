@@ -516,7 +516,20 @@
                     <button class="chip small" type="button" data-ratio="a4">A4</button>
                     <button class="btn ghost small" id="imgeditor-crop-reset" type="button">Reset Crop</button>
                   </div>
-                  <p class="tool-status" style="margin: 6px 0 0;">Drag on the image to draw a crop box · Output: <strong id="imgeditor-dims">0 × 0 px</strong></p>
+                  <div class="option-grid" style="margin-top: 8px;">
+                    <label class="tool-field">
+                      <span>Output Width (px, optional)</span>
+                      <input class="tool-input" id="imgeditor-target-w" type="number" min="16" max="8000" placeholder="Auto" />
+                    </label>
+                    <label class="tool-field">
+                      <span>Output Height (px, optional)</span>
+                      <input class="tool-input" id="imgeditor-target-h" type="number" min="16" max="8000" placeholder="Auto" />
+                    </label>
+                    <label class="tool-field" style="justify-content: center;">
+                      <span><input id="imgeditor-circle" type="checkbox" /> Circle / Avatar crop (PNG)</span>
+                    </label>
+                  </div>
+                  <p class="tool-status" style="margin: 6px 0 0;">Drag corners to resize, drag inside to move, or drag outside to draw · Output: <strong id="imgeditor-dims">0 × 0 px</strong></p>
                 </div>
 
                 <div class="imgeditor-panel hidden" data-edpanel="transform">
