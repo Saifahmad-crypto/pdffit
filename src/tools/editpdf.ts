@@ -156,6 +156,9 @@ export function setupEditPdf() {
 
   canvas.addEventListener('pointerdown', (event) => {
     if (!docProxy) return;
+    if (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement) {
+      document.activeElement.blur();
+    }
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     canvas.setPointerCapture(event.pointerId);

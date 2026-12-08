@@ -468,6 +468,9 @@ export function setupImgEditor() {
 
   canvas.addEventListener('pointerdown', (e) => {
     if (!sourceBmp) return;
+    if (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement) {
+      document.activeElement.blur();
+    }
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     canvas.setPointerCapture(e.pointerId);
