@@ -2132,18 +2132,24 @@ button:disabled {
 }
 
 .tool-tabs {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  margin-bottom: 20px;
-  padding: 4px;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  max-width: 100%;
+  margin-bottom: 18px;
+  padding: 5px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--surface-soft);
 }
 
 .tool-tab {
-  padding: 6px 12px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 7px 12px;
   border: 1px solid transparent;
   border-radius: 7px;
   background: transparent;
@@ -3618,7 +3624,7 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: 5px;
   background: var(--surface-soft);
-  color: var(--faint);
+  color: var(--muted);
   font-family: var(--mono);
   font-size: 10.5px;
   line-height: 1.4;
@@ -3755,10 +3761,14 @@ button:disabled {
   border: 1px solid var(--primary-ring);
   border-radius: 999px;
   background: var(--primary-soft);
-  color: var(--primary);
+  color: #b91c1c;
   font-size: 11.5px;
   font-weight: 600;
   white-space: nowrap;
+}
+
+[data-theme="dark"] .proof-target {
+  color: #fca5a5;
 }
 
 .proof-arrow {
@@ -4202,6 +4212,20 @@ html[data-embed],
 }
 
 @media (max-width: 720px) {
+  .controls-actions,
+  .result-actions {
+    position: sticky;
+    bottom: 8px;
+    z-index: 15;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--header-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-md);
+  }
+
   .shortcut-btn {
     display: none;
   }
