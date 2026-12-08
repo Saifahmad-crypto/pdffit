@@ -86,7 +86,8 @@ function setupActiveNav(): void {
     privacy: '.nav-link[href="./privacy.html"]',
     faq: '.nav-link[href="./faq.html"]',
   };
-  const active = nav.querySelector<HTMLElement>(selectors[page] ?? '');
+  const selector = selectors[page];
+  const active = selector ? nav.querySelector<HTMLElement>(selector) : null;
   if (!active) return;
   active.classList.add('active');
   if (active.tagName === 'A') active.setAttribute('aria-current', 'page');

@@ -59,6 +59,13 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+export function formatSizeDelta(beforeBytes: number, afterBytes: number): string {
+  if (beforeBytes <= 0) return formatBytes(afterBytes);
+  const diffPct = Math.round(((afterBytes - beforeBytes) / beforeBytes) * 100);
+  const sign = diffPct > 0 ? '+' : '';
+  return `${formatBytes(beforeBytes)} → ${formatBytes(afterBytes)} (${sign}${diffPct}%)`;
+}
+
 let toastTimer: number | null = null;
 
 export function showToast(message: string) {
@@ -198,8 +205,20 @@ export const MM_TO_PT = 72 / 25.4;
 
 export interface SinglePdfState {
   file: File | null;
+  files: File[];
   bytes: Uint8Array | null;
   pages: number;
+}
+
+export async function createZipBlob(
+  entries: Array<{ name: string; bytes: Uint8Array }>,
+): Promise<Blob> {
+  const { default: JSZip } = await import('jszip');
+  const zip = new JSZip();
+  for (const entry of entries) {
+    zip.file(entry.name, entry.bytes);
+  }
+  return zip.generateAsync({ type: 'blob' });
 }
 
 export async function getPageCount(bytes: Uint8Array): Promise<number> {
@@ -266,7 +285,7 @@ export function setupSinglePdf(
   prefix: string,
   options: { onLoad?: (state: SinglePdfState) => void } = {},
 ): SinglePdfState {
-  const state: SinglePdfState = { file: null, bytes: null, pages: 0 };
+  const state: SinglePdfState = { file: null, files: [], bytes: null, pages: 0 };
   const drop = document.getElementById(`${prefix}-drop`);
   const input = document.getElementById(`${prefix}-input`) as HTMLInputElement | null;
   const fileRow = document.getElementById(`${prefix}-file`);
@@ -284,22 +303,29 @@ export function setupSinglePdf(
     fileRow.insertBefore(thumbCanvas, fileRow.firstChild);
   }
 
-  async function load(file: File) {
-    hideToolError(`${prefix}-error`);
-    resetToolResult(prefix);
-    const invalid = validatePdfFile(file);
-    if (invalid) {
-      showToolError(`${prefix}-error`, invalid);
+  async function load(filesList: File[]) {
+    const valid = filesList.filter((f) => !validatePdfFile(f));
+    if (!valid.length) {
+      showToolError(`${prefix}-error`, validatePdfFile(filesList[0]) ?? t('error.notPdf'));
       return;
     }
+    const file = valid[0];
+    hideToolError(`${prefix}-error`);
+    resetToolResult(prefix);
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
       const pages = await getPageCount(bytes);
       state.file = file;
+      state.files = valid;
       state.bytes = bytes;
       state.pages = pages;
-      nameEl!.textContent = file.name;
-      pagesEl!.textContent = `${pages} page${pages === 1 ? '' : 's'}`;
+      if (valid.length > 1) {
+        nameEl!.textContent = `${valid.length} PDFs (${file.name}, …)`;
+        pagesEl!.textContent = 'Batch ZIP';
+      } else {
+        nameEl!.textContent = file.name;
+        pagesEl!.textContent = `${pages} page${pages === 1 ? '' : 's'}`;
+      }
       fileRow!.classList.remove('hidden');
       button!.disabled = false;
       options.onLoad?.(state);
@@ -320,6 +346,7 @@ export function setupSinglePdf(
 
   function clear() {
     state.file = null;
+    state.files = [];
     state.bytes = null;
     state.pages = 0;
     fileRow!.classList.add('hidden');
@@ -330,7 +357,7 @@ export function setupSinglePdf(
     resetToolResult(prefix);
   }
 
-  setupDrop(drop, input, (files) => void load(files[0]));
+  setupDrop(drop, input, (files) => void load(files));
   clearBtn.addEventListener('click', clear);
 
   if (!drop.querySelector('.sample-pdf-btn')) {
@@ -369,7 +396,7 @@ export function setupSinglePdf(
         }
         const bytes = new Uint8Array(await doc.save());
         const file = new File([bytes as BlobPart], 'sample-document.pdf', { type: 'application/pdf' });
-        await load(file);
+        await load([file]);
       })();
     });
     drop.append(sampleBtn);

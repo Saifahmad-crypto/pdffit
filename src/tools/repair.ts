@@ -3,7 +3,7 @@ import {
   attachToolChain,
   baseName,
   downloadBlob,
-  formatBytes,
+  formatSizeDelta,
   getPdfLib,
   getPdfjs,
   hideToolError,
@@ -68,7 +68,7 @@ export function setupRepair() {
         }
 
         output = rebuilt;
-        $('repair-result-info').textContent = `${modeNote} · ${formatBytes(output.length)}`;
+        $('repair-result-info').textContent = `${modeNote} · ${formatSizeDelta(state.bytes.length, output.length)}`;
         $('repair-result').classList.remove('hidden');
         attachToolChain(
           $('repair-result'),

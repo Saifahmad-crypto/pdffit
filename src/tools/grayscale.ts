@@ -3,7 +3,7 @@ import {
   attachToolChain,
   baseName,
   downloadBlob,
-  formatBytes,
+  formatSizeDelta,
   getPdfLib,
   getPdfjs,
   hideToolError,
@@ -74,7 +74,7 @@ export function setupGrayscale() {
         await src.cleanup();
 
         output = new Uint8Array(await out.save());
-        $('grayscale-result-info').textContent = `Converted ${src.numPages} page${src.numPages === 1 ? '' : 's'} · ${formatBytes(output.length)}`;
+        $('grayscale-result-info').textContent = `Converted ${src.numPages} page${src.numPages === 1 ? '' : 's'} · ${formatSizeDelta(state.bytes.length, output.length)}`;
         $('grayscale-result').classList.remove('hidden');
         attachToolChain(
           $('grayscale-result'),

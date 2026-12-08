@@ -3,7 +3,7 @@ import {
   attachToolChain,
   baseName,
   downloadBlob,
-  formatBytes,
+  formatSizeDelta,
   getPdfLib,
   getPdfjs,
   hideToolError,
@@ -69,7 +69,7 @@ export function setupFlatten() {
         }
 
         const resultEl = $('flatten-result');
-        $('flatten-result-info').textContent = `${formatBytes(output.length)} · ${state.pages} page${state.pages === 1 ? '' : 's'}`;
+        $('flatten-result-info').textContent = `${formatSizeDelta(state.bytes.length, output.length)} · ${state.pages} page${state.pages === 1 ? '' : 's'}`;
         resultEl.classList.remove('hidden');
         attachToolChain(
           resultEl,

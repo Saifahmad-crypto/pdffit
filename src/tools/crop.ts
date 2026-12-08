@@ -1,4 +1,4 @@
-import { $, MM_TO_PT, attachToolChain, formatBytes, hideToolError, resetToolResult, runBusy, setStatus, loadPdf, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
+import { $, MM_TO_PT, attachToolChain, formatSizeDelta, hideToolError, resetToolResult, runBusy, setStatus, loadPdf, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
 
 export function setupCrop() {
 const cropState = setupSinglePdf('crop');
@@ -48,7 +48,7 @@ const cropState = setupSinglePdf('crop');
           }
         }
         output = await doc.save();
-        $('crop-result-info').textContent = `${formatBytes(output.length)} · ${doc.getPageCount()} pages`;
+        $('crop-result-info').textContent = `${formatSizeDelta(cropState.bytes.length, output.length)} · ${doc.getPageCount()} pages`;
         const resultEl = $('crop-result');
         resultEl.classList.remove('hidden');
         attachToolChain(

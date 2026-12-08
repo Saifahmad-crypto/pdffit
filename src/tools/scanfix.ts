@@ -3,7 +3,7 @@ import {
   attachToolChain,
   baseName,
   downloadBlob,
-  formatBytes,
+  formatSizeDelta,
   getPdfLib,
   getPdfjs,
   hideToolError,
@@ -100,7 +100,7 @@ export function setupScanFix() {
         await src.cleanup();
 
         output = new Uint8Array(await out.save());
-        $('scanfix-result-info').textContent = `Enhanced ${src.numPages} page${src.numPages === 1 ? '' : 's'} · ${formatBytes(output.length)}`;
+        $('scanfix-result-info').textContent = `Enhanced ${src.numPages} page${src.numPages === 1 ? '' : 's'} · ${formatSizeDelta(state.bytes.length, output.length)}`;
         $('scanfix-result').classList.remove('hidden');
         attachToolChain(
           $('scanfix-result'),

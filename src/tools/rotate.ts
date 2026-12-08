@@ -1,4 +1,4 @@
-import { $, attachToolChain, formatBytes, hideToolError, resetToolResult, runBusy, setStatus, loadPdf, getPdfLib, parseRanges, expandRanges, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
+import { $, attachToolChain, createZipBlob, formatBytes, hideToolError, resetToolResult, runBusy, setStatus, loadPdf, getPdfLib, parseRanges, expandRanges, showToolError, downloadBlob, pdfBlob, baseName, setupSinglePdf } from './shared';
 
 export function setupRotate() {
 const rotateState = setupSinglePdf('rotate');
@@ -8,6 +8,7 @@ const rotateState = setupSinglePdf('rotate');
   const rangeWrap = $('rotate-range-wrap');
   const range = $<HTMLInputElement>('rotate-range');
   let output: Uint8Array | null = null;
+  let zipOutput: Blob | null = null;
   scope.addEventListener('change', () => {
     rangeWrap.classList.toggle('hidden', scope.value !== 'range');
   });
@@ -16,10 +17,29 @@ const rotateState = setupSinglePdf('rotate');
       if (!rotateState.bytes) return;
       hideToolError('rotate-error');
       resetToolResult('rotate');
+      output = null;
+      zipOutput = null;
       setStatus('rotate-status', 'Rotating…');
       try {
-        const doc = await loadPdf(rotateState.bytes);
         const { degrees } = await getPdfLib();
+        const value = Number(angle.value);
+        if (rotateState.files.length > 1) {
+          const entries: Array<{ name: string; bytes: Uint8Array }> = [];
+          for (let i = 0; i < rotateState.files.length; i++) {
+            const f = rotateState.files[i];
+            setStatus('rotate-status', `Rotating ${i + 1}/${rotateState.files.length}…`);
+            const doc = await loadPdf(new Uint8Array(await f.arrayBuffer()));
+            for (const page of doc.getPages()) {
+              page.setRotation(degrees((page.getRotation().angle + value) % 360));
+            }
+            entries.push({ name: `${baseName(f.name)}-rotated.pdf`, bytes: await doc.save() });
+          }
+          zipOutput = await createZipBlob(entries);
+          $('rotate-result-info').textContent = `${entries.length} PDFs · ${formatBytes(zipOutput.size)} ZIP`;
+          $('rotate-result').classList.remove('hidden');
+          return;
+        }
+        const doc = await loadPdf(rotateState.bytes);
         let indices: number[] | null;
         if (scope.value === 'range') {
           const parsed = parseRanges(range.value, rotateState.pages);
@@ -31,7 +51,6 @@ const rotateState = setupSinglePdf('rotate');
           showToolError('rotate-error', 'Enter a valid page range, for example 1-3, 5.');
           return;
         }
-        const value = Number(angle.value);
         for (const index of indices) {
           const page = doc.getPage(index);
           page.setRotation(degrees((page.getRotation().angle + value) % 360));
@@ -56,7 +75,8 @@ const rotateState = setupSinglePdf('rotate');
     });
   });
   $('rotate-download').addEventListener('click', () => {
-    if (output) downloadBlob(pdfBlob(output), `${baseName(rotateState.file?.name ?? 'document')}-rotated.pdf`);
+    if (zipOutput) downloadBlob(zipOutput, 'pdffit-rotated-batch.zip');
+    else if (output) downloadBlob(pdfBlob(output), `${baseName(rotateState.file?.name ?? 'document')}-rotated.pdf`);
   });
 }
 }

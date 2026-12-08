@@ -3,7 +3,7 @@ import {
   attachToolChain,
   baseName,
   downloadBlob,
-  formatBytes,
+  formatSizeDelta,
   getPdfLib,
   getPdfjs,
   hideToolError,
@@ -76,7 +76,7 @@ export function setupDarkPdf() {
         await src.cleanup();
 
         output = new Uint8Array(await out.save());
-        $('darkpdf-result-info').textContent = `${mode === 'dark' ? 'Dark Mode' : 'Eye-Comfort Sepia'} · ${formatBytes(output.length)}`;
+        $('darkpdf-result-info').textContent = `${mode === 'dark' ? 'Dark Mode' : 'Eye-Comfort Sepia'} · ${formatSizeDelta(state.bytes.length, output.length)}`;
         $('darkpdf-result').classList.remove('hidden');
         attachToolChain(
           $('darkpdf-result'),
