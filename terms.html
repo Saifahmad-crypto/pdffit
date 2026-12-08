@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Terms and conditions for using PDFFit — free browser-based PDF and image tools with local processing." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/terms" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Terms &amp; Conditions — PDFFit" />
+    <meta property="og:description" content="Terms and conditions for using PDFFit — free browser-based PDF and image tools with local processing." />
+    <meta property="og:url" content="https://pdffit.vercel.app/terms" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>Terms &amp; Conditions — PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="terms">
+    <div class="site">
+      <!-- include:header -->
+      <main>
+        <section class="page">
+          <p class="eyebrow"><span class="dot"></span> <span>Terms of use</span></p>
+          <h1 class="page-title">Terms &amp; Conditions</h1>
+          <div class="prose">
+            <p>
+              By accessing or using PDFFit, you agree to these simple, plain-language terms. PDFFit
+              is provided free of charge for personal, educational, and commercial document tasks.
+            </p>
+            <h2>1. Local Browser Processing</h2>
+            <p>
+              All 70 PDF and image tools on PDFFit run locally inside your browser. We do not upload,
+              store, or review your files on any server. You remain solely responsible for the
+              documents you process and for keeping backups of your original files.
+            </p>
+            <h2>2. Acceptable Use</h2>
+            <p>
+              You agree not to use PDFFit for unlawful purposes, copyright infringement, or
+              attempting to disrupt or abuse the website infrastructure.
+            </p>
+            <h2>3. No Warranty &amp; Limitation of Liability</h2>
+            <p>
+              PDFFit is provided "as is" without warranties of any kind. Always verify generated
+              PDFs, compressed files, redactions, and portal outputs before submitting them to
+              official exam, legal, or financial portals. PDFFit and its creator are not liable for
+              any direct or indirect loss arising from use of the tools.
+            </p>
+            <h2>4. Changes to These Terms</h2>
+            <p>
+              We may update these terms occasionally as new tools are added. Continued use of the
+              site means you accept the updated terms. Questions? Reach out via our
+              <a href="./contact">Contact Us</a> page.
+            </p>
+          </div>
+          <div class="page-actions">
+            <a class="btn primary" href="./tools.html">Open Tools</a>
+            <a class="btn ghost" href="./privacy">Privacy Policy</a>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>

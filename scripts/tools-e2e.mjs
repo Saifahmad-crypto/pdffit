@@ -673,7 +673,7 @@ try {
     'compress panel embeds the home compressor',
   );
 
-  check((await page.locator('.footer-nav a').count()) === 4, 'footer has four navigation links');
+  check((await page.locator('.footer-nav a').count()) === 6, 'footer has six navigation links');
 
   await page.locator('#shortcut-btn').click();
   check(await page.locator('#shortcut-backdrop:not(.hidden)').isVisible(), 'shortcuts dialog opens on tools page');

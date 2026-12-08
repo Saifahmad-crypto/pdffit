@@ -142,6 +142,8 @@ export default defineConfig({
         hiIdCardPdf: page('hi-id-card-pdf.html'),
         hiPassportPhotoSheet: page('hi-passport-photo-sheet.html'),
         hiRedactPdf: page('hi-redact-pdf.html'),
+        terms: page('terms.html'),
+        contact: page('contact.html'),
         metadataCleaner: page('metadata-cleaner.html'),
         examPresets: page('exam-presets.html'),
         hi: page('hi.html'),

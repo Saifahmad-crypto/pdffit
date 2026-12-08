@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Contact PDFFit — report a bug, suggest a new PDF or image tool, or reach out to creator Saif Ahmad." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/contact" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Contact Us — PDFFit" />
+    <meta property="og:description" content="Contact PDFFit — report a bug, suggest a new PDF or image tool, or reach out to creator Saif Ahmad." />
+    <meta property="og:url" content="https://pdffit.vercel.app/contact" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>Contact Us — PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="contact">
+    <div class="site">
+      <!-- include:header -->
+      <main>
+        <section class="page">
+          <p class="eyebrow"><span class="dot"></span> <span>Get in touch</span></p>
+          <h1 class="page-title">Contact Us</h1>
+          <div class="prose">
+            <p>
+              Found a bug, want a new exam preset, or have an idea for a new PDF or image tool?
+              You can reach out directly anytime.
+            </p>
+            <h2>Direct Email</h2>
+            <p>
+              Email: <a href="mailto:saif4ahmad30@gmail.com">saif4ahmad30@gmail.com</a>
+            </p>
+            <h2>Quick Links</h2>
+            <ol class="steps">
+              <li><strong>Report a Bug</strong> <span><a href="mailto:saif4ahmad30@gmail.com?subject=PDFFit%20Bug%20Report">Send bug report via email</a> with your browser name and the tool you used.</span></li>
+              <li><strong>Request a Feature or Exam Preset</strong> <span><a href="mailto:saif4ahmad30@gmail.com?subject=PDFFit%20Feature%20Request">Suggest a tool or KB/pixel preset</a> for any portal.</span></li>
+              <li><strong>Social &amp; Code</strong> <span>Connect on <a href="https://github.com/Saifahmad-crypto" target="_blank" rel="noopener noreferrer">GitHub</a>, <a href="https://x.com/Saif4hmad" target="_blank" rel="noopener noreferrer">X (Twitter)</a>, or <a href="https://www.linkedin.com/in/saif-ahmad-tech" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</span></li>
+            </ol>
+          </div>
+          <div class="page-actions">
+            <a class="btn primary" href="mailto:saif4ahmad30@gmail.com?subject=PDFFit%20Feedback">Send Email</a>
+            <a class="btn ghost" href="./about">About PDFFit</a>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>
