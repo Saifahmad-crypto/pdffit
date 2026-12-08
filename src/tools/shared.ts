@@ -59,6 +59,26 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+let toastTimer: number | null = null;
+
+export function showToast(message: string) {
+  let toast = document.getElementById('pdffit-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'pdffit-toast';
+    toast.className = 'pdffit-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.append(toast);
+  }
+  toast.textContent = message;
+  toast.classList.add('visible');
+  if (toastTimer !== null) window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    toast?.classList.remove('visible');
+  }, 2200);
+}
+
 export function downloadBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
@@ -68,6 +88,7 @@ export function downloadBlob(blob: Blob, name: string) {
   anchor.click();
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(`Downloaded ${name}`);
 }
 
 export function showToolError(id: string, message: string) {
@@ -368,6 +389,7 @@ export function pdfBlob(bytes: Uint8Array): Blob {
 export async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text);
+    showToast('Copied to clipboard!');
   } catch {
     // Clipboard can be blocked; the textarea still lets the user copy manually.
   }
@@ -540,11 +562,17 @@ export function attachToolChain(
 
 export async function runBusy(btnId: string, task: () => Promise<void>): Promise<void> {
   const btn = document.getElementById(btnId) as HTMLButtonElement | null;
-  if (btn) btn.disabled = true;
+  if (btn) {
+    btn.disabled = true;
+    btn.classList.add('is-busy');
+  }
   try {
     await task();
   } finally {
-    if (btn) btn.disabled = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.classList.remove('is-busy');
+    }
   }
 }
 

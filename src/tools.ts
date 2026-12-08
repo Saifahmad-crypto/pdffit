@@ -17,6 +17,7 @@ import { setupOcr } from './tools/ocr';
 import { setupProtect } from './tools/protect';
 import { setupUnlock } from './tools/unlock';
 import { setupWatermark } from './tools/watermark';
+import { showToast } from './tools/shared';
 import { setupSign } from './tools/sign';
 import { setupEditPdf } from './tools/editpdf';
 import { setupComparePdfs } from './tools/comparepdfs';
@@ -583,6 +584,7 @@ function renderRecentTools(activeTool: Tool) {
       : [activeTool, ...favs].slice(0, 6);
     writeStoredTools(FAV_TOOLS_KEY, nextFavs);
     renderRecentTools(activeTool);
+    showToast(isPinned ? 'Removed from favorites' : 'Pinned to favorites!');
   });
   recentToolsBar.append(pinBtn);
 
@@ -847,3 +849,30 @@ if (document.documentElement.dataset.embed && window.self !== window.top) {
     }
   });
 }
+
+// Allow dropping files anywhere on the active tool card (outside the dropzone box).
+document.addEventListener('dragover', (event) => {
+  const target = event.target as HTMLElement | null;
+  if (target?.closest('.tool-panel:not(.hidden)')) {
+    event.preventDefault();
+  }
+});
+
+document.addEventListener('drop', (event) => {
+  const target = event.target as HTMLElement | null;
+  if (!target || target.closest('.tool-drop')) return;
+  const panel = target.closest<HTMLElement>('.tool-panel:not(.hidden)');
+  if (!panel) return;
+  const files = event.dataTransfer?.files;
+  if (!files?.length) return;
+  const input = panel.querySelector<HTMLInputElement>('input[type="file"]');
+  if (!input) return;
+  event.preventDefault();
+  const transfer = new DataTransfer();
+  for (const file of Array.from(files)) {
+    transfer.items.add(file);
+    if (!input.multiple) break;
+  }
+  input.files = transfer.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+});

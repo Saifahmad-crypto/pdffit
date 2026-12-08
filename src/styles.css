@@ -2532,6 +2532,97 @@ button:disabled {
   transition: width 0.2s ease;
 }
 
+.pdffit-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 9999;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.pdffit-toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.btn.is-busy {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.btn.is-busy::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: pdffit-spin 0.65s linear infinite;
+}
+
+@keyframes pdffit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tool-panel:not(.hidden) {
+  animation: pdffit-panel-in 0.16s ease-out;
+}
+
+@keyframes pdffit-panel-in {
+  from {
+    opacity: 0.7;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tool-drop.dragging {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+}
+
+@media (max-width: 640px) {
+  .tool-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tool-actions .btn.primary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .tool-preview-head,
+  .photosheet-toolbar {
+    gap: 6px;
+  }
+
+  .pdffit-toast {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    text-align: center;
+  }
+}
+
 .split-options {
   display: grid;
   gap: 8px;
