@@ -839,6 +839,7 @@
               <div class="tool-actions hidden" id="ocr-actions">
                 <button class="btn ghost small" id="ocr-copy" type="button" data-i18n="tools.copy">Copy text</button>
                 <button class="btn ghost small" id="ocr-download" type="button" data-i18n="tools.downloadTxt">Download .txt</button>
+                <button class="btn ghost small" id="ocr-download-pdf" type="button">Download Searchable PDF</button>
               </div>
             </div>
           </div>
@@ -1016,9 +1017,24 @@
               </div>
               <div class="option-grid">
                 <label class="tool-field">
+                  <span>Style</span>
+                  <select class="tool-input" id="watermark-mode">
+                    <option value="single">Single Center Text</option>
+                    <option value="tiled">Tiled Diagonal Grid</option>
+                    <option value="logo">Image / Logo PNG</option>
+                  </select>
+                </label>
+                <label class="tool-field">
                   <span data-i18n="tools.watermark.text">Watermark text</span>
                   <input class="tool-input" id="watermark-text" type="text" value="CONFIDENTIAL" />
                 </label>
+                <div class="tool-field hidden" id="watermark-logo-wrap">
+                  <span>Logo image (PNG/JPG)</span>
+                  <div class="tool-drop" id="watermark-logo-drop" tabindex="0" role="button" aria-label="Select Watermark Logo">
+                    <input id="watermark-logo" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden />
+                    <span id="watermark-logo-name">Drop logo PNG or JPG</span>
+                  </div>
+                </div>
                 <label class="tool-field">
                   <span data-i18n="tools.watermark.size">Font size</span>
                   <input class="tool-input" id="watermark-size" type="number" min="12" max="120" value="48" />
@@ -1143,9 +1159,10 @@
                     <span>Tool</span>
                     <select class="tool-input" id="edit-mode">
                       <option value="text">Add text</option>
-                      <option value="highlight">Highlight</option>
-                      <option value="redact">Redact box</option>
-                      <option value="erase">Smart Erase (Background Match)</option>
+                      <option value="highlight">Highlight (click or drag)</option>
+                      <option value="redact">Redact box (click or drag)</option>
+                      <option value="erase">Smart Erase / Whiteout (click or drag)</option>
+                      <option value="box">Rectangle outline (click or drag)</option>
                     </select>
                   </label>
                   <label class="tool-field">
@@ -1444,8 +1461,10 @@
                   </label>
                   <button class="btn ghost small" id="photosheet-reset-frame" type="button">Center Photo</button>
                   <button class="btn ghost small" id="photosheet-reset-slots" type="button">Enable All Slots</button>
+                  <button class="btn ghost small" id="photosheet-add-extra" type="button">+ Mix Extra Photos</button>
+                  <input id="photosheet-extra" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden />
                 </div>
-                <p class="tool-status" style="margin: 0 0 8px;">Drag on preview to adjust framing · Tap any slot to skip/include it</p>
+                <p class="tool-status" style="margin: 0 0 8px;">Drag on preview to adjust framing · Tap any slot to cycle photos or skip</p>
                 <div class="photosheet-stage">
                   <canvas class="photosheet-preview" id="photosheet-preview"></canvas>
                 </div>

@@ -83,7 +83,26 @@ export function hideToolError(id: string) {
 }
 
 export function setStatus(id: string, message: string) {
-  $(id).textContent = message;
+  const el = $(id);
+  el.textContent = message;
+  const parent = el.parentElement;
+  if (!parent) return;
+  let bar = parent.querySelector<HTMLElement>('.tool-progress');
+  const match = message.match(/(\d+)\s*\/\s*(\d+)/);
+  if (match && Number(match[2]) > 0) {
+    const pct = Math.min(100, Math.max(0, Math.round((Number(match[1]) / Number(match[2])) * 100)));
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'tool-progress';
+      bar.innerHTML = '<div class="tool-progress-fill"></div>';
+      parent.append(bar);
+    }
+    bar.classList.remove('hidden');
+    const fill = bar.querySelector<HTMLElement>('.tool-progress-fill');
+    if (fill) fill.style.width = `${pct}%`;
+  } else if (bar) {
+    bar.classList.add('hidden');
+  }
 }
 
 export function iconButton(svg: string, label: string): HTMLButtonElement {
@@ -292,6 +311,48 @@ export function setupSinglePdf(
 
   setupDrop(drop, input, (files) => void load(files[0]));
   clearBtn.addEventListener('click', clear);
+
+  if (!drop.querySelector('.sample-pdf-btn')) {
+    const sampleBtn = document.createElement('button');
+    sampleBtn.type = 'button';
+    sampleBtn.className = 'sample-pdf-btn';
+    sampleBtn.textContent = 'Try sample PDF';
+    sampleBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      void (async () => {
+        const { PDFDocument, StandardFonts, rgb } = await getPdfLib();
+        const doc = await PDFDocument.create();
+        const font = await doc.embedFont(StandardFonts.HelveticaBold);
+        const bodyFont = await doc.embedFont(StandardFonts.Helvetica);
+        for (let p = 1; p <= 2; p++) {
+          const page = doc.addPage([595, 842]);
+          page.drawText(`PDFFit Sample Document — Page ${p}`, {
+            x: 56,
+            y: 760,
+            size: 20,
+            font,
+            color: rgb(0.08, 0.12, 0.2),
+          });
+          page.drawText(
+            'This sample PDF was generated locally in your browser so you can test tools right away.',
+            { x: 56, y: 720, size: 12, font: bodyFont, color: rgb(0.3, 0.35, 0.42) },
+          );
+          page.drawRectangle({
+            x: 56,
+            y: 560,
+            width: 483,
+            height: 120,
+            borderColor: rgb(0.75, 0.8, 0.88),
+            borderWidth: 1,
+          });
+        }
+        const bytes = new Uint8Array(await doc.save());
+        const file = new File([bytes as BlobPart], 'sample-document.pdf', { type: 'application/pdf' });
+        await load(file);
+      })();
+    });
+    drop.append(sampleBtn);
+  }
   return state;
 }
 

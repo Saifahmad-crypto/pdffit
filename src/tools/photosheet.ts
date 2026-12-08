@@ -56,7 +56,7 @@ function getGridGeometry(canvasW: number, canvasH: number, dpi: number, layout: 
 
 function renderSheetCanvas(
   canvas: HTMLCanvasElement,
-  bmp: ImageBitmap,
+  bmps: ImageBitmap[],
   dpi: number,
   layout: SheetLayout,
   options: {
@@ -64,7 +64,7 @@ function renderSheetCanvas(
     zoom: number;
     panX: number;
     panY: number;
-    disabledSlots: Set<number>;
+    slotPhotoIndex: Map<number, number>;
     isPreview: boolean;
   },
 ) {
@@ -78,24 +78,20 @@ function renderSheetCanvas(
   ctx.fillRect(0, 0, canvasW, canvasH);
 
   const { gap, photoW, photoH, startX, startY } = getGridGeometry(canvasW, canvasH, dpi, layout);
-  const baseScale = Math.max(photoW / bmp.width, photoH / bmp.height);
-  const drawScale = baseScale * options.zoom;
-  const dw = bmp.width * drawScale;
-  const dh = bmp.height * drawScale;
-  const maxOffsetX = Math.max(0, (dw - photoW) / 2);
-  const maxOffsetY = Math.max(0, (dh - photoH) / 2);
 
   for (let r = 0; r < layout.rows; r++) {
     for (let c = 0; c < layout.cols; c++) {
       const slotIndex = r * layout.cols + c;
       const x = startX + c * (photoW + gap);
       const y = startY + r * (photoH + gap);
+      const photoIdx = options.slotPhotoIndex.get(slotIndex) ?? 0;
+      const bmp = photoIdx >= 0 ? bmps[photoIdx] ?? bmps[0] : null;
 
-      if (options.disabledSlots.has(slotIndex)) {
+      if (!bmp) {
         if (options.isPreview) {
           ctx.save();
           ctx.fillStyle = '#f1f5f9';
-          ctx.fillRect(x, y, photoW, photoH);
+          ctx.fillRect(x, y, photoW, canvasH > 0 ? photoH : photoH);
           ctx.setLineDash([4, 4]);
           ctx.strokeStyle = '#94a3b8';
           ctx.lineWidth = 1.5;
@@ -109,6 +105,13 @@ function renderSheetCanvas(
         }
         continue;
       }
+
+      const baseScale = Math.max(photoW / bmp.width, photoH / bmp.height);
+      const drawScale = baseScale * options.zoom;
+      const dw = bmp.width * drawScale;
+      const dh = bmp.height * drawScale;
+      const maxOffsetX = Math.max(0, (dw - photoW) / 2);
+      const maxOffsetY = Math.max(0, (dh - photoH) / 2);
 
       ctx.save();
       ctx.beginPath();
@@ -138,6 +141,8 @@ export function setupPhotoSheet() {
   const zoomInput = $<HTMLInputElement>('photosheet-zoom');
   const resetFrameBtn = $('photosheet-reset-frame');
   const resetSlotsBtn = $('photosheet-reset-slots');
+  const addExtraBtn = $('photosheet-add-extra');
+  const extraInput = $<HTMLInputElement>('photosheet-extra');
   const previewCanvas = $<HTMLCanvasElement>('photosheet-preview');
   const btn = $<HTMLButtonElement>('photosheet-btn');
   const resultEl = $('photosheet-result');
@@ -145,25 +150,25 @@ export function setupPhotoSheet() {
   const downloadPdf = $<HTMLButtonElement>('photosheet-download-pdf');
   const downloadJpg = $<HTMLButtonElement>('photosheet-download-jpg');
 
-  let currentFile: File | null = null;
-  let previewBmp: ImageBitmap | null = null;
+  let photoFiles: File[] = [];
+  let previewBmps: ImageBitmap[] = [];
   let pdfOutput: Uint8Array | null = null;
   let jpgOutput: Blob | null = null;
   let zoom = 1;
   let panX = 0;
   let panY = 0;
-  const disabledSlots = new Set<number>();
+  const slotPhotoIndex = new Map<number, number>();
 
   const drawLivePreview = () => {
-    if (!previewBmp) return;
+    if (!previewBmps.length) return;
     const layout = getLayout(layoutSelect.value);
     const previewDpi = layout.is4x6 ? 76 : 56;
-    renderSheetCanvas(previewCanvas, previewBmp, previewDpi, layout, {
+    renderSheetCanvas(previewCanvas, previewBmps, previewDpi, layout, {
       cutLines: cutLines.checked,
       zoom,
       panX,
       panY,
-      disabledSlots,
+      slotPhotoIndex,
       isPreview: true,
     });
   };
@@ -171,19 +176,19 @@ export function setupPhotoSheet() {
   setupDrop(drop, input, (files) => {
     const file = files[0];
     if (!file) return;
-    currentFile = file;
+    photoFiles = [file];
     fileName.textContent = `${file.name} (${formatBytes(file.size)})`;
     btn.disabled = false;
     hideToolError('photosheet-error');
     void createImageBitmap(file)
       .then((bmp) => {
-        previewBmp?.close();
-        previewBmp = bmp;
+        previewBmps.forEach((b) => b.close());
+        previewBmps = [bmp];
         zoom = 1;
         panX = 0;
         panY = 0;
         zoomInput.value = '1';
-        disabledSlots.clear();
+        slotPhotoIndex.clear();
         editor.classList.remove('hidden');
         drawLivePreview();
       })
@@ -192,8 +197,32 @@ export function setupPhotoSheet() {
       });
   });
 
+  addExtraBtn.addEventListener('click', () => extraInput.click());
+  extraInput.addEventListener('change', () => {
+    const extras = Array.from(extraInput.files ?? []);
+    extraInput.value = '';
+    if (!extras.length || !photoFiles.length) return;
+    void Promise.all(extras.map((f) => createImageBitmap(f)))
+      .then((bmps) => {
+        photoFiles.push(...extras);
+        previewBmps.push(...bmps);
+        const layout = getLayout(layoutSelect.value);
+        for (let i = 0; i < layout.count; i++) {
+          slotPhotoIndex.set(i, i % previewBmps.length);
+        }
+        drawLivePreview();
+      })
+      .catch(() => {
+        showToolError('photosheet-error', 'Could not read one of the extra photos.');
+      });
+  });
+
   layoutSelect.addEventListener('change', () => {
-    disabledSlots.clear();
+    slotPhotoIndex.clear();
+    if (previewBmps.length > 1) {
+      const layout = getLayout(layoutSelect.value);
+      for (let i = 0; i < layout.count; i++) slotPhotoIndex.set(i, i % previewBmps.length);
+    }
     drawLivePreview();
   });
   cutLines.addEventListener('change', drawLivePreview);
@@ -209,7 +238,11 @@ export function setupPhotoSheet() {
     drawLivePreview();
   });
   resetSlotsBtn.addEventListener('click', () => {
-    disabledSlots.clear();
+    slotPhotoIndex.clear();
+    if (previewBmps.length > 1) {
+      const layout = getLayout(layoutSelect.value);
+      for (let i = 0; i < layout.count; i++) slotPhotoIndex.set(i, i % previewBmps.length);
+    }
     drawLivePreview();
   });
 
@@ -221,7 +254,7 @@ export function setupPhotoSheet() {
   let startPanY = 0;
 
   previewCanvas.addEventListener('pointerdown', (e) => {
-    if (!previewBmp) return;
+    if (!previewBmps.length) return;
     dragActive = true;
     moved = false;
     startX = e.clientX;
@@ -232,7 +265,7 @@ export function setupPhotoSheet() {
   });
 
   previewCanvas.addEventListener('pointermove', (e) => {
-    if (!dragActive || !previewBmp) return;
+    if (!dragActive || !previewBmps.length) return;
     const dx = e.clientX - startX;
     const dy = e.clientY - startY;
     if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
@@ -245,7 +278,7 @@ export function setupPhotoSheet() {
   previewCanvas.addEventListener('pointerup', (e) => {
     if (!dragActive) return;
     dragActive = false;
-    if (!moved && previewBmp) {
+    if (!moved && previewBmps.length) {
       const rect = previewCanvas.getBoundingClientRect();
       const px = ((e.clientX - rect.left) / rect.width) * previewCanvas.width;
       const py = ((e.clientY - rect.top) / rect.height) * previewCanvas.height;
@@ -258,8 +291,9 @@ export function setupPhotoSheet() {
           const sy = geom.startY + r * (geom.photoH + geom.gap);
           if (px >= sx && px <= sx + geom.photoW && py >= sy && py <= sy + geom.photoH) {
             const idx = r * layout.cols + c;
-            if (disabledSlots.has(idx)) disabledSlots.delete(idx);
-            else if (disabledSlots.size < layout.count - 1) disabledSlots.add(idx);
+            const cur = slotPhotoIndex.get(idx) ?? 0;
+            const next = cur + 1 >= previewBmps.length ? -1 : cur + 1;
+            slotPhotoIndex.set(idx, next);
             drawLivePreview();
             return;
           }
@@ -270,24 +304,23 @@ export function setupPhotoSheet() {
 
   btn.addEventListener('click', () => {
     void runBusy('photosheet-btn', async () => {
-      const file = currentFile;
-      if (!file) return;
+      if (!photoFiles.length) return;
       hideToolError('photosheet-error');
       resultEl.classList.add('hidden');
       setStatus('photosheet-status', 'Generating printable photo sheet…');
       try {
-        const bmp = await createImageBitmap(file);
+        const bmps = await Promise.all(photoFiles.map((f) => createImageBitmap(f)));
         const layout = getLayout(layoutSelect.value);
         const canvas = document.createElement('canvas');
-        renderSheetCanvas(canvas, bmp, 300, layout, {
+        renderSheetCanvas(canvas, bmps, 300, layout, {
           cutLines: cutLines.checked,
           zoom,
           panX,
           panY,
-          disabledSlots,
+          slotPhotoIndex,
           isPreview: false,
         });
-        bmp.close();
+        bmps.forEach((b) => b.close());
 
         const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.94));
         if (!blob) throw new Error('Could not encode photo sheet');
@@ -302,7 +335,9 @@ export function setupPhotoSheet() {
         page.drawImage(img, { x: 0, y: 0, width: ptW, height: ptH });
         pdfOutput = new Uint8Array(await doc.save());
 
-        const activeCount = layout.count - disabledSlots.size;
+        let skipped = 0;
+        for (let i = 0; i < layout.count; i++) if ((slotPhotoIndex.get(i) ?? 0) < 0) skipped++;
+        const activeCount = layout.count - skipped;
         resultInfo.textContent = `${activeCount} photos (${layout.is4x6 ? '4×6 in' : 'A4'}) · ${formatBytes(pdfOutput.length)}`;
         resultEl.classList.remove('hidden');
         attachToolChain(
@@ -314,7 +349,7 @@ export function setupPhotoSheet() {
         showToolError('photosheet-error', 'Could not create photo sheet. Use a valid JPG, PNG, or WebP image.');
       } finally {
         setStatus('photosheet-status', '');
-        btn.disabled = !currentFile;
+        btn.disabled = photoFiles.length === 0;
       }
     });
   });

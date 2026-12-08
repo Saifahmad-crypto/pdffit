@@ -1,5 +1,19 @@
-import { $, MAX_FILE_BYTES, formatBytes, isPdf, getPageCount, getPdfjs, pdfErrorKey, setupDrop, hideToolError, showToolError, setStatus, baseName, copyText, downloadText } from './shared';
+import { $, MAX_FILE_BYTES, formatBytes, isPdf, getPageCount, getPdfLib, getPdfjs, pdfErrorKey, pdfBlob, setupDrop, hideToolError, showToolError, setStatus, baseName, copyText, downloadBlob, downloadText } from './shared';
 import { t } from '../i18n';
+
+interface OcrWord {
+  text?: string;
+  bbox?: { x0: number; y0: number; x1: number; y1: number };
+}
+
+interface OcrPageSnap {
+  jpgBytes: Uint8Array;
+  widthPt: number;
+  heightPt: number;
+  canvasW: number;
+  canvasH: number;
+  words: OcrWord[];
+}
 
 export function setupOcr() {
 {
@@ -14,6 +28,7 @@ export function setupOcr() {
   let file: File | null = null;
   let isPdfFile = false;
   let text = '';
+  let ocrPages: OcrPageSnap[] = [];
 
   async function loadOcrFile(next: File) {
     hideToolError('ocr-error');
@@ -78,6 +93,7 @@ export function setupOcr() {
           },
         });
         const parts: string[] = [];
+        ocrPages = [];
         if (isPdfFile) {
           const pdfjs = await getPdfjs();
           const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
@@ -86,6 +102,7 @@ export function setupOcr() {
             for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber++) {
               setStatus('ocr-status', `Reading page ${pageNumber}/${doc.numPages}…`);
               const page = await doc.getPage(pageNumber);
+              const baseVp = page.getViewport({ scale: 1 });
               const viewport = page.getViewport({ scale: 2 });
               const canvas = document.createElement('canvas');
               canvas.width = Math.max(1, Math.round(viewport.width));
@@ -97,14 +114,49 @@ export function setupOcr() {
               await page.render({ canvas, canvasContext: context, viewport }).promise;
               const result = await worker!.recognize(canvas);
               parts.push(result.data.text);
+              const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.88));
+              if (blob) {
+                const words = ((result.data as unknown as { words?: OcrWord[] }).words ?? []);
+                ocrPages.push({
+                  jpgBytes: new Uint8Array(await blob.arrayBuffer()),
+                  widthPt: baseVp.width,
+                  heightPt: baseVp.height,
+                  canvasW: canvas.width,
+                  canvasH: canvas.height,
+                  words,
+                });
+              }
               page.cleanup();
             }
           } finally {
             void task.destroy();
           }
         } else {
-          const result = await worker.recognize(file);
+          const bmp = await createImageBitmap(file);
+          const canvas = document.createElement('canvas');
+          canvas.width = bmp.width;
+          canvas.height = bmp.height;
+          const context = canvas.getContext('2d', { alpha: false });
+          if (context) {
+            context.fillStyle = '#ffffff';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(bmp, 0, 0);
+          }
+          bmp.close();
+          const result = await worker.recognize(canvas);
           parts.push(result.data.text);
+          const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.9));
+          if (blob) {
+            const words = ((result.data as unknown as { words?: OcrWord[] }).words ?? []);
+            ocrPages.push({
+              jpgBytes: new Uint8Array(await blob.arrayBuffer()),
+              widthPt: canvas.width * 0.75,
+              heightPt: canvas.height * 0.75,
+              canvasW: canvas.width,
+              canvasH: canvas.height,
+              words,
+            });
+          }
         }
         text = parts.join('\n\n').trim();
         outputEl.value = text || 'No text was detected.';
@@ -123,5 +175,42 @@ export function setupOcr() {
   $('ocr-download').addEventListener('click', () =>
     downloadText(text, `${baseName(file?.name ?? 'document')}-ocr.txt`),
   );
+  $('ocr-download-pdf').addEventListener('click', () => {
+    void (async () => {
+      if (!ocrPages.length) return;
+      setStatus('ocr-status', 'Building searchable PDF…');
+      try {
+        const { PDFDocument, StandardFonts, rgb } = await getPdfLib();
+        const doc = await PDFDocument.create();
+        const font = await doc.embedFont(StandardFonts.Helvetica);
+        for (const snap of ocrPages) {
+          const page = doc.addPage([snap.widthPt, snap.heightPt]);
+          const img = await doc.embedJpg(snap.jpgBytes);
+          page.drawImage(img, { x: 0, y: 0, width: snap.widthPt, height: snap.heightPt });
+          const scaleX = snap.widthPt / Math.max(1, snap.canvasW);
+          const scaleY = snap.heightPt / Math.max(1, snap.canvasH);
+          for (const w of snap.words) {
+            const wordText = (w.text ?? '').replace(/[^\x20-\x7E]/g, ' ').trim();
+            if (!wordText || !w.bbox) continue;
+            const x = w.bbox.x0 * scaleX;
+            const boxH = Math.max(6, (w.bbox.y1 - w.bbox.y0) * scaleY);
+            const y = Math.max(0, snap.heightPt - w.bbox.y1 * scaleY);
+            page.drawText(wordText, {
+              x,
+              y,
+              size: Math.min(36, Math.max(6, boxH * 0.85)),
+              font,
+              color: rgb(0, 0, 0),
+              opacity: 0,
+            });
+          }
+        }
+        const bytes = await doc.save();
+        downloadBlob(pdfBlob(bytes), `${baseName(file?.name ?? 'document')}-searchable.pdf`);
+      } finally {
+        setStatus('ocr-status', `${text.length.toLocaleString()} characters`);
+      }
+    })();
+  });
 }
 }

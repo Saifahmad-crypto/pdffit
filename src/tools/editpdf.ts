@@ -19,9 +19,11 @@ import {
 
 interface Annotation {
   page: number; // 0-based
-  kind: 'text' | 'highlight' | 'redact' | 'erase';
+  kind: 'text' | 'highlight' | 'redact' | 'erase' | 'box';
   nx: number; // normalized 0..1 from left
   ny: number; // normalized 0..1 from top
+  nw?: number; // optional normalized width
+  nh?: number; // optional normalized height
   text?: string;
   size?: number;
   bg?: [number, number, number];
@@ -70,6 +72,9 @@ export function setupEditPdf() {
       if (ann.page !== currentPage - 1) continue;
       const x = ann.nx * canvas.width;
       const y = ann.ny * canvas.height;
+      const rw = ann.nw ? ann.nw * canvas.width : 130 * scale;
+      const rh = ann.nh ? ann.nh * canvas.height : (ann.kind === 'erase' ? 22 : 20) * scale;
+      const ry = ann.nh ? y : y - 14 * scale;
       if (ann.kind === 'text' && ann.text) {
         const px = (ann.size ?? 14) * scale;
         ctx.fillStyle = '#111111';
@@ -77,14 +82,18 @@ export function setupEditPdf() {
         ctx.fillText(ann.text, x, y);
       } else if (ann.kind === 'highlight') {
         ctx.fillStyle = 'rgba(250, 204, 21, 0.42)';
-        ctx.fillRect(x, y - 14 * scale, 130 * scale, 20 * scale);
+        ctx.fillRect(x, ry, rw, rh);
       } else if (ann.kind === 'redact') {
         ctx.fillStyle = '#0a0a0a';
-        ctx.fillRect(x, y - 14 * scale, 130 * scale, 20 * scale);
+        ctx.fillRect(x, ry, rw, rh);
       } else if (ann.kind === 'erase') {
         const [r, g, b] = ann.bg ?? [1, 1, 1];
         ctx.fillStyle = `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`;
-        ctx.fillRect(x, y - 14 * scale, 130 * scale, 22 * scale);
+        ctx.fillRect(x, ry, rw, rh);
+      } else if (ann.kind === 'box') {
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = Math.max(1.5, 2 * scale);
+        ctx.strokeRect(x, ry, rw, rh);
       }
     }
   }
@@ -143,11 +152,32 @@ export function setupEditPdf() {
     void renderPage();
   });
 
-  canvas.addEventListener('click', (event) => {
+  let dragStart: { nx: number; ny: number; clientX: number; clientY: number } | null = null;
+
+  canvas.addEventListener('pointerdown', (event) => {
     if (!docProxy) return;
     const rect = canvas.getBoundingClientRect();
-    const nx = (event.clientX - rect.left) / rect.width;
-    const ny = (event.clientY - rect.top) / rect.height;
+    if (!rect.width || !rect.height) return;
+    dragStart = {
+      nx: (event.clientX - rect.left) / rect.width,
+      ny: (event.clientY - rect.top) / rect.height,
+      clientX: event.clientX,
+      clientY: event.clientY,
+    };
+  });
+
+  canvas.addEventListener('pointerup', (event) => {
+    if (!docProxy || !dragStart) return;
+    const rect = canvas.getBoundingClientRect();
+    const endNx = (event.clientX - rect.left) / rect.width;
+    const endNy = (event.clientY - rect.top) / rect.height;
+    const moved = Math.hypot(event.clientX - dragStart.clientX, event.clientY - dragStart.clientY) > 6;
+    const nx = moved ? Math.min(dragStart.nx, endNx) : endNx;
+    const ny = moved ? Math.min(dragStart.ny, endNy) : endNy;
+    const nw = moved ? Math.max(0.02, Math.abs(endNx - dragStart.nx)) : undefined;
+    const nh = moved ? Math.max(0.015, Math.abs(endNy - dragStart.ny)) : undefined;
+    dragStart = null;
+
     const kind = modeSelect.value as Annotation['kind'];
     if (kind === 'text') {
       const text = textInput.value.trim();
@@ -184,10 +214,10 @@ export function setupEditPdf() {
         }
         if (n > 0) bg = [rs / (n * 255), gs / (n * 255), bs / (n * 255)];
       }
-      annotations.push({ page: currentPage - 1, kind, nx, ny, bg });
+      annotations.push({ page: currentPage - 1, kind, nx, ny, nw, nh, bg });
     } else {
       hideToolError('edit-error');
-      annotations.push({ page: currentPage - 1, kind, nx, ny });
+      annotations.push({ page: currentPage - 1, kind, nx, ny, nw, nh });
     }
     undoBtn.disabled = annotations.length === 0;
     resetToolResult('edit');
@@ -216,6 +246,9 @@ export function setupEditPdf() {
           const { width, height } = page.getSize();
           const x = ann.nx * width;
           const y = height - ann.ny * height;
+          const rw = ann.nw ? ann.nw * width : 130;
+          const rh = ann.nh ? ann.nh * height : ann.kind === 'erase' ? 22 : 20;
+          const ry = ann.nh ? y - rh : y - 4;
           if (ann.kind === 'text' && ann.text) {
             page.drawText(ann.text, {
               x,
@@ -227,28 +260,37 @@ export function setupEditPdf() {
           } else if (ann.kind === 'highlight') {
             page.drawRectangle({
               x,
-              y: y - 4,
-              width: 130,
-              height: 20,
+              y: ry,
+              width: rw,
+              height: rh,
               color: rgb(0.98, 0.8, 0.08),
               opacity: 0.42,
             });
           } else if (ann.kind === 'redact') {
             page.drawRectangle({
               x,
-              y: y - 4,
-              width: 130,
-              height: 20,
+              y: ry,
+              width: rw,
+              height: rh,
               color: rgb(0.04, 0.04, 0.04),
             });
           } else if (ann.kind === 'erase') {
             const [r, g, b] = ann.bg ?? [1, 1, 1];
             page.drawRectangle({
               x,
-              y: y - 4,
-              width: 130,
-              height: 22,
+              y: ry,
+              width: rw,
+              height: rh,
               color: rgb(r, g, b),
+            });
+          } else if (ann.kind === 'box') {
+            page.drawRectangle({
+              x,
+              y: ry,
+              width: rw,
+              height: rh,
+              borderColor: rgb(0.94, 0.27, 0.27),
+              borderWidth: 1.8,
             });
           }
         }

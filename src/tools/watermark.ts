@@ -11,22 +11,42 @@ import {
   resetToolResult,
   runBusy,
   setStatus,
+  setupDrop,
   setupSinglePdf,
   showToolError,
 } from './shared';
 
 export function setupWatermark() {
   const state = setupSinglePdf('watermark');
+  const modeSelect = $<HTMLSelectElement>('watermark-mode');
+  const logoWrap = $('watermark-logo-wrap');
+  const logoDrop = $('watermark-logo-drop');
+  const logoInput = $<HTMLInputElement>('watermark-logo');
+  const logoName = $('watermark-logo-name');
+  let logoFile: File | null = null;
   let output: Uint8Array | null = null;
+
+  modeSelect.addEventListener('change', () => {
+    logoWrap.classList.toggle('hidden', modeSelect.value !== 'logo');
+  });
+  setupDrop(logoDrop, logoInput, (files) => {
+    logoFile = files[0];
+    if (logoFile) logoName.textContent = `${logoFile.name} (${formatBytes(logoFile.size)})`;
+  });
 
   $('watermark-btn').addEventListener('click', () => {
     void runBusy('watermark-btn', async () => {
       if (!state.bytes) return;
       hideToolError('watermark-error');
       resetToolResult('watermark');
+      const mode = modeSelect.value;
       const text = $<HTMLInputElement>('watermark-text').value.trim();
-      if (!text) {
+      if (mode !== 'logo' && !text) {
         showToolError('watermark-error', 'Enter watermark text first.');
+        return;
+      }
+      if (mode === 'logo' && !logoFile) {
+        showToolError('watermark-error', 'Upload a PNG or JPG logo image first.');
         return;
       }
       const fontSize = Math.min(120, Math.max(12, Number($<HTMLInputElement>('watermark-size').value) || 48));
@@ -37,24 +57,65 @@ export function setupWatermark() {
       try {
         const doc = await loadPdf(state.bytes);
         const { StandardFonts, degrees, rgb } = await getPdfLib();
-        const font = await doc.embedFont(StandardFonts.HelveticaBold);
         const pages = doc.getPages();
-        const textWidth = font.widthOfTextAtSize(text, fontSize);
-        const rad = (angle * Math.PI) / 180;
 
-        for (const page of pages) {
-          const { width, height } = page.getSize();
-          const x = width / 2 - (textWidth / 2) * Math.cos(rad) + (fontSize / 3) * Math.sin(rad);
-          const y = height / 2 - (textWidth / 2) * Math.sin(rad) - (fontSize / 3) * Math.cos(rad);
-          page.drawText(text, {
-            x,
-            y,
-            size: fontSize,
-            font,
-            color: rgb(0.35, 0.35, 0.35),
-            opacity,
-            rotate: degrees(angle),
-          });
+        if (mode === 'logo' && logoFile) {
+          const logoBytes = new Uint8Array(await logoFile.arrayBuffer());
+          const isPng = logoFile.type === 'image/png' || /\.png$/i.test(logoFile.name);
+          const embedded = isPng ? await doc.embedPng(logoBytes) : await doc.embedJpg(logoBytes);
+          const targetW = fontSize * 2.8;
+          const targetH = (embedded.height / embedded.width) * targetW;
+          for (const page of pages) {
+            const { width, height } = page.getSize();
+            page.drawImage(embedded, {
+              x: (width - targetW) / 2,
+              y: (height - targetH) / 2,
+              width: targetW,
+              height: targetH,
+              opacity,
+              rotate: degrees(angle),
+            });
+          }
+        } else {
+          const font = await doc.embedFont(StandardFonts.HelveticaBold);
+          const rad = (angle * Math.PI) / 180;
+          for (const page of pages) {
+            const { width, height } = page.getSize();
+            if (mode === 'tiled') {
+              const tileSize = Math.max(14, Math.round(fontSize * 0.55));
+              const textWidth = font.widthOfTextAtSize(text, tileSize);
+              const cols = 3;
+              const rows = 4;
+              for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                  const cx = ((c + 0.5) / cols) * width;
+                  const cy = ((r + 0.5) / rows) * height;
+                  page.drawText(text, {
+                    x: cx - (textWidth / 2) * Math.cos(rad),
+                    y: cy - (textWidth / 2) * Math.sin(rad),
+                    size: tileSize,
+                    font,
+                    color: rgb(0.35, 0.35, 0.35),
+                    opacity,
+                    rotate: degrees(angle),
+                  });
+                }
+              }
+            } else {
+              const textWidth = font.widthOfTextAtSize(text, fontSize);
+              const x = width / 2 - (textWidth / 2) * Math.cos(rad) + (fontSize / 3) * Math.sin(rad);
+              const y = height / 2 - (textWidth / 2) * Math.sin(rad) - (fontSize / 3) * Math.cos(rad);
+              page.drawText(text, {
+                x,
+                y,
+                size: fontSize,
+                font,
+                color: rgb(0.35, 0.35, 0.35),
+                opacity,
+                rotate: degrees(angle),
+              });
+            }
+          }
         }
 
         output = await doc.save();
