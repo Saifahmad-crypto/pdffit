@@ -892,7 +892,7 @@ button:disabled {
     transform 0.1s ease;
 }
 
-.chip:hover:not(:disabled) {
+.chip:hover:not(:disabled):not(.active) {
   border-color: var(--border-strong);
   color: var(--text);
 }
@@ -901,7 +901,8 @@ button:disabled {
   transform: scale(0.97);
 }
 
-.chip.active {
+.chip.active,
+.chip.active:hover:not(:disabled) {
   border-color: var(--invert-bg);
   background: var(--invert-bg);
   color: var(--invert-text);
@@ -2153,12 +2154,13 @@ button:disabled {
   color: var(--muted);
 }
 
-[data-theme="dark"] .chip:hover:not(:disabled) {
+[data-theme="dark"] .chip:hover:not(:disabled):not(.active) {
   color: var(--text);
   border-color: var(--text);
 }
 
-[data-theme="dark"] .chip.active {
+[data-theme="dark"] .chip.active,
+[data-theme="dark"] .chip.active:hover:not(:disabled) {
   background: var(--invert-bg);
   color: var(--invert-text);
   border-color: var(--invert-bg);
