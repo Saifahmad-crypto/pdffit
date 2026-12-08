@@ -70,6 +70,7 @@ export default defineConfig({
         privacy: page('privacy.html'),
         faq: page('faq.html'),
         tools: page('tools.html'),
+        allTools: page('all-tools.html'),
         compressPdf: page('compress-pdf.html'),
         mergePdf: page('merge-pdf.html'),
         splitPdf: page('split-pdf.html'),
