@@ -146,6 +146,7 @@ export default defineConfig({
         terms: page('terms.html'),
         contact: page('contact.html'),
         notFound: page('404.html'),
+        serverError: page('500.html'),
         metadataCleaner: page('metadata-cleaner.html'),
         examPresets: page('exam-presets.html'),
         hi: page('hi.html'),

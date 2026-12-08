@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Temporary server error on PDFFit. Reload the page or return to our free local PDF and image tools." />
+    <meta name="theme-color" content="#fafafa" />
+    <meta name="robots" content="noindex" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>Something Went Wrong — PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+  </head>
+  <body data-page="500">
+    <div class="site">
+      <!-- include:header -->
+      <main>
+        <section class="page">
+          <p class="eyebrow"><span class="dot"></span> 500</p>
+          <h1 class="page-title">Something went wrong on our side.</h1>
+          <p class="page-lede">
+            A temporary glitch interrupted your request. Your files stay on your device — please reload or jump back to any tool below.
+          </p>
+          <div class="page-actions" style="flex-wrap: wrap;">
+            <button class="btn primary" type="button" onclick="location.reload()">Reload Page</button>
+            <a class="btn ghost" href="./">Compress PDF</a>
+            <a class="btn ghost" href="./tools.html">Browse 70+ Tools</a>
+            <a class="btn ghost" href="./contact">Contact Us</a>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>
