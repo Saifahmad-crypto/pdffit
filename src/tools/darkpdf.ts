@@ -85,6 +85,7 @@ export function setupDarkPdf() {
             { id: 'ocr', label: 'OCR Text' },
           ],
           () => (output ? { bytes: output, name: `${baseName(state.file?.name ?? 'document')}-${mode}.pdf` } : null),
+          () => state.bytes,
         );
       } catch {
         showToolError('darkpdf-error', 'Could not convert this PDF. It may be encrypted or damaged.');

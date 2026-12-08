@@ -144,6 +144,7 @@ export default defineConfig({
         hiRedactPdf: page('hi-redact-pdf.html'),
         terms: page('terms.html'),
         contact: page('contact.html'),
+        notFound: page('404.html'),
         metadataCleaner: page('metadata-cleaner.html'),
         examPresets: page('exam-presets.html'),
         hi: page('hi.html'),

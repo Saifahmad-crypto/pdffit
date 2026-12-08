@@ -421,6 +421,7 @@ const previewRefreshers = new WeakMap<HTMLElement, RefreshPreviewFn>();
 export function attachPdfPreview(
   resultEl: HTMLElement,
   getOutput: () => { bytes: Uint8Array; name: string } | null,
+  getBefore?: () => Uint8Array | null,
 ) {
   const existing = previewRefreshers.get(resultEl);
   if (existing) {
@@ -462,8 +463,25 @@ export function attachPdfPreview(
   zoomBtn.className = 'btn ghost small';
   zoomBtn.textContent = 'Larger';
 
-  nav.append(prevBtn, pageLabel, nextBtn, zoomBtn);
+  const compareBtn = document.createElement('button');
+  compareBtn.type = 'button';
+  compareBtn.className = `btn ghost small${getBefore ? '' : ' hidden'}`;
+  compareBtn.textContent = 'Split Compare';
+
+  nav.append(prevBtn, pageLabel, nextBtn, zoomBtn, compareBtn);
   head.append(title, nav);
+
+  const splitRow = document.createElement('div');
+  splitRow.className = 'tool-preview-split hidden';
+  const splitLabel = document.createElement('span');
+  splitLabel.textContent = 'Before / After:';
+  const splitSlider = document.createElement('input');
+  splitSlider.type = 'range';
+  splitSlider.min = '0';
+  splitSlider.max = '100';
+  splitSlider.value = '50';
+  splitSlider.setAttribute('aria-label', 'Before and after split position');
+  splitRow.append(splitLabel, splitSlider);
 
   const stage = document.createElement('div');
   stage.className = 'tool-preview-stage';
@@ -471,12 +489,13 @@ export function attachPdfPreview(
   canvas.className = 'tool-preview-canvas';
   stage.append(canvas);
 
-  box.append(head, stage);
+  box.append(head, splitRow, stage);
   resultEl.append(box);
 
   let currentPage = 1;
   let totalPages = 1;
   let expanded = false;
+  let compareMode = false;
   let renderSeq = 0;
 
   const draw = async () => {
@@ -487,19 +506,52 @@ export function attachPdfPreview(
     }
     const seq = ++renderSeq;
     box.classList.remove('hidden');
+    const maxW = expanded ? 420 : 180;
     try {
-      const count = await renderPdfPageCanvas(
-        output.bytes,
-        currentPage,
-        canvas,
-        expanded ? 420 : 180,
-      );
-      if (seq !== renderSeq) return;
-      totalPages = count;
-      currentPage = Math.min(currentPage, totalPages);
-      pageLabel.textContent = `${currentPage} / ${totalPages}`;
-      prevBtn.disabled = currentPage <= 1;
-      nextBtn.disabled = currentPage >= totalPages;
+      const beforeBytes = compareMode ? getBefore?.() ?? null : null;
+      if (compareMode && beforeBytes) {
+        const beforeCanvas = document.createElement('canvas');
+        const afterCanvas = document.createElement('canvas');
+        const [, count] = await Promise.all([
+          renderPdfPageCanvas(beforeBytes, currentPage, beforeCanvas, maxW),
+          renderPdfPageCanvas(output.bytes, currentPage, afterCanvas, maxW),
+        ]);
+        if (seq !== renderSeq) return;
+        totalPages = count;
+        currentPage = Math.min(currentPage, totalPages);
+        pageLabel.textContent = `${currentPage} / ${totalPages}`;
+        prevBtn.disabled = currentPage <= 1;
+        nextBtn.disabled = currentPage >= totalPages;
+
+        canvas.width = afterCanvas.width;
+        canvas.height = afterCanvas.height;
+        canvas.style.width = afterCanvas.style.width;
+        canvas.style.height = afterCanvas.style.height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          const pct = Math.max(0, Math.min(1, Number(splitSlider.value) / 100));
+          const splitX = Math.round(canvas.width * pct);
+          ctx.drawImage(afterCanvas, 0, 0);
+          if (splitX > 0) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, splitX, canvas.height);
+            ctx.clip();
+            ctx.drawImage(beforeCanvas, 0, 0, canvas.width, canvas.height);
+            ctx.restore();
+          }
+          ctx.fillStyle = '#10b981';
+          ctx.fillRect(Math.max(0, splitX - 1), 0, 2, canvas.height);
+        }
+      } else {
+        const count = await renderPdfPageCanvas(output.bytes, currentPage, canvas, maxW);
+        if (seq !== renderSeq) return;
+        totalPages = count;
+        currentPage = Math.min(currentPage, totalPages);
+        pageLabel.textContent = `${currentPage} / ${totalPages}`;
+        prevBtn.disabled = currentPage <= 1;
+        nextBtn.disabled = currentPage >= totalPages;
+      }
     } catch {
       if (seq === renderSeq) box.classList.add('hidden');
     }
@@ -522,6 +574,19 @@ export function attachPdfPreview(
     zoomBtn.textContent = expanded ? 'Compact' : 'Larger';
     void draw();
   });
+  compareBtn.addEventListener('click', () => {
+    compareMode = !compareMode;
+    compareBtn.classList.toggle('active', compareMode);
+    splitRow.classList.toggle('hidden', !compareMode);
+    if (compareMode && !expanded) {
+      expanded = true;
+      zoomBtn.textContent = 'Compact';
+    }
+    void draw();
+  });
+  splitSlider.addEventListener('input', () => {
+    if (compareMode) void draw();
+  });
 
   const refresh = () => {
     currentPage = 1;
@@ -535,6 +600,7 @@ export function attachToolChain(
   resultEl: HTMLElement,
   targets: Array<{ id: string; label: string }>,
   getOutput: () => { bytes: Uint8Array; name: string } | null,
+  getBefore?: () => Uint8Array | null,
 ) {
   if (!resultEl.querySelector('.tool-chain')) {
     const bar = document.createElement('div');
@@ -557,7 +623,7 @@ export function attachToolChain(
     }
     resultEl.append(bar);
   }
-  attachPdfPreview(resultEl, getOutput);
+  attachPdfPreview(resultEl, getOutput, getBefore);
 }
 
 export async function runBusy(btnId: string, task: () => Promise<void>): Promise<void> {

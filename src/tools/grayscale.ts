@@ -80,6 +80,7 @@ export function setupGrayscale() {
           $('grayscale-result'),
           [{ id: 'compress', label: 'Compress PDF' }],
           () => (output ? { bytes: output, name: `${baseName(state.file?.name ?? 'document')}-grayscale.pdf` } : null),
+          () => state.bytes,
         );
       } catch {
         showToolError('grayscale-error', 'Could not convert this PDF. It may be encrypted or damaged.');

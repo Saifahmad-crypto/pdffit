@@ -71,6 +71,25 @@
 
           <div class="recent-tools-bar hidden" id="recent-tools-bar" aria-label="Recent tools"></div>
 
+          <details class="workflow-bar" id="workflow-bar">
+            <summary class="workflow-summary">⚡ 1-Click Workflow Recipes</summary>
+            <div class="workflow-grid">
+              <button class="workflow-card" id="wf-safe-contract" type="button">
+                <strong>Safe Contract Share</strong>
+                <span>Flatten forms &amp; wipe all hidden metadata in 1 click</span>
+              </button>
+              <button class="workflow-card" id="wf-clean-scan" type="button">
+                <strong>Clean Scanned Notes</strong>
+                <span>Whiten paper &amp; sharpen ink for readable notes</span>
+              </button>
+              <button class="workflow-card" id="wf-govt-form" type="button">
+                <strong>Govt Portal (&lt; 200 KB)</strong>
+                <span>Jump to exact 200 KB / Exam PDF compressor</span>
+              </button>
+            </div>
+            <input id="wf-file-input" type="file" accept="application/pdf,.pdf" hidden />
+          </details>
+
           <div class="tool-tabs" role="tablist" aria-label="PDF tools">
             <button class="tool-tab" id="tab-compress" type="button" role="tab" aria-selected="false" aria-controls="tool-compress" data-tool="compress" data-cat="optimize" data-i18n="tools.tab.compress">Compress</button>
             <button class="tool-tab active" id="tab-merge" type="button" role="tab" aria-selected="true" aria-controls="tool-merge" data-tool="merge" data-cat="organize" data-keywords="interleave duplex odd even batchrename rename">Merge, Duplex &amp; Rename</button>

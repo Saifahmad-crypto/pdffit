@@ -275,6 +275,10 @@ export function setupPhotoSheet() {
     drawLivePreview();
   });
 
+  previewCanvas.addEventListener('pointercancel', () => {
+    dragActive = false;
+  });
+
   previewCanvas.addEventListener('pointerup', (e) => {
     if (!dragActive) return;
     dragActive = false;

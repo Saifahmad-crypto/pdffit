@@ -158,19 +158,24 @@ export function setupEditPdf() {
     if (!docProxy) return;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
+    canvas.setPointerCapture(event.pointerId);
     dragStart = {
-      nx: (event.clientX - rect.left) / rect.width,
-      ny: (event.clientY - rect.top) / rect.height,
+      nx: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
+      ny: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height)),
       clientX: event.clientX,
       clientY: event.clientY,
     };
   });
 
+  canvas.addEventListener('pointercancel', () => {
+    dragStart = null;
+  });
+
   canvas.addEventListener('pointerup', (event) => {
     if (!docProxy || !dragStart) return;
     const rect = canvas.getBoundingClientRect();
-    const endNx = (event.clientX - rect.left) / rect.width;
-    const endNy = (event.clientY - rect.top) / rect.height;
+    const endNx = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    const endNy = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
     const moved = Math.hypot(event.clientX - dragStart.clientX, event.clientY - dragStart.clientY) > 6;
     const nx = moved ? Math.min(dragStart.nx, endNx) : endNx;
     const ny = moved ? Math.min(dragStart.ny, endNy) : endNy;

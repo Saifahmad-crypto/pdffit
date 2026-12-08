@@ -109,6 +109,7 @@ export function setupScanFix() {
             { id: 'compress', label: 'Compress PDF' },
           ],
           () => (output ? { bytes: output, name: `${baseName(state.file?.name ?? 'scan')}-enhanced.pdf` } : null),
+          () => state.bytes,
         );
       } catch {
         showToolError('scanfix-error', 'Could not enhance this PDF. It may be encrypted or damaged.');

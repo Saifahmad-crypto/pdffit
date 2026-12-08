@@ -17,7 +17,7 @@ import { setupOcr } from './tools/ocr';
 import { setupProtect } from './tools/protect';
 import { setupUnlock } from './tools/unlock';
 import { setupWatermark } from './tools/watermark';
-import { showToast } from './tools/shared';
+import { baseName, downloadBlob, getPdfLib, getPdfjs, loadPdf, pdfBlob, showToast, validatePdfFile } from './tools/shared';
 import { setupSign } from './tools/sign';
 import { setupEditPdf } from './tools/editpdf';
 import { setupComparePdfs } from './tools/comparepdfs';
@@ -875,4 +875,104 @@ document.addEventListener('drop', (event) => {
   }
   input.files = transfer.files;
   input.dispatchEvent(new Event('change', { bubbles: true }));
+});
+
+// 1-Click Workflow Recipes
+const wfInput = document.getElementById('wf-file-input') as HTMLInputElement | null;
+const wfSafeBtn = document.getElementById('wf-safe-contract');
+const wfScanBtn = document.getElementById('wf-clean-scan');
+const wfGovtBtn = document.getElementById('wf-govt-form');
+let activeWorkflow: 'safe' | 'scan' | null = null;
+
+wfGovtBtn?.addEventListener('click', () => {
+  selectTool('compress');
+  showToast('Compressor ready — choose 200 KB or an Exam Preset');
+});
+wfSafeBtn?.addEventListener('click', () => {
+  activeWorkflow = 'safe';
+  wfInput?.click();
+});
+wfScanBtn?.addEventListener('click', () => {
+  activeWorkflow = 'scan';
+  wfInput?.click();
+});
+
+wfInput?.addEventListener('change', () => {
+  const file = wfInput.files?.[0];
+  wfInput.value = '';
+  const mode = activeWorkflow;
+  activeWorkflow = null;
+  if (!file || !mode) return;
+  const invalid = validatePdfFile(file);
+  if (invalid) {
+    showToast(invalid);
+    return;
+  }
+  void (async () => {
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (mode === 'safe') {
+        showToast('Flattening & wiping metadata…');
+        const doc = await loadPdf(bytes);
+        try {
+          doc.getForm().flatten();
+        } catch {
+          // No AcroForm fields.
+        }
+        doc.setTitle('');
+        doc.setAuthor('');
+        doc.setSubject('');
+        doc.setKeywords([]);
+        doc.setCreator('');
+        doc.setProducer('');
+        const out = await doc.save();
+        downloadBlob(pdfBlob(out), `${baseName(file.name)}-safe.pdf`);
+      } else {
+        showToast('Cleaning scanned pages…');
+        const pdfjs = await getPdfjs();
+        const { PDFDocument } = await getPdfLib();
+        const src = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+        const outDoc = await PDFDocument.create();
+        const scale = 150 / 72;
+        for (let i = 1; i <= src.numPages; i++) {
+          const page = await src.getPage(i);
+          const vp = page.getViewport({ scale });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(16, Math.round(vp.width));
+          canvas.height = Math.max(16, Math.round(vp.height));
+          const ctx = canvas.getContext('2d', { alpha: false });
+          if (!ctx) continue;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport: vp, canvas }).promise;
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const d = imgData.data;
+          for (let p = 0; p < d.length; p += 4) {
+            const lum = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+            if (lum > 178) {
+              d[p] = 255;
+              d[p + 1] = 255;
+              d[p + 2] = 255;
+            } else {
+              d[p] = Math.min(255, Math.max(0, Math.round((d[p] - 115) * 1.35 + 100)));
+              d[p + 1] = Math.min(255, Math.max(0, Math.round((d[p + 1] - 115) * 1.35 + 100)));
+              d[p + 2] = Math.min(255, Math.max(0, Math.round((d[p + 2] - 115) * 1.35 + 100)));
+            }
+          }
+          ctx.putImageData(imgData, 0, 0);
+          const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.9));
+          if (!blob) continue;
+          const jpg = await outDoc.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+          const origVp = page.getViewport({ scale: 1 });
+          const newPage = outDoc.addPage([origVp.width, origVp.height]);
+          newPage.drawImage(jpg, { x: 0, y: 0, width: origVp.width, height: origVp.height });
+        }
+        await src.cleanup();
+        const out = new Uint8Array(await outDoc.save());
+        downloadBlob(pdfBlob(out), `${baseName(file.name)}-clean-scan.pdf`);
+      }
+    } catch {
+      showToast('Could not process this PDF.');
+    }
+  })();
 });

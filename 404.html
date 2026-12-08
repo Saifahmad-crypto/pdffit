@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Page not found on PDFFit. Jump straight to PDF compression, merging, splitting, or 70+ free local PDF tools." />
+    <meta name="theme-color" content="#fafafa" />
+    <meta name="robots" content="noindex" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>Page Not Found — PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+  </head>
+  <body data-page="404">
+    <div class="site">
+      <!-- include:header -->
+      <main>
+        <section class="page">
+          <p class="eyebrow"><span class="dot"></span> 404</p>
+          <h1 class="page-title">We couldn't find that page.</h1>
+          <p class="page-lede">
+            The link may have moved or been mistyped. You can jump straight to our most-used PDF and image tools below.
+          </p>
+          <div class="page-actions" style="flex-wrap: wrap;">
+            <a class="btn primary" href="./">Compress PDF</a>
+            <a class="btn ghost" href="./tools.html">Browse 70+ Tools</a>
+            <a class="btn ghost" href="./merge-pdf">Merge PDF</a>
+            <a class="btn ghost" href="./split-pdf">Split PDF</a>
+            <a class="btn ghost" href="./exam-presets">Exam Presets</a>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>
