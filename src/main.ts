@@ -668,12 +668,21 @@ async function handleFile(file: File) {
       await saveHandoffFile(file.name, new Uint8Array(await file.arrayBuffer()), file.type || 'image/jpeg');
       lastHeroError = null;
       heroError.textContent = '';
-      const msg = document.createTextNode(`Image detected (${file.name}). `);
-      const link = document.createElement('a');
-      link.className = 'handoff-link';
-      link.href = './tools.html?handoff=1#imgcompress';
-      link.textContent = 'Open in Image Compressor / Exam Photo Resizer →';
-      heroError.append(msg, link);
+      const msg = document.createElement('span');
+      msg.className = 'handoff-title';
+      msg.textContent = `Image detected (${file.name}) · `;
+      const actions = document.createElement('span');
+      actions.className = 'handoff-actions';
+      const compressLink = document.createElement('a');
+      compressLink.className = 'handoff-link';
+      compressLink.href = './tools.html?handoff=1#imgcompress';
+      compressLink.textContent = 'Compress Image (KB) →';
+      const examLink = document.createElement('a');
+      examLink.className = 'handoff-link-alt';
+      examLink.href = './exam-presets';
+      examLink.textContent = 'Exam Presets →';
+      actions.append(compressLink, examLink);
+      heroError.append(msg, actions);
       heroError.classList.remove('hidden');
       return;
     }
@@ -1141,6 +1150,7 @@ async function runCompression() {
   setBusy(true);
   setProgress({ kind: 'preparing', percent: 0 });
 
+  const t0 = performance.now();
   const job = runCompressionJob(
     {
       bytes,
@@ -1157,8 +1167,11 @@ async function runCompression() {
 
   try {
     const result = await job.promise;
+    const elapsedSec = ((performance.now() - t0) / 1000).toFixed(1);
 
     state.result = result;
+    const timingEl = document.getElementById('result-timing');
+    if (timingEl) timingEl.textContent = `· Done in ${elapsedSec}s`;
     renderResult(result);
     rememberResult(result);
 

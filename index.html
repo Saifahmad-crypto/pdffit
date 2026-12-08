@@ -118,7 +118,7 @@
               tabindex="0"
               role="button"
             >
-              <input id="file-input" type="file" accept="application/pdf,.pdf" multiple hidden />
+              <input id="file-input" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden />
               <div class="dropzone-glow" aria-hidden="true"></div>
               <div class="dropzone-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none">
@@ -666,7 +666,7 @@
 
             <div class="result hidden" id="result">
               <div class="result-head">
-                <span class="eyebrow"><span class="dot"></span> <span data-i18n="result.complete">Compression complete</span></span>
+                <span class="eyebrow"><span class="dot"></span> <span data-i18n="result.complete">Compression complete</span> <span class="result-timing" id="result-timing"></span></span>
                 <span class="quality-pill" id="quality-pill">High quality</span>
               </div>
               <div class="compare">
