@@ -661,83 +661,74 @@ button:disabled {
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
-  margin: 0 auto 18px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-soft);
+  width: 68px;
+  height: 54px;
+  margin: 0 auto 14px;
   color: var(--text);
+}
+
+.dz-stack-svg {
+  width: 68px;
+  height: 54px;
+  overflow: visible;
+}
+
+.dz-sheet-left,
+.dz-sheet-right,
+.dz-front,
+.dz-arrow {
+  transform-box: fill-box;
+  transform-origin: center bottom;
   transition:
-    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.2s ease,
-    border-color 0.2s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     color 0.2s ease;
 }
 
-.dropzone-icon::before,
-.dropzone-icon::after {
-  content: "";
-  position: absolute;
-  top: 4px;
-  left: 8px;
-  width: 30px;
-  height: 38px;
-  z-index: -1;
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-  opacity: 0.55;
+.dz-front-card {
   transition:
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.22s ease,
-    border-color 0.22s ease;
+    fill 0.2s ease,
+    stroke 0.2s ease;
 }
 
-.dropzone-icon::before {
-  transform: translate(-5px, 2px) rotate(-5deg);
+.dz-sheet-left {
+  transform: translate(-3px, 1px) rotate(-5deg);
 }
 
-.dropzone-icon::after {
-  transform: translate(5px, 2px) rotate(5deg);
+.dz-sheet-right {
+  transform: translate(3px, 1px) rotate(5deg);
 }
 
-.dropzone:hover .dropzone-icon,
-.dropzone.dragging .dropzone-icon {
-  transform: translateY(-4px) scale(1.04);
-  background: var(--primary-soft);
-  border-color: var(--primary-ring);
+.dropzone:hover .dz-sheet-left {
+  transform: translate(-9px, -1px) rotate(-11deg);
+}
+
+.dropzone:hover .dz-sheet-right {
+  transform: translate(9px, -1px) rotate(11deg);
+}
+
+.dropzone.dragging .dz-sheet-left {
+  transform: translate(-12px, -2px) rotate(-14deg);
+}
+
+.dropzone.dragging .dz-sheet-right {
+  transform: translate(12px, -2px) rotate(14deg);
+}
+
+.dropzone:hover .dz-front,
+.dropzone.dragging .dz-front {
+  transform: translateY(-2px);
+}
+
+.dropzone:hover .dz-front-card,
+.dropzone.dragging .dz-front-card {
+  fill: var(--primary-soft);
+  stroke: var(--primary-ring);
+}
+
+.dropzone:hover .dz-arrow,
+.dropzone.dragging .dz-arrow {
   color: var(--primary);
-}
-
-.dropzone:hover .dropzone-icon::before {
-  opacity: 0.95;
-  border-color: var(--primary-ring);
-  transform: translate(-15px, -1px) rotate(-11deg);
-}
-
-.dropzone:hover .dropzone-icon::after {
-  opacity: 0.95;
-  border-color: var(--primary-ring);
-  transform: translate(15px, -1px) rotate(11deg);
-}
-
-.dropzone.dragging .dropzone-icon::before {
-  opacity: 1;
-  border-color: var(--primary);
-  transform: translate(-18px, -2px) rotate(-14deg);
-}
-
-.dropzone.dragging .dropzone-icon::after {
-  opacity: 1;
-  border-color: var(--primary);
-  transform: translate(18px, -2px) rotate(14deg);
-}
-
-.dropzone-icon svg {
-  width: 22px;
-  height: 22px;
+  transform: translateY(-1.5px);
 }
 
 .dropzone-title {

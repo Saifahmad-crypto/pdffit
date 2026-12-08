@@ -121,9 +121,24 @@
               <input id="file-input" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden />
               <div class="dropzone-glow" aria-hidden="true"></div>
               <div class="dropzone-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                  <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                <svg class="dz-stack-svg" viewBox="0 0 68 54" fill="none">
+                  <g class="dz-sheet-left">
+                    <path d="M12 12a3 3 0 0 1 3-3h14l6 6v24a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V12Z" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.35" />
+                    <path d="M29 9v4.5a1.5 1.5 0 0 0 1.5 1.5H35" stroke="var(--border-strong)" stroke-width="1.35" />
+                    <path d="M17 22h11M17 27h8" stroke="var(--muted)" stroke-width="1.3" stroke-linecap="round" opacity="0.65" />
+                  </g>
+                  <g class="dz-sheet-right">
+                    <path d="M33 12a3 3 0 0 1 3-3h14l6 6v24a3 3 0 0 1-3 3H36a3 3 0 0 1-3-3V12Z" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.35" />
+                    <path d="M50 9v4.5a1.5 1.5 0 0 0 1.5 1.5H56" stroke="var(--border-strong)" stroke-width="1.35" />
+                    <path d="M38 22h11M38 27h8" stroke="var(--muted)" stroke-width="1.3" stroke-linecap="round" opacity="0.65" />
+                  </g>
+                  <g class="dz-front">
+                    <rect class="dz-front-card" x="19" y="13" width="30" height="34" rx="7" fill="var(--surface-soft)" stroke="var(--border-strong)" stroke-width="1.4" />
+                    <g class="dz-arrow">
+                      <path d="M34 35V23m0 0-4.2 4.2M34 23l4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M27.5 37.5h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    </g>
+                  </g>
                 </svg>
               </div>
               <p class="dropzone-title" data-i18n="drop.title">Drop a PDF or image here</p>
