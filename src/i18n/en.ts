@@ -22,10 +22,10 @@ const en: Dict = {
   'theme.toDark': 'Switch to dark mode',
   'theme.toLight': 'Switch to light mode',
 
-  'hero.eyebrow': 'Browser-side PDF compression',
-  'hero.title': 'Make any PDF <span class="accent">fit.</span>',
+  'hero.eyebrow': 'FREE PDF & IMAGE TOOLS',
+  'hero.title': 'Make any PDF or image <span class="accent">fit.</span>',
   'hero.lede':
-    'Hit an exact size limit without uploading a thing. PDFFit rebuilds your document in your browser and tells you honestly what changed.',
+    'Hit exact KB limits, merge, edit, OCR, or prep exam photos & signatures — 70+ tools running 100% in your browser.',
   'drop.aria': 'Upload a PDF file',
   'drop.title': 'Drop a PDF here',
   'drop.sub': 'or <span class="link">browse files</span> · up to 100 MB',
