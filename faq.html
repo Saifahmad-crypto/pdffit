@@ -227,7 +227,53 @@
         <section class="page">
           <p class="eyebrow"><span class="dot"></span> <span data-i18n="faq.eyebrow">FAQ</span></p>
           <h1 class="page-title" data-i18n="faq.heading">Frequently asked questions</h1>
-          <div class="faq-list">
+          <p class="faq-lang-row">
+            <button class="btn ghost small" id="faq-lang-toggle" type="button">हिंदी में पढ़ें</button>
+          </p>
+          <div class="faq-list faq-list-hi hidden" id="faq-list-hi" lang="hi">
+            <details class="faq-item" open>
+              <summary>PDF कंप्रेसर क्या है?</summary>
+              <p>PDF कंप्रेसर वह टूल है जो PDF फ़ाइल का साइज़ कम करता है और फ़ाइल को उपयोग करने लायक बनाए रखता है। यह फालतू डेटा हटाता है, अंदरूनी संरचना सुधारता है और ज़रूरत पड़ने पर इमेज को कम रेज़ोल्यूशन पर दोबारा सेव करता है। छोटी PDF ईमेल करना, पोर्टल पर अपलोड करना और आर्काइव करना आसान हो जाता है।</p>
+            </details>
+            <details class="faq-item">
+              <summary>PDFFit कैसे काम करता है?</summary>
+              <p>PDFFit पहले बिना क्वालिटी खोए फ़ाइल की संरचना साफ़ करता है। अगर और छोटा चाहिए, तो यह हर पेज को चुनी हुई डीपीआई और JPEG क्वालिटी पर दोबारा बनाकर नई PDF बनाता है। हर बार असली आउटपुट साइज़ नापा जाता है, इसलिए 200 KB जैसा लक्ष्य अनुमान से नहीं, सही माप से पूरा होता है।</p>
+            </details>
+            <details class="faq-item">
+              <summary>क्या कंप्रेस करने से क्वालिटी खराब होती है?</summary>
+              <p>तरीके पर निर्भर करता है। सिर्फ़ संरचना साफ़ करने (Light) में टेक्स्ट और फ़ॉन्ट जैसे रहते हैं। इमेज-आधारित कंप्रेशन में इमेज और छोटे अक्षर थोड़े धुंधले हो सकते हैं। PDFFit हर बार डीपीआई और क्वालिटी बताता है ताकि आप डाउनलोड से पहले अंतर देख सकें।</p>
+            </details>
+            <details class="faq-item">
+              <summary>क्या मेरी फ़ाइल अपलोड होती है?</summary>
+              <p>नहीं। सारा काम आपके ब्राउज़र में ही होता है। फ़ाइल किसी सर्वर पर नहीं जाती, इसलिए दस्तावेज़, फ़ॉर्म, आईडी और मेडिकल रिकॉर्ड प्राइवेट रहते हैं। पेज लोड होने के बाद आप ऑफ़लाइन भी कंप्रेस कर सकते हैं।</p>
+            </details>
+            <details class="faq-item">
+              <summary>क्या सिर्फ़ चुने हुए पेज कंप्रेस कर सकते हैं?</summary>
+              <p>हाँ। कंप्रेसर में "Compress only these pages" बॉक्स में 1-3, 5 जैसा रेंज लिखें। सिर्फ़ वही पेज दोबारा बनेंगे, बाकी पेज बिल्कुल वैसे ही रहेंगे।</p>
+            </details>
+            <details class="faq-item">
+              <summary>क्या एक साथ कई PDF कंप्रेस हो सकती हैं?</summary>
+              <p>हाँ। एक साथ कई PDF चुनें या ड्रॉप करें। PDFFit उन्हें एक-एक करके कंप्रेस करता है और आप अलग-अलग फ़ाइलें या एक ZIP डाउनलोड कर सकते हैं।</p>
+            </details>
+            <details class="faq-item">
+              <summary>क्या यह मुफ़्त है?</summary>
+              <p>हाँ। कोई अकाउंट नहीं, कोई अपलोड नहीं और कोई रोज़ की लिमिट नहीं। सभी टूल ब्राउज़र में ही चलते हैं।</p>
+            </details>
+            <details class="faq-item">
+              <summary>SSC, UPSC, NEET जैसी परीक्षाओं के लिए साइज़ प्रीसेट हैं?</summary>
+              <p>हाँ। <a href="./exam-presets">Exam Presets</a> में SSC, UPSC, NEET, IBPS और GATE के फ़ोटो, सिग्नेचर और PDF के साइज़ व पिक्सेल दिए हैं। एक क्लिक में वही सेटिंग लग जाती है।</p>
+            </details>
+            <details class="faq-item">
+              <summary>क्या OCR मेरी PDF अपलोड करता है?</summary>
+              <p>नहीं। पहली बार भाषा मॉडल डाउनलोड होता है, उसके बाद पहचान आपके डिवाइस पर ही होती है। स्कैन की हुई PDF से टेक्स्ट निकाला जा सकता है।</p>
+            </details>
+            <details class="faq-item">
+              <summary>क्या PDFFit ऑफ़लाइन चलता है?</summary>
+              <p>हाँ। PDFFit एक इंस्टॉल-योग्य PWA है। ब्राउज़र मेनू से "Add to Home Screen" चुनें, फिर बुनियादी टूल बिना इंटरनेट भी चलते रहते हैं।</p>
+            </details>
+          </div>
+          <div class="faq-list" id="faq-list-en">
+
             <details class="faq-item" open>
               <summary>What is a PDF compressor?</summary>
               <p>A PDF compressor is a tool that reduces the file size of a PDF document while keeping it usable. It removes redundant data, optimizes the internal structure, and often re-encodes images at a lower resolution or quality. Smaller PDFs are easier to email, upload to portals with size limits, and archive.</p>
@@ -328,5 +374,21 @@
       <!-- include:footer -->
     </div>
     <script type="module" src="/src/site.ts"></script>
+    <script>
+      (function () {
+        var btn = document.getElementById('faq-lang-toggle');
+        var en = document.getElementById('faq-list-en');
+        var hi = document.getElementById('faq-list-hi');
+        if (!btn || !en || !hi) return;
+        var showingHi = false;
+        btn.addEventListener('click', function () {
+          showingHi = !showingHi;
+          hi.classList.toggle('hidden', !showingHi);
+          en.classList.toggle('hidden', showingHi);
+          btn.textContent = showingHi ? 'Read in English' : 'हिंदी में पढ़ें';
+          btn.setAttribute('aria-pressed', String(showingHi));
+        });
+      })();
+    </script>
   </body>
 </html>

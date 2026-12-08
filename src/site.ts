@@ -10,6 +10,7 @@ import {
   t,
 } from './i18n';
 import type { LangCode } from './i18n';
+import { TOOL_KEYWORDS } from './tool-keywords';
 
 function isDark(): boolean {
   return document.documentElement.dataset.theme === 'dark';
@@ -366,18 +367,35 @@ function setupInstallButton(): void {
   const button = document.getElementById('install-btn');
   if (!button) return;
   let prompt: InstallPromptEvent | null = null;
+  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const standalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (navigator as { standalone?: boolean }).standalone === true;
+
+  // iOS Safari has no install prompt event, so show a manual hint instead.
+  if (isIos && !standalone) {
+    button.classList.remove('hidden');
+    button.setAttribute('aria-label', 'Add PDFFit to Home Screen');
+  }
+
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     prompt = event as InstallPromptEvent;
     button.classList.remove('hidden');
   });
   button.addEventListener('click', () => {
-    if (!prompt) return;
-    void prompt.prompt();
-    void prompt.userChoice.finally(() => {
-      prompt = null;
-      button.classList.add('hidden');
-    });
+    if (prompt) {
+      void prompt.prompt();
+      void prompt.userChoice.finally(() => {
+        prompt = null;
+        button.classList.add('hidden');
+      });
+      return;
+    }
+    if (isIos) {
+      const tip = document.getElementById('ios-install-tip');
+      tip?.classList.toggle('hidden');
+    }
   });
   window.addEventListener('appinstalled', () => {
     prompt = null;
@@ -386,6 +404,23 @@ function setupInstallButton(): void {
 }
 
 function setupCommandPalette(): void {
+  const paletteKeywords = (item: { href?: string }): string => {
+    const href = item.href;
+    if (!href) return '';
+    const hash = /#(\w+)/.exec(href);
+    const raw = hash ? hash[1] : href.replace(/^\.\//, '');
+    const candidates = [
+      raw,
+      raw.replace(/-pdf$/, ''),
+      raw.replace(/-/g, ''),
+      raw.replace(/-pdf$/, '').replace(/-/g, ''),
+    ];
+    for (const candidate of candidates) {
+      const found = TOOL_KEYWORDS[candidate];
+      if (found) return found;
+    }
+    return '';
+  };
   const items = [
     { label: 'Compress PDF (Home)', href: './' },
     { label: 'Merge PDFs', href: './tools.html#merge' },
@@ -515,7 +550,11 @@ function setupCommandPalette(): void {
       });
       input?.addEventListener('input', () => {
         const q = (input?.value ?? '').trim().toLowerCase();
-        filtered = q ? items.filter((it) => it.label.toLowerCase().includes(q)) : items;
+        filtered = q
+          ? items.filter((it) =>
+              `${it.label} ${paletteKeywords(it as { href?: string })}`.toLowerCase().includes(q),
+            )
+          : items;
         activeIdx = 0;
         renderList();
       });

@@ -109,6 +109,9 @@
               Hit an exact size limit without uploading a thing. PDFFit rebuilds your document
               in your browser and tells you honestly what changed.
             </p>
+            <p class="hero-lang-row">
+              <button class="hero-lang-link" id="hero-lang-toggle" type="button" data-i18n="hero.hindiToggle">हिंदी में पढ़ें</button>
+            </p>
 
             <div
               class="dropzone"
@@ -128,6 +131,11 @@
               <p class="dropzone-sub" data-i18n-html="drop.sub">or <span class="link">browse files</span> · up to 100 MB</p>
             </div>
             <button class="sample-btn" id="sample-btn" type="button" data-i18n="drop.sample">Try with a sample PDF</button>
+            <ul class="mobile-tips" aria-label="Phone tips">
+              <li>Tap the box above to pick a PDF from Files, WhatsApp or Downloads.</li>
+              <li>No keyboard needed: tap a level card, then <strong>Compress PDF</strong>.</li>
+              <li>Tip: use your browser menu → <strong>Add to Home Screen</strong> to open PDFFit like an app.</li>
+            </ul>
             <p class="hero-error hidden" id="hero-error" role="alert"></p>
 
             <ul class="hero-points" aria-label="Highlights" data-i18n-attr="aria-label:points.aria">
@@ -460,6 +468,17 @@
           </div>
         </section>
 
+        <section class="history hidden" id="history" aria-labelledby="history-title">
+          <div class="history-head">
+            <div>
+              <h2 id="history-title" data-i18n="history.title">Recent compressions</h2>
+              <p class="history-sub" data-i18n="history.sub">Saved only in this browser. Nothing is uploaded.</p>
+            </div>
+            <button class="btn ghost small" id="history-clear" type="button" data-i18n="history.clear">Clear</button>
+          </div>
+          <div class="history-list" id="history-list" role="list"></div>
+        </section>
+
         <section class="workspace hidden" id="workspace" aria-label="Compress your PDF" data-i18n-attr="aria-label:workspace.aria">
           <div class="workspace-head">
             <button class="back-btn" id="back-btn" type="button">
@@ -467,6 +486,7 @@
               <span data-i18n="workspace.newFile">New file</span>
             </button>
             <span class="workspace-title" data-i18n="workspace.title">Compress</span>
+            <button class="btn ghost small settings-undo hidden" id="settings-undo" type="button" data-i18n="undo.settings">Restore last settings</button>
           </div>
 
           <div class="workspace-grid">
@@ -562,6 +582,23 @@
                 </div>
               </div>
 
+              <div class="control-block page-range-block">
+                <div class="control-heading">
+                  <label for="page-range" data-i18n="range.label">Compress only these pages</label>
+                  <span class="hint" data-i18n="range.hint">Blank = whole file</span>
+                </div>
+                <input
+                  class="tool-input"
+                  id="page-range"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="e.g. 1-3, 5"
+                  data-i18n-attr="placeholder:range.placeholder;aria-label:range.aria"
+                />
+                <p class="page-range-note" id="page-range-note" data-i18n="range.note">Other pages stay exactly as they are.</p>
+              </div>
+
               <p class="mode-note" id="mode-note">
                 Smart mode searches resolution and quality until your PDF fits 200 KB.
               </p>
@@ -638,6 +675,7 @@
                   <span data-i18n="btn.download">Download PDF</span>
                 </button>
                 <button class="btn ghost" id="again-btn" type="button" data-i18n="btn.again">Compress again</button>
+                <button class="btn ghost" id="report-btn" type="button" data-i18n="report.share">Share result</button>
                 <button class="btn ghost" id="share-btn" type="button">Share PDFFit</button>
               </div>
             </div>
@@ -689,6 +727,12 @@
                 </button>
               </div>
               <div class="batch-list" id="batch-list" role="list"></div>
+              <p class="batch-range-note hidden" id="batch-range-note" data-i18n="range.batchNote">
+                Page range works in single-file mode. In batch mode every page is compressed.
+              </p>
+              <button class="btn ghost batch-add-more" id="batch-add-more" type="button" data-i18n="batch.addMore">
+                Add more PDFs
+              </button>
             </div>
           </div>
         </section>
@@ -709,7 +753,8 @@
             <h2>How to reduce PDF file size</h2>
             <ol>
               <li>
-                <strong>Add your file.</strong> Drop a PDF into the box above or press Ctrl+O.
+                <strong>Add your file.</strong> Drop a PDF into the box above
+                <span class="kbd-only"> or press Ctrl+O</span><span class="tap-only">, or tap it to pick from your phone</span>.
                 Files up to 100 MB are supported.
               </li>
               <li>
@@ -739,11 +784,13 @@
               your files to a server.
             </p>
 
-            <h2>No install, no account</h2>
+            <h2>Install it like an app (optional)</h2>
             <p>
-              There is nothing to install and nothing to sign up for. Open the page, compress your
-              PDF, and close the tab. If you are offline after the page has loaded, the compressor
-              still works, which is useful on planes or restricted networks.
+              There is no account and nothing to sign up for. Open the page, compress your PDF, and
+              close the tab. If you use PDFFit often, you can add it to your home screen or install
+              it from your browser menu — then it opens full screen and the core tools keep working
+              offline. If you are offline after the page has loaded, the compressor still works,
+              which is useful on planes or restricted networks.
             </p>
 
             <h2>Text-safe or smallest possible?</h2>

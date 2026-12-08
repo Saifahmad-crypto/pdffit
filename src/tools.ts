@@ -1,5 +1,6 @@
 import './site';
 import { $ } from './tools/shared';
+import { TOOL_KEYWORDS } from './tool-keywords';
 import { setupMerge } from './tools/merge';
 import { setupSplit } from './tools/split';
 import { setupPages } from './tools/pages';
@@ -704,7 +705,9 @@ const filterTabs = () => {
   const query = (toolSearch?.value ?? '').trim().toLowerCase();
   let visibleCount = 0;
   for (const tab of tabs) {
-    const label = `${tab.textContent ?? ''} ${tab.dataset.tool ?? ''} ${tab.dataset.keywords ?? ''}`.toLowerCase();
+    const keywords = tab.dataset.tool ? TOOL_KEYWORDS[tab.dataset.tool] ?? '' : '';
+    const label =
+      `${tab.textContent ?? ''} ${tab.dataset.tool ?? ''} ${tab.dataset.keywords ?? ''} ${keywords}`.toLowerCase();
     const matchesQuery = query.length === 0 || label.includes(query);
     const matchesCat = activeCat === 'all' || tab.dataset.cat === activeCat;
     const show = matchesQuery && matchesCat;

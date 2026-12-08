@@ -3,8 +3,7 @@ import type { ColorMode, CompressionResult, LevelId, ProgressUpdate } from './co
 import { createFocusTrap } from './focus-trap';
 import { runCompression as runCompressionJob } from './compress-client';
 import type { CompressionJob } from './compress-client';
-import { onLanguageChange, t } from './i18n';
-import { PDF_EXAM_PRESETS, findPdfExamPreset } from './exam-presets';
+import { getLang, onLanguageChange, setLang, t } from './i18n';import { PDF_EXAM_PRESETS, findPdfExamPreset } from './exam-presets';
 import { saveHandoffFile, takeHandoffFile } from './handoff';
 import {
   askPassword,
@@ -14,6 +13,8 @@ import {
 } from './password';
 import { Previewer, renderPdfPage, warmPdfjs } from './preview';
 import type { PreviewView } from './preview';
+import { formatPageRange, parsePageRange } from './page-range';
+import { addHistory, clearHistory, listHistory, type HistoryEntry } from './history';
 
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
 
@@ -39,6 +40,8 @@ const targetChips = $('target-chips');
 const customTarget = $('custom-target');
 const customSize = $<HTMLInputElement>('custom-size');
 const customUnit = $<HTMLSelectElement>('custom-unit');
+const pageRangeInput = $<HTMLInputElement>('page-range');
+const settingsUndo = $<HTMLButtonElement>('settings-undo');
 const levelInputs = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="level"]'));
 const modeNote = $('mode-note');
 const compressBtn = $<HTMLButtonElement>('compress-btn');
@@ -75,7 +78,90 @@ const compareCanvas = $<HTMLCanvasElement>('compare-canvas');
 const compareRange = $<HTMLInputElement>('compare-range');
 const pageDropOverlay = $('page-drop-overlay');
 const sampleBtn = document.getElementById('sample-btn') as HTMLButtonElement | null;
+const heroLangToggle = document.getElementById('hero-lang-toggle') as HTMLButtonElement | null;
 const localStats = document.getElementById('local-stats');
+
+const historySection = document.getElementById('history') as HTMLElement | null;
+const historyList = document.getElementById('history-list') as HTMLElement | null;
+const historyClear = document.getElementById('history-clear') as HTMLButtonElement | null;
+
+function historyItem(entry: HistoryEntry): HTMLElement {
+  const row = document.createElement('article');
+  row.className = 'history-item';
+  row.setAttribute('role', 'listitem');
+
+  const info = document.createElement('div');
+  info.className = 'history-info';
+  const name = document.createElement('div');
+  name.className = 'history-name';
+  name.textContent = entry.name;
+  const meta = document.createElement('div');
+  meta.className = 'history-meta';
+  const saved = entry.originalBytes > 0
+    ? Math.max(0, Math.round((1 - entry.resultBytes / entry.originalBytes) * 100))
+    : 0;
+  meta.textContent =
+    `${formatBytes(entry.originalBytes)} → ${formatBytes(entry.resultBytes)} · ${saved}% smaller` +
+    (entry.settings ? ` · ${entry.settings}` : '');
+  info.append(name, meta);
+
+  const actions = document.createElement('div');
+  actions.className = 'history-actions';
+
+  const download = document.createElement('button');
+  download.type = 'button';
+  download.className = 'btn ghost small';
+  download.textContent = t('history.download');
+  download.addEventListener('click', () => downloadBlob(entry.blob, entry.name));
+
+  const again = document.createElement('button');
+  again.type = 'button';
+  again.className = 'btn ghost small';
+  again.textContent = t('history.reopen');
+  again.addEventListener('click', () => {
+    void handleFile(new File([entry.blob], entry.name, { type: 'application/pdf' }));
+  });
+
+  actions.append(download, again);
+  row.append(info, actions);
+  return row;
+}
+
+async function renderHistory() {
+  if (!historySection || !historyList) return;
+  const entries = await listHistory();
+  historySection.classList.toggle('hidden', entries.length === 0);
+  historyList.replaceChildren(...entries.map(historyItem));
+}
+
+function rememberResult(result: CompressionResult) {
+  if (!state.file) return;
+  void addHistory({
+    name: compressedName(state.file.name, result.targetBytes),
+    originalBytes: result.originalBytes,
+    resultBytes: result.bytes.length,
+    settings: reportSettings(result),
+    blob: result.blob,
+  }).then(renderHistory);
+}
+
+historyClear?.addEventListener('click', () => {
+  void clearHistory().then(renderHistory);
+});
+void renderHistory();
+
+function renderHeroLangToggle() {
+  if (!heroLangToggle) return;
+  const hindi = getLang() === 'hi';
+  heroLangToggle.textContent = hindi ? 'Read in English' : 'हिंदी में पढ़ें';
+  heroLangToggle.setAttribute('aria-pressed', String(hindi));
+}
+
+heroLangToggle?.addEventListener('click', () => {
+  setLang(getLang() === 'hi' ? 'en' : 'hi');
+});
+onLanguageChange(renderHeroLangToggle);
+renderHeroLangToggle();
 
 function renderLocalStats() {
   if (!localStats) return;
@@ -112,6 +198,8 @@ const previewPanel = $('preview-panel');
 const batchPanel = $('batch');
 const batchList = $('batch-list');
 const batchTitle = $('batch-title');
+const batchRangeNote = $('batch-range-note');
+const batchAddMore = $<HTMLButtonElement>('batch-add-more');
 const zipBtn = $<HTMLButtonElement>('zip-btn');
 const baCompare = $('ba-compare');
 const baFrame = $('ba-frame');
@@ -287,6 +375,117 @@ function activeTarget(): number {
   if (state.mode === 'target') return state.targetBytes;
   return 0;
 }
+
+/**
+ * Pages the user asked to compress. `null` means the whole document. An
+ * invalid value is reported separately so the caller can show a friendly error.
+ */
+function selectedPages(): number[] | null | 'invalid' {
+  const raw = pageRangeInput.value.trim();
+  if (!raw) return null;
+  if (!state.pages) return null;
+  return parsePageRange(raw, state.pages) ?? 'invalid';
+}
+
+interface StoredSettings {
+  mode: Mode;
+  targetBytes: number;
+  level: LevelId;
+  colorMode: ColorMode;
+  threshold: number;
+  range: string;
+}
+
+const SETTINGS_KEY = 'pdffit-settings';
+let lastUsedSettings: StoredSettings | null = null;
+
+function currentSettings(): StoredSettings {
+  return {
+    mode: state.mode,
+    targetBytes: state.targetBytes,
+    level: state.level,
+    colorMode: state.colorMode,
+    threshold: Number(bwThreshold.value),
+    range: pageRangeInput.value.trim(),
+  };
+}
+
+function saveSettings(): void {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(currentSettings()));
+  } catch {
+    // Storage unavailable.
+  }
+}
+
+function applySettings(settings: Partial<StoredSettings>): void {
+  if (settings.mode) state.mode = settings.mode;
+  if (typeof settings.targetBytes === 'number' && settings.targetBytes > 0) {
+    state.targetBytes = settings.targetBytes;
+  }
+  if (typeof settings.level === 'string') {
+    state.level = settings.level;
+    levelInputs.forEach((input) => {
+      input.checked = input.value === settings.level;
+    });
+  }
+  if (settings.colorMode) {
+    state.colorMode = settings.colorMode;
+    colorChips.querySelectorAll<HTMLButtonElement>('.chip').forEach((chip) => {
+      chip.classList.toggle('active', chip.dataset.mode === settings.colorMode);
+    });
+    thresholdRow.classList.toggle('hidden', state.colorMode !== 'bw');
+  }
+  if (typeof settings.threshold === 'number') {
+    bwThreshold.value = String(settings.threshold);
+    thresholdValue.textContent = bwThreshold.value;
+  }
+  if (typeof settings.range === 'string') {
+    pageRangeInput.value = settings.range;
+  }
+
+  targetChips.querySelectorAll<HTMLButtonElement>('.chip').forEach((chip) => {
+    chip.classList.toggle('active', chip.dataset.target === String(state.targetBytes));
+  });
+  const matching = Array.from(targetChips.querySelectorAll<HTMLButtonElement>('.chip')).some(
+    (chip) => chip.dataset.target === String(state.targetBytes),
+  );
+  customTarget.classList.toggle('hidden', matching || state.mode === 'level');
+  if (!matching && state.mode === 'target') {
+    const custom = targetChips.querySelector<HTMLButtonElement>('[data-target="custom"]');
+    custom?.classList.add('active');
+    customSize.value = String(Math.max(10, Math.round(state.targetBytes / 1024)));
+  }
+  updateModeNote();
+}
+
+function loadSettings(): void {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return;
+    applySettings(JSON.parse(raw) as Partial<StoredSettings>);
+  } catch {
+    // Ignore malformed or unavailable storage.
+  }
+}
+
+function noteLastUsedSettings(): void {
+  lastUsedSettings = currentSettings();
+  settingsUndo.classList.add('hidden');
+}
+
+function showUndoIfDifferent(): void {
+  if (!lastUsedSettings) return;
+  const changed = JSON.stringify(lastUsedSettings) !== JSON.stringify(currentSettings());
+  settingsUndo.classList.toggle('hidden', !changed);
+}
+
+settingsUndo.addEventListener('click', () => {
+  if (!lastUsedSettings) return;
+  applySettings(lastUsedSettings);
+  saveSettings();
+  settingsUndo.classList.add('hidden');
+});
 
 function updateModeNote() {
   if (state.mode === 'target') {
@@ -719,10 +918,42 @@ function exitBatchMode() {
   state.batch = [];
   lastBatchProgress = null;
   batchPanel.classList.add('hidden');
+  batchRangeNote.classList.add('hidden');
   previewPanel.classList.remove('hidden');
   fileRow.classList.remove('hidden');
   batchList.replaceChildren();
   zipBtn.disabled = true;
+}
+
+/** Append more PDFs to the current batch without leaving batch mode. */
+function addFilesToBatch(files: File[]) {
+  if (!files.length || state.busy) return;
+  const nextId = state.batch.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+  const additions = files.map((file, index) => {
+    const item: BatchItem = {
+      id: nextId + index,
+      file,
+      status: 'queued',
+      progress: 0,
+      result: null,
+      errorKey: null,
+      refs: null,
+    };
+    const invalid = validateFile(file);
+    if (invalid) {
+      item.status = 'error';
+      item.errorKey = invalid.key;
+    }
+    return item;
+  });
+  state.batch.push(...additions);
+  renderBatchList();
+  updateBatchSummary();
+  updateZipButton();
+  fileInput.value = '';
+  if (!state.busy && state.batch.some((item) => item.status === 'queued')) {
+    void runBatch();
+  }
 }
 
 async function handleFiles(files: File[]) {
@@ -762,6 +993,7 @@ async function handleFiles(files: File[]) {
   fileRow.classList.add('hidden');
   previewPanel.classList.add('hidden');
   batchPanel.classList.remove('hidden');
+  batchRangeNote.classList.toggle('hidden', !pageRangeInput.value.trim());
   progress.classList.add('hidden');
   hero.classList.add('hidden');
   features.classList.add('hidden');
@@ -812,6 +1044,13 @@ async function runBatch() {
       const result = await job.promise;
       item.result = result;
       item.status = 'done';
+      void addHistory({
+        name: compressedName(item.file.name, result.targetBytes),
+        originalBytes: result.originalBytes,
+        resultBytes: result.bytes.length,
+        settings: reportSettings(result),
+        blob: result.blob,
+      }).then(renderHistory);
     } catch (error) {
       if ((error as { name?: string })?.name === 'AbortError') {
         const cancelledRow = cancelCurrentId === item.id;
@@ -887,10 +1126,17 @@ async function runCompression() {
     showError({ key: 'note.invalidTarget' });
     return;
   }
+  const pages = selectedPages();
+  if (pages === 'invalid') {
+    showError({ key: 'range.invalid' });
+    return;
+  }
   const bytes = await sourceBytes();
   if (!bytes) return;
   clearError();
   resetResult();
+  noteLastUsedSettings();
+  saveSettings();
   cancelled = false;
   setBusy(true);
   setProgress({ kind: 'preparing', percent: 0 });
@@ -903,6 +1149,7 @@ async function runCompression() {
       colorMode: state.colorMode,
       threshold: Number(bwThreshold.value),
       password: state.password ?? undefined,
+      pages: pages ?? undefined,
     },
     (update) => setProgress(update),
   );
@@ -913,6 +1160,7 @@ async function runCompression() {
 
     state.result = result;
     renderResult(result);
+    rememberResult(result);
 
     tabCompressed.disabled = false;
     tabCompare.disabled = false;
@@ -1074,6 +1322,9 @@ function renderResult(result: CompressionResult, animate = true) {
   } else if (result.colorMode === 'bw') {
     note += ` ${t('quality.bwApplied', { threshold: result.threshold ?? 128 })}`;
   }
+  if (result.pagesCompressed?.length && result.pagesCompressed.length < state.pages) {
+    note += ` ${t('range.onlyPages', { pages: formatPageRange(result.pagesCompressed) })}`;
+  }
   qualityNoteEl.textContent = note;
   qualityNoteEl.classList.toggle('warn', missedTarget);
 
@@ -1083,6 +1334,167 @@ function renderResult(result: CompressionResult, animate = true) {
     void resultBox.offsetWidth;
     resultBox.classList.add('reveal');
   }
+}
+
+function reportSettings(result: CompressionResult): string {
+  const parts: string[] = [];
+  if (result.mode === 'raster') {
+    if (result.dpi) parts.push(`${result.dpi} DPI`);
+    if (result.quality) parts.push(`${Math.round(result.quality * 100)}% quality`);
+  } else if (result.mode === 'recompressed') {
+    parts.push('embedded image recompression');
+  } else if (result.mode === 'lossless') {
+    parts.push('lossless optimisation');
+  } else {
+    parts.push('no re-encoding');
+  }
+  if (state.mode === 'target') parts.push(`target ${formatBytes(state.targetBytes)}`);
+  if (result.colorMode === 'bw') parts.push('black & white');
+  else if (result.colorMode === 'gray') parts.push('grayscale');
+  if (result.pagesCompressed?.length) {
+    parts.push(`pages ${formatPageRange(result.pagesCompressed)}`);
+  }
+  return parts.join(' · ');
+}
+
+function wrapText(
+  context: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string[] {
+  const words = text.split(/\s+/);
+  const lines: string[] = [];
+  let line = '';
+  for (const word of words) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (context.measureText(candidate).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/** Build a small PNG "before / after" card that can be shared or attached. */
+async function buildReportImage(result: CompressionResult): Promise<Blob | null> {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 620;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const dark = '#0a0a0a';
+  const muted = '#5c5c5c';
+  const accent = '#16a34a';
+  const before = result.originalBytes;
+  const after = result.bytes.length;
+  const savedPct = before > 0 ? Math.max(0, Math.round((1 - after / before) * 100)) : 0;
+
+  ctx.fillStyle = '#fafafa';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = dark;
+  ctx.fillRect(0, 0, canvas.width, 10);
+
+  ctx.fillStyle = dark;
+  ctx.font = '700 40px system-ui, sans-serif';
+  ctx.fillText('PDFFit', 64, 90);
+  ctx.font = '500 26px system-ui, sans-serif';
+  ctx.fillStyle = muted;
+  ctx.fillText('Compression report', 64, 128);
+
+  ctx.fillStyle = dark;
+  ctx.font = '700 56px system-ui, sans-serif';
+  ctx.fillText(state.file?.name ? state.file.name.slice(0, 42) : 'document.pdf', 64, 210);
+
+  const cards: Array<[string, string, string]> = [
+    ['Before', formatBytes(before), '#6b7280'],
+    ['After', formatBytes(after), dark],
+  ];
+  cards.forEach(([label, value, color], index) => {
+    const x = 64 + index * 380;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#e5e5e5';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, 250, 340, 140, 18);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = muted;
+    ctx.font = '500 22px system-ui, sans-serif';
+    ctx.fillText(label, x + 26, 292);
+    ctx.fillStyle = color;
+    ctx.font = '700 44px system-ui, sans-serif';
+    ctx.fillText(value, x + 26, 350);
+  });
+
+  ctx.fillStyle = accent;
+  ctx.beginPath();
+  ctx.roundRect(824, 250, 192, 140, 18);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 52px system-ui, sans-serif';
+  ctx.fillText(`${savedPct}%`, 856, 320);
+  ctx.font = '600 20px system-ui, sans-serif';
+  ctx.fillText('smaller', 858, 356);
+
+  ctx.fillStyle = dark;
+  ctx.font = '600 24px system-ui, sans-serif';
+  const settings = wrapText(ctx, reportSettings(result), 950);
+  settings.slice(0, 2).forEach((line, index) => ctx.fillText(line, 64, 450 + index * 34));
+
+  const status =
+    result.targetBytes && result.reachedTarget === false
+      ? 'Target not reached — this is the smallest result found.'
+      : 'Processed 100% in the browser. The file was never uploaded.';
+  ctx.fillStyle = result.targetBytes && result.reachedTarget === false ? '#b45309' : muted;
+  ctx.font = '500 22px system-ui, sans-serif';
+  ctx.fillText(status, 64, 545);
+
+  ctx.fillStyle = muted;
+  ctx.font = '500 20px system-ui, sans-serif';
+  ctx.fillText('pdffit.vercel.app · Make any PDF fit.', 64, 588);
+
+  return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
+}
+
+async function shareReport() {
+  if (!state.result || !state.file || !reportBtn) return;
+  const result = state.result;
+  const before = result.originalBytes;
+  const after = result.bytes.length;
+  const savedPct = before > 0 ? Math.max(0, Math.round((1 - after / before) * 100)) : 0;
+  const text =
+    `PDFFit report\n${state.file.name}\n` +
+    `Before: ${formatBytes(before)}\nAfter: ${formatBytes(after)} (${savedPct}% smaller)\n` +
+    `Settings: ${reportSettings(result)}\nhttps://pdffit.vercel.app/`;
+
+  const blob = await buildReportImage(result);
+  if (!blob) {
+    showError({ key: 'error.unknown' });
+    return;
+  }
+  const file = new File([blob], 'pdffit-report.png', { type: 'image/png' });
+  try {
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'PDFFit report', text });
+      return;
+    }
+  } catch {
+    // Fall through to download + copy when the share sheet is unavailable.
+  }
+  downloadBlob(blob, 'pdffit-report.png');
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    // Clipboard can be blocked; the PNG download still works.
+  }
+  const label = reportBtn.textContent;
+  reportBtn.textContent = t('report.saved');
+  setTimeout(() => {
+    reportBtn.textContent = label ?? t('report.share');
+  }, 2500);
 }
 
 function downloadResult() {
@@ -1100,7 +1512,9 @@ dropzone.addEventListener('keydown', (event) => {
 });
 fileInput.addEventListener('change', () => {
   const files = Array.from(fileInput.files ?? []);
-  if (files.length) void handleFiles(files);
+  if (!files.length) return;
+  if (state.batchMode) addFilesToBatch(files);
+  else void handleFiles(files);
 });
 dropzone.addEventListener('pointerenter', warmPdfjs, { once: true });
 for (const eventName of ['dragenter', 'dragover']) {
@@ -1117,7 +1531,9 @@ dropzone.addEventListener('drop', (event) => {
   event.preventDefault();
   dropzone.classList.remove('dragging');
   const files = Array.from(event.dataTransfer?.files ?? []);
-  if (files.length) void handleFiles(files);
+  if (!files.length) return;
+  if (state.batchMode) addFilesToBatch(files);
+  else void handleFiles(files);
 });
 let pageDragDepth = 0;
 document.addEventListener('dragenter', (event) => {
@@ -1138,7 +1554,9 @@ document.addEventListener('drop', (event) => {
   pageDropOverlay.classList.add('hidden');
   if ((event.target as HTMLElement | null)?.closest('#dropzone')) return;
   const files = Array.from(event.dataTransfer?.files ?? []);
-  if (files.length && !state.busy) void handleFiles(files);
+  if (!files.length || state.busy) return;
+  if (state.batchMode) addFilesToBatch(files);
+  else void handleFiles(files);
 });
 
 // Paste a PDF straight from the clipboard (Ctrl/Cmd+V).
@@ -1241,8 +1659,11 @@ cancelBtn.addEventListener('click', () => {
   activeJob?.cancel();
 });
 zipBtn.addEventListener('click', () => void downloadZip());
+batchAddMore.addEventListener('click', () => fileInput.click());
 baRange.addEventListener('input', () => setComparePosition(Number(baRange.value)));
 downloadBtn.addEventListener('click', downloadResult);
+const reportBtn = document.getElementById('report-btn') as HTMLButtonElement | null;
+reportBtn?.addEventListener('click', () => void shareReport());
 againBtn.addEventListener('click', () => {
   // The label says "Compress again", so keep the current file loaded and let
   // the user tweak settings and run another pass.
@@ -1335,6 +1756,21 @@ sampleBtn?.addEventListener('click', async () => {
 });
 
 renderLocalStats();
+
+// Remember the last settings so a reload keeps the same target/level, and show
+// a one-click way back when the user starts changing them again.
+loadSettings();
+const watchSettings = () => {
+  saveSettings();
+  showUndoIfDifferent();
+};
+targetChips.addEventListener('click', watchSettings);
+customSize.addEventListener('input', watchSettings);
+customUnit.addEventListener('change', watchSettings);
+levelInputs.forEach((input) => input.addEventListener('change', watchSettings));
+colorChips.addEventListener('click', watchSettings);
+bwThreshold.addEventListener('input', watchSettings);
+pageRangeInput.addEventListener('input', watchSettings);
 
 // Keyboard shortcuts
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);

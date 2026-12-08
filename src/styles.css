@@ -4587,3 +4587,239 @@ html[data-embed],
 .imgc-joiner-body {
   margin-top: 10px;
 }
+
+/* ── Page-range control ─────────────────────────────────────────────── */
+.page-range-block {
+  margin-top: 16px;
+}
+
+.page-range-block .tool-input {
+  width: 100%;
+}
+
+.page-range-note {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ── Batch additions ────────────────────────────────────────────────── */
+.batch-add-more {
+  margin-top: 12px;
+  width: 100%;
+  justify-content: center;
+}
+
+.batch-range-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ── Recent compressions ───────────────────────────────────────────── */
+.history {
+  width: min(100%, var(--page, 860px));
+  margin: 32px auto 0;
+  padding-inline: 20px;
+}
+
+.history-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.history-head h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.history-sub {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.history-list {
+  display: grid;
+  gap: 8px;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.history-info {
+  min-width: 0;
+}
+
+.history-name {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-meta {
+  color: var(--muted);
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+
+.history-actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+/* ── Mobile-only hints ─────────────────────────────────────────────── */
+.mobile-tips,
+.tap-only {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .mobile-tips {
+    display: block;
+    margin: 16px 0 0;
+    padding: 12px 16px 12px 30px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  .mobile-tips li + li {
+    margin-top: 6px;
+  }
+
+  .kbd-only {
+    display: none;
+  }
+
+  .tap-only {
+    display: inline;
+  }
+
+  .history-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .history-actions {
+    justify-content: flex-end;
+  }
+}
+
+/* ── Hero language toggle ──────────────────────────────────────────── */
+.hero-lang-row {
+  margin: 12px 0 0;
+}
+
+.hero-lang-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.hero-lang-link:hover {
+  color: var(--text);
+}
+
+/* ── Exam spec table ───────────────────────────────────────────────── */
+.spec-table-wrap {
+  margin-top: 32px;
+}
+
+.spec-table-wrap h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.spec-note {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.spec-table th,
+.spec-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.spec-table thead th {
+  color: var(--muted);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom-width: 2px;
+}
+
+.spec-table tbody th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.spec-table tbody tr:hover {
+  background: var(--hover, rgba(0, 0, 0, 0.03));
+}
+
+.spec-table-wrap {
+  overflow-x: auto;
+}
+
+/* ── iOS install tip ───────────────────────────────────────────────── */
+.ios-install-tip {
+  position: fixed;
+  top: 64px;
+  right: 16px;
+  z-index: 120;
+  display: grid;
+  gap: 4px;
+  max-width: 260px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+  font-size: 12.5px;
+}
+
+.ios-install-tip strong {
+  font-size: 13px;
+}
+
+.ios-install-tip span {
+  color: var(--muted);
+}
+
+/* ── Workspace settings undo ───────────────────────────────────────── */
+.settings-undo {
+  margin-left: auto;
+}

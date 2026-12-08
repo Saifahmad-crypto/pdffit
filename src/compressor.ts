@@ -19,6 +19,8 @@ export interface CompressionResult {
   targetBytes?: number;
   reachedTarget?: boolean;
   originalBytes: number;
+  /** 1-based pages that were re-rendered; absent when the whole file was compressed. */
+  pagesCompressed?: number[];
   textDetected?: boolean;
   colorMode?: ColorMode;
   threshold?: number;
@@ -51,6 +53,8 @@ export interface CompressRequest {
   colorMode?: ColorMode;
   threshold?: number;
   password?: string;
+  /** 1-based page numbers to compress. Omit to compress every page. */
+  pages?: number[];
   onProgress?: (update: ProgressUpdate) => void;
   signal?: AbortSignal;
 }
@@ -322,32 +326,46 @@ async function rasterizePages(
   };
 }
 
-async function rasterizeAll(
-  doc: PDFDocumentProxy,
-  dpi: number,
-  quality: number,
-  colorMode: ColorMode,
-  threshold: number,
-  onPage: (page: number, total: number) => void,
-  signal?: AbortSignal,
-): Promise<EncodedPdf> {
-  return rasterizePages(
-    doc,
-    Array.from({ length: doc.numPages }, (_, index) => index + 1),
-    dpi,
-    quality,
-    colorMode,
-    threshold,
-    onPage,
-    signal,
-  );
-}
-
 /** Sample the first, middle and last pages to keep target search cheap. */
 function samplePageNumbers(total: number): number[] {
   if (total <= 3) return Array.from({ length: total }, (_, index) => index + 1);
   const pages = new Set([1, Math.ceil(total / 2), total]);
   return [...pages].sort((a, b) => a - b);
+}
+
+/** Sample pages from an arbitrary page-number list (used by page-range mode). */
+function sampleFromPages(pageNumbers: number[]): number[] {
+  if (pageNumbers.length <= 3) return [...pageNumbers];
+  return [
+    pageNumbers[0],
+    pageNumbers[Math.floor(pageNumbers.length / 2)],
+    pageNumbers[pageNumbers.length - 1],
+  ];
+}
+
+/**
+ * Rebuild the document with re-rendered pages swapped back into their original
+ * positions. Pages outside the range keep their original content untouched.
+ */
+async function mergeRasterizedPages(
+  originalBytes: Uint8Array,
+  rasterBytes: Uint8Array,
+  pageNumbers: number[],
+): Promise<Uint8Array> {
+  const original = await PDFDocument.load(originalBytes, { ignoreEncryption: true });
+  const raster = await PDFDocument.load(rasterBytes);
+  const output = await PDFDocument.create();
+  output.setProducer('PDFFit');
+  output.setCreator('PDFFit');
+  const rasterIndex = new Map(pageNumbers.map((page, index) => [page, index]));
+  const total = original.getPageCount();
+  for (let page = 1; page <= total; page++) {
+    const index = rasterIndex.get(page);
+    const source = index === undefined ? original : raster;
+    const [copied] = await output.copyPages(source, [index === undefined ? page - 1 : index]);
+    output.addPage(copied);
+  }
+  return output.save({ useObjectStreams: true });
 }
 
 interface RasterCandidate extends EncodedPdf {
@@ -522,6 +540,54 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
   const { doc, task } = await openDocument(bytes, password);
 
   try {
+    const totalPages = doc.numPages;
+    const requested = (request.pages ?? [])
+      .filter((page) => Number.isInteger(page) && page >= 1 && page <= totalPages)
+      .sort((a, b) => a - b);
+    const uniquePages = [...new Set(requested)];
+    const hasRange = uniquePages.length > 0 && uniquePages.length < totalPages;
+    const pageNumbers = hasRange
+      ? uniquePages
+      : Array.from({ length: totalPages }, (_, index) => index + 1);
+    // Pages outside the range keep their original bytes, so the target search
+    // needs a baseline for them instead of estimating the whole document.
+    const untouchedBytes = hasRange
+      ? Math.round((originalBytes * (totalPages - pageNumbers.length)) / totalPages)
+      : 0;
+    const pagesCompressed = hasRange ? uniquePages : undefined;
+
+    const renderSelected = async (
+      dpi: number,
+      quality: number,
+      mode: ColorMode,
+      onPage: (page: number, total: number) => void,
+    ): Promise<EncodedPdf> => {
+      const encoded = await rasterizePages(
+        doc,
+        pageNumbers,
+        dpi,
+        quality,
+        mode,
+        bwThreshold,
+        onPage,
+        signal,
+      );
+      if (!hasRange) return encoded;
+      const merged = await mergeRasterizedPages(bytes, encoded.bytes, pageNumbers).catch(
+        (error) => {
+          throw new PdfFitError(
+            'unreadable',
+            (error as Error)?.message ||
+              'This PDF could not be rebuilt with the selected pages. Try compressing the whole file.',
+          );
+        },
+      );
+      return {
+        bytes: merged,
+        blob: new Blob([merged as BlobPart], { type: 'application/pdf' }),
+      };
+    };
+
     // Nothing to do when the document already fits the requested budget.
     if (targetBytes && originalBytes <= targetBytes) {
       onProgress?.({ kind: 'alreadyFits', percent: 1 });
@@ -537,14 +603,18 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
 
     onProgress?.({ kind: 'optimize', percent: 0.04 });
     let lossless: Uint8Array | null = null;
-    try {
-      lossless = await losslessPass(bytes);
-    } catch {
-      if (level === 'light') {
-        throw new PdfFitError(
-          'lossless',
-          'This PDF could not be optimized structurally. Try one of the raster compression levels instead.',
-        );
+    // A range request must not rewrite pages outside the selection, so the
+    // whole-document lossless pass is skipped in that mode.
+    if (!hasRange) {
+      try {
+        lossless = await losslessPass(bytes);
+      } catch {
+        if (level === 'light') {
+          throw new PdfFitError(
+            'lossless',
+            'This PDF could not be optimized structurally. Try one of the raster compression levels instead.',
+          );
+        }
       }
     }
     abortIfNeeded(signal);
@@ -582,8 +652,9 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
     }
 
     // Text-preserving attempts: recompress embedded images before flattening pages.
+    // They rewrite the whole document, so they are skipped for page-range jobs.
     const textPreserving: Array<{ bytes: Uint8Array; blob: Blob; quality: number }> = [];
-    if (targetBytes) {
+    if (targetBytes && !hasRange) {
       const base = losslessResult?.bytes ?? bytes;
       const attempts: ImageRecompressOptions[] = [
         { quality: 0.75, maxEdge: 2000, colorMode: pageColorMode, threshold: bwThreshold },
@@ -626,9 +697,9 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
       const budget = targetBytes;
       const ratio = budget / originalBytes;
       const startDpi = Math.min(MAX_DPI, pickStartDpi(ratio));
-      const totalPages = doc.numPages;
-      const samplePages = samplePageNumbers(totalPages);
-      const canSample = totalPages > samplePages.length;
+      const samplePages = hasRange ? sampleFromPages(pageNumbers) : samplePageNumbers(totalPages);
+      const totalForEstimate = pageNumbers.length;
+      const canSample = totalForEstimate > samplePages.length;
       const estimatedPasses = 9;
       let pass = 0;
 
@@ -647,17 +718,14 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
         );
 
         if (!canSample) {
-          const encoded = await rasterizeAll(
-            doc,
+          const encoded = await renderSelected(
             candidateDpi,
             quality,
             mode,
-            bwThreshold,
             (page, total) => {
               const overall = Math.min(0.95, (pass - 1 + page / total) / estimatedPasses);
               onProgress?.({ kind: 'rendering', page, total, percent: overall });
             },
-            signal,
           );
           record(encoded, candidateDpi, quality, mode);
           return encoded.bytes.length;
@@ -677,8 +745,12 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
           signal,
         );
         // A small safety margin keeps an optimistic sample from skipping a
-        // full-document check it would have failed.
-        return Math.round((sample.bytes.length * totalPages * 1.03) / samplePages.length);
+        // full-document check it would have failed. Untouched pages outside a
+        // page range add a fixed baseline to every estimate.
+        return (
+          untouchedBytes +
+          Math.round((sample.bytes.length * totalForEstimate * 1.03) / samplePages.length)
+        );
       };
 
       const fullRender = async (
@@ -695,16 +767,13 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
           quality,
           percent: Math.min(0.95, percent),
         });
-        const encoded = await rasterizeAll(
-          doc,
+        const encoded = await renderSelected(
           candidateDpi,
           quality,
           mode,
-          bwThreshold,
           (page, total) => {
             onProgress?.({ kind: 'rendering', page, total, percent: Math.min(0.95, percent) });
           },
-          signal,
         );
         return record(encoded, candidateDpi, quality, mode);
       };
@@ -738,6 +807,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
           targetBytes,
           reachedTarget: true,
           originalBytes,
+          pagesCompressed,
           colorMode: mode === 'color' ? undefined : mode,
           threshold: mode === 'bw' ? bwThreshold : undefined,
         });
@@ -751,12 +821,10 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
         dpi: settings.dpi,
         percent: 0.02,
       });
-      const encoded = await rasterizeAll(
-        doc,
+      const encoded = await renderSelected(
         settings.dpi,
         settings.quality,
         pageColorMode,
-        bwThreshold,
         (page, total) => {
           onProgress?.({
             kind: 'rendering',
@@ -765,7 +833,6 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
             percent: Math.min(0.95, page / total),
           });
         },
-        signal,
       );
       smallest = {
         ...encoded,
@@ -822,6 +889,7 @@ export async function compressPdf(request: CompressRequest): Promise<Compression
       targetBytes,
       reachedTarget: targetBytes ? best.bytes.length <= targetBytes : undefined,
       originalBytes,
+      pagesCompressed: best.mode === 'raster' ? pagesCompressed : undefined,
       textDetected: best.mode === 'recompressed' ? await detectText(doc, signal) : undefined,
       colorMode: best.colorMode,
       threshold: best.colorMode === 'bw' ? bwThreshold : undefined,
