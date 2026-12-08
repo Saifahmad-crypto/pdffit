@@ -1952,6 +1952,30 @@ async function loadSharedTarget(): Promise<void> {
 
 void loadSharedTarget();
 
+if ('IntersectionObserver' in window) {
+  const revealTargets = document.querySelectorAll<HTMLElement>('.proof-card, .feature');
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.12 },
+  );
+  revealTargets.forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight) {
+      el.classList.add('is-visible');
+    } else {
+      el.classList.add('reveal-ready');
+      observer.observe(el);
+    }
+  });
+}
+
 if (document.documentElement.dataset.embed && window.self !== window.top) {
   const target = document.querySelector<HTMLElement>('main') ?? document.body;
   let lastHeight = 0;
