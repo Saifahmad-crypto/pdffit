@@ -77,6 +77,7 @@ export default defineConfig({
         imageToPdf: page('image-to-pdf.html'),
         pdfToImage: page('pdf-to-image.html'),
         imageCompressor: page('image-compressor.html'),
+        imageEditor: page('image-editor.html'),
         rotatePdf: page('rotate-pdf.html'),
         extractPdfPages: page('extract-pdf-pages.html'),
         headerFooterPdf: page('header-footer-pdf.html'),

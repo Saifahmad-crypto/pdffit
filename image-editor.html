@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Crop, rotate, straighten, adjust brightness/contrast, and blur private details on images locally in your browser. Zero uploads." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/image-editor" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Free Online Image Editor &amp; Cropper | PDFFit" />
+    <meta property="og:description" content="Crop, rotate, straighten, adjust brightness/contrast, and blur private details on images locally in your browser. Zero uploads." />
+    <meta property="og:url" content="https://pdffit.vercel.app/image-editor" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>Free Online Image Editor &amp; Cropper | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+
+      <main>
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Private image studio</span></p>
+          <h1 class="page-title">Crop, rotate, adjust &amp; blur images locally.</h1>
+          <p class="tools-lede">Edit JPG, PNG, and WebP images right in your browser with aspect ratios, straightening, filters, and privacy blur — zero uploads.</p>
+          <iframe class="compress-embed" src="./tools.html#imgeditor" title="Free Online Image Editor & Cropper | PDFFit" loading="eager"></iframe>
+          <div class="page-actions" style="margin-top: 20px;">
+            <a class="btn ghost" href="./tools.html#imgeditor">Open in full workspace</a>
+            <a class="btn ghost" href="./image-compressor">Image Compressor</a>
+            <a class="btn ghost" href="./">Back to PDFFit Home</a>
+          </div>
+          <div class="prose" style="margin-top: 32px;">
+            <h2>What you can do</h2>
+            <ol class="steps">
+              <li><strong>Crop &amp; Aspect Ratios</strong> <span>Drag on the image or pick 1:1, 4:3, 16:9, Passport (35:45), or A4 presets.</span></li>
+              <li><strong>Rotate, Flip &amp; Straighten</strong> <span>Fix crooked document scans (-15° to +15°) or rotate 90° and flip cleanly.</span></li>
+              <li><strong>Filters &amp; Privacy Blur</strong> <span>Apply Auto Enhance, B&amp;W Document Scan, or pixelate sensitive numbers before sharing.</span></li>
+            </ol>
+          </div>
+        </section>
+      </main>
+
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>

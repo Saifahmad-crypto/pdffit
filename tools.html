@@ -97,7 +97,7 @@
             <button class="tool-tab" id="tab-pages" type="button" role="tab" aria-selected="false" aria-controls="tool-pages" data-tool="pages" data-cat="organize" data-i18n="tools.tab.pages">Page Manager</button>
             <button class="tool-tab" id="tab-img2pdf" type="button" role="tab" aria-selected="false" aria-controls="tool-img2pdf" data-tool="img2pdf" data-cat="convert" data-keywords="collage photo grid">Images &amp; Collage</button>
             <button class="tool-tab" id="tab-pdf2img" type="button" role="tab" aria-selected="false" aria-controls="tool-pdf2img" data-tool="pdf2img" data-cat="convert" data-keywords="pdf2long long image extractimg embedded">PDF to Image</button>
-            <button class="tool-tab" id="tab-imgcompress" type="button" role="tab" aria-selected="false" aria-controls="tool-imgcompress" data-tool="imgcompress" data-cat="optimize" data-keywords="imgconvert batch format webp png jpg">Compress &amp; Convert Images</button>
+            <button class="tool-tab" id="tab-imgcompress" type="button" role="tab" aria-selected="false" aria-controls="tool-imgcompress" data-tool="imgcompress" data-cat="optimize" data-keywords="imgconvert imgeditor crop editor blur filter rotate straighten batch format webp png jpg">Compress, Edit &amp; Convert Images</button>
             <button class="tool-tab" id="tab-rotate" type="button" role="tab" aria-selected="false" aria-controls="tool-rotate" data-tool="rotate" data-cat="organize" data-keywords="mirror flip reversepdf order">Rotate, Mirror &amp; Reverse</button>
             <button class="tool-tab" id="tab-headerfooter" type="button" role="tab" aria-selected="false" aria-controls="tool-headerfooter" data-tool="headerfooter" data-cat="edit" data-keywords="bates numbering">Header, Footer &amp; Bates</button>
             <button class="tool-tab" id="tab-crop" type="button" role="tab" aria-selected="false" aria-controls="tool-crop" data-tool="crop" data-cat="edit" data-keywords="stdsize uniform page size">Crop &amp; Standardize</button>
@@ -479,6 +479,144 @@
                   <p class="compress-note hidden" id="join-status"></p>
                 </div>
               </details>
+            </div>
+          </div>
+
+          <div class="tool-panel hidden" id="tool-imgeditor" role="tabpanel" aria-labelledby="tab-imgcompress">
+            <div class="panel tool-card">
+              <div class="tool-head">
+                <h2>Image Editor &amp; Cropper</h2>
+                <p>Crop, rotate, straighten, adjust brightness/contrast, or blur private details — 100% locally in your browser.</p>
+              </div>
+              <div class="tool-drop" id="imgeditor-drop" tabindex="0" role="button" aria-label="Select image to edit">
+                <input id="imgeditor-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden />
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.7" />
+                  <circle cx="9" cy="10" r="1.6" fill="currentColor" />
+                  <path d="m5.5 17 4.5-4.5 3.5 3.5 2.5-2.5 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Drop a JPG, PNG or WebP image here or <span class="link">browse files</span></span>
+              </div>
+
+              <div class="imgeditor-workspace hidden" id="imgeditor-workspace">
+                <div class="chips" id="imgeditor-tabs" role="tablist" aria-label="Image editor modes">
+                  <button class="chip active" type="button" data-edtab="crop">Crop</button>
+                  <button class="chip" type="button" data-edtab="transform">Rotate &amp; Flip</button>
+                  <button class="chip" type="button" data-edtab="adjust">Adjust &amp; Filters</button>
+                  <button class="chip" type="button" data-edtab="markup">Blur &amp; Markup</button>
+                </div>
+
+                <div class="imgeditor-panel" data-edpanel="crop">
+                  <div class="chips" id="imgeditor-ratios">
+                    <button class="chip small active" type="button" data-ratio="free">Free</button>
+                    <button class="chip small" type="button" data-ratio="1:1">1:1</button>
+                    <button class="chip small" type="button" data-ratio="4:3">4:3</button>
+                    <button class="chip small" type="button" data-ratio="16:9">16:9</button>
+                    <button class="chip small" type="button" data-ratio="35:45">Passport (35:45)</button>
+                    <button class="chip small" type="button" data-ratio="a4">A4</button>
+                    <button class="btn ghost small" id="imgeditor-crop-reset" type="button">Reset Crop</button>
+                  </div>
+                  <p class="tool-status" style="margin: 6px 0 0;">Drag on the image to draw a crop box · Output: <strong id="imgeditor-dims">0 × 0 px</strong></p>
+                </div>
+
+                <div class="imgeditor-panel hidden" data-edpanel="transform">
+                  <div class="imgeditor-row">
+                    <button class="btn ghost small" id="imgeditor-rot-left" type="button">↺ Rotate -90°</button>
+                    <button class="btn ghost small" id="imgeditor-rot-right" type="button">↻ Rotate +90°</button>
+                    <button class="btn ghost small" id="imgeditor-flip-h" type="button">⇆ Flip H</button>
+                    <button class="btn ghost small" id="imgeditor-flip-v" type="button">⇅ Flip V</button>
+                  </div>
+                  <label class="tool-field inline" style="margin-top: 8px;">
+                    <span>Straighten (<strong id="imgeditor-straighten-val">0°</strong>)</span>
+                    <input id="imgeditor-straighten" type="range" min="-15" max="15" step="0.5" value="0" />
+                  </label>
+                </div>
+
+                <div class="imgeditor-panel hidden" data-edpanel="adjust">
+                  <div class="option-grid">
+                    <label class="tool-field">
+                      <span>Filter Preset</span>
+                      <select class="tool-input" id="imgeditor-preset">
+                        <option value="original">Original</option>
+                        <option value="enhance">Auto Enhance</option>
+                        <option value="bw">B&amp;W Document Scan</option>
+                        <option value="vivid">Vivid Color</option>
+                        <option value="warm">Warm</option>
+                      </select>
+                    </label>
+                    <label class="tool-field">
+                      <span>Brightness</span>
+                      <input id="imgeditor-bright" type="range" min="50" max="150" value="100" />
+                    </label>
+                    <label class="tool-field">
+                      <span>Contrast</span>
+                      <input id="imgeditor-contrast" type="range" min="50" max="150" value="100" />
+                    </label>
+                    <label class="tool-field">
+                      <span>Saturation</span>
+                      <input id="imgeditor-sat" type="range" min="0" max="200" value="100" />
+                    </label>
+                  </div>
+                  <button class="btn ghost small" id="imgeditor-adjust-reset" type="button" style="margin-top: 6px;">Reset Adjustments</button>
+                </div>
+
+                <div class="imgeditor-panel hidden" data-edpanel="markup">
+                  <div class="option-grid">
+                    <label class="tool-field">
+                      <span>Tool</span>
+                      <select class="tool-input" id="imgeditor-markup-kind">
+                        <option value="blur">Privacy Blur Box (drag)</option>
+                        <option value="draw">Freehand Pen (drag)</option>
+                        <option value="text">Add Text (tap image)</option>
+                      </select>
+                    </label>
+                    <label class="tool-field">
+                      <span>Text (for Text tool)</span>
+                      <input class="tool-input" id="imgeditor-markup-text" type="text" placeholder="Type label…" />
+                    </label>
+                    <label class="tool-field">
+                      <span>Color</span>
+                      <input class="tool-input" id="imgeditor-markup-color" type="color" value="#10b981" />
+                    </label>
+                  </div>
+                  <button class="btn ghost small" id="imgeditor-undo" type="button" disabled style="margin-top: 6px;">Undo Markup</button>
+                </div>
+
+                <div class="imgeditor-stage">
+                  <canvas class="imgeditor-canvas" id="imgeditor-canvas"></canvas>
+                </div>
+
+                <div class="option-grid" style="margin-top: 12px;">
+                  <label class="tool-field">
+                    <span>Output Format</span>
+                    <select class="tool-input" id="imgeditor-format">
+                      <option value="jpg">JPG (smallest)</option>
+                      <option value="png">PNG (lossless)</option>
+                      <option value="webp">WebP (modern)</option>
+                    </select>
+                  </label>
+                  <label class="tool-field">
+                    <span>Quality (<strong id="imgeditor-quality-val">92%</strong>)</span>
+                    <input id="imgeditor-quality" type="range" min="40" max="100" value="92" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="tool-actions">
+                <button class="btn primary" id="imgeditor-btn" type="button" disabled>Export Image</button>
+                <span class="tool-status" id="imgeditor-status" role="status"></span>
+              </div>
+              <div class="error hidden" id="imgeditor-error" role="alert"></div>
+              <div class="tool-result hidden" id="imgeditor-result">
+                <span id="imgeditor-result-info"></span>
+                <button class="btn ghost small" id="imgeditor-download" type="button">Download Image</button>
+                <div class="tool-chain">
+                  <span class="tool-chain-label">Continue with</span>
+                  <button class="btn ghost small" id="imgeditor-to-photosheet" type="button">Passport Sheet</button>
+                  <button class="btn ghost small" id="imgeditor-to-img2pdf" type="button">Images to PDF</button>
+                  <button class="btn ghost small" id="imgeditor-to-compress" type="button">Compress Image</button>
+                </div>
+              </div>
             </div>
           </div>
 

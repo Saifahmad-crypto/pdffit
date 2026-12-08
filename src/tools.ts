@@ -58,6 +58,7 @@ import { setupLinks } from './tools/links';
 import { setupFormFill } from './tools/formfill';
 import { setupAts } from './tools/ats';
 import { setupImgConvert } from './tools/imgconvert';
+import { setupImgEditor } from './tools/imgeditor';
 import { setupExtractImages } from './tools/extractimg';
 import { setupCsv2Pdf } from './tools/csv2pdf';
 import { setupReversePdf } from './tools/reversepdf';
@@ -83,6 +84,7 @@ type Tool =
   | 'img2pdf'
   | 'pdf2img'
   | 'imgcompress'
+  | 'imgeditor'
   | 'rotate'
   | 'extract'
   | 'headerfooter'
@@ -154,6 +156,7 @@ const TOOL_IDS: Tool[] = [
   'img2pdf',
   'pdf2img',
   'imgcompress',
+  'imgeditor',
   'rotate',
   'extract',
   'headerfooter',
@@ -227,6 +230,7 @@ const panels: Record<Tool, HTMLElement> = {
   img2pdf: $('tool-img2pdf'),
   pdf2img: $('tool-pdf2img'),
   imgcompress: $('tool-imgcompress'),
+  imgeditor: $('tool-imgeditor'),
   rotate: $('tool-rotate'),
   extract: $('tool-extract'),
   headerfooter: $('tool-headerfooter'),
@@ -330,6 +334,7 @@ const TOOL_GROUPS: Array<{ primary: Tool; items: Array<{ id: Tool; label: string
     primary: 'imgcompress',
     items: [
       { id: 'imgcompress', label: 'Image Compressor' },
+      { id: 'imgeditor', label: 'Image Editor & Crop' },
       { id: 'imgconvert', label: 'Batch Format Convert' },
     ],
   },
@@ -790,6 +795,7 @@ setupLinks();
 setupFormFill();
 setupAts();
 setupImgConvert();
+setupImgEditor();
 setupExtractImages();
 setupCsv2Pdf();
 setupReversePdf();

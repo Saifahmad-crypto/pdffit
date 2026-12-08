@@ -51,7 +51,7 @@ const check = (condition, label) => {
 try {
   await page.goto('http://localhost:4179/tools.html', { waitUntil: 'networkidle' });
   check(await page.locator('.tool-tabs').isVisible(), 'tool tabs renders');
-  check((await page.locator('.tool-panel').count()) === 70, 'seventy tool panels render');
+  check((await page.locator('.tool-panel').count()) === 71, 'seventy-one tool panels render');
 
   // 1. Merge PDFs
   await page.setInputFiles('#merge-input', [
@@ -665,6 +665,16 @@ try {
   await page.locator('#cropmarks-btn').click();
   await page.locator('#cropmarks-result:not(.hidden)').waitFor({ timeout: 20000 });
   check(await page.locator('#cropmarks-download').isVisible(), 'crop marks adder generated PDF');
+
+  // Test Image Editor & Cropper
+  await page.locator('#tab-imgcompress').click();
+  await page.locator('.subtool-btn[data-subtool="imgeditor"]').click();
+  await page.locator('#imgeditor-input').setInputFiles(path.join(fixtures, 'noise.png'));
+  await page.locator('#imgeditor-workspace:not(.hidden)').waitFor({ timeout: 15000 });
+  await page.locator('#imgeditor-ratios [data-ratio="1:1"]').click();
+  await page.locator('#imgeditor-btn').click();
+  await page.locator('#imgeditor-result:not(.hidden)').waitFor({ timeout: 15000 });
+  check(await page.locator('#imgeditor-download').isVisible(), 'image editor cropped and exported image');
 
   await page.locator('#tab-compress').click();
   check(await page.locator('#tool-compress').isVisible(), 'compress tab switches to compression panel');

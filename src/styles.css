@@ -2693,6 +2693,45 @@ button:disabled {
   color: var(--muted);
 }
 
+.imgeditor-workspace {
+  margin-top: 14px;
+}
+
+.imgeditor-panel {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+
+.imgeditor-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.imgeditor-stage {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: repeating-conic-gradient(rgba(148, 163, 184, 0.14) 0% 25%, transparent 0% 50%) 50% / 16px 16px;
+  overflow: auto;
+}
+
+.imgeditor-canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  touch-action: none;
+  cursor: crosshair;
+}
+
 .split-options {
   display: grid;
   gap: 8px;
