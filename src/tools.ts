@@ -581,7 +581,7 @@ function renderRecentTools(activeTool: Tool) {
   const pinBtn = document.createElement('button');
   pinBtn.type = 'button';
   pinBtn.className = `chip small${isPinned ? ' active' : ''}`;
-  pinBtn.textContent = isPinned ? '★ Pinned' : '☆ Pin';
+  pinBtn.textContent = isPinned ? '★ Pinned' : '☆ Pin this tool';
   pinBtn.title = isPinned ? 'Unpin this tool' : 'Pin this tool to favorites';
   pinBtn.addEventListener('click', () => {
     const nextFavs = isPinned
