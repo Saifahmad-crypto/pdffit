@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Resize GATE GOAPS photograph (480x640 px, 5-1000 KB), signature (560x160 px) and certificates (under 500 KB PDF) locally in your browser." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/gate-photo-resizer" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pdffit-theme');
+          if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('pdffit-lang');
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>GATE Photo, Signature & PDF Resizer | PDFFit</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="GATE Photo, Signature & PDF Resizer | PDFFit" />
+    <meta property="og:description" content="Resize GATE GOAPS photograph (480x640 px, 5-1000 KB), signature (560x160 px) and certificates (under 500 KB PDF) locally in your browser." />
+    <meta property="og:url" content="https://pdffit.vercel.app/gate-photo-resizer" />
+    <meta property="og:image" content="https://pdffit.vercel.app/og-image.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>GATE · 100% client-side · Zero uploads</span></p>
+          <h1 class="page-title">GATE (IIT / GOAPS) Photo &amp; Signature Resizer.</h1>
+          <p class="tools-lede">Resize GATE GOAPS photograph (480x640 px, 5-1000 KB), signature (560x160 px) and certificates (under 500 KB PDF) locally in your browser.</p>
+
+          <div class="spec-table-wrap">
+            <h2>GATE updated size chart</h2>
+            <p class="spec-note">Reference specs — portal rules change every notification cycle. Always check your official form notice; you can customize any KB, width, or height below.</p>
+            <table class="spec-table">
+              <caption class="visually-hidden">GATE (IIT / GOAPS) photo, signature and PDF requirements</caption>
+              <thead>
+                <tr>
+                  <th>Document</th>
+                  <th>Target size</th>
+                  <th>Dimensions</th>
+                  <th>Format</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Photograph</td><td>5–1000 KB (targets 180 KB)</td><td>480×640 px (aspect 3:4)</td><td>JPG</td></tr>
+                <tr><td>Signature</td><td>5–1000 KB (targets 80 KB)</td><td>560×160 px</td><td>JPG</td></tr>
+                <tr><td>Category / Valid ID PDF</td><td>10–500 KB (targets 480 KB)</td><td>A4</td><td>PDF</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="chips" id="exam-preset-switch" role="group" aria-label="Switch GATE preset" style="margin: 22px 0 14px;">
+            <button class="chip active" type="button" data-exam-preset="gate-photo">GATE Photo (480×640 px)</button>
+            <button class="chip" type="button" data-exam-preset="gate-sign">GATE Signature (560×160 px)</button>
+            <button class="chip" type="button" data-exam-preset="">Custom Size (Any KB / px)</button>
+            <a class="chip" href="./?preset=gate-pdf" style="text-decoration:none;">Compress GATE PDF →</a>
+          </div>
+
+          <iframe
+            class="compress-embed"
+            id="exam-tool-frame"
+            src="./tools.html?embed=1&preset=gate-photo#imgcompress"
+            title="GATE (IIT / GOAPS) Photo and Signature Resizer"
+            loading="eager"
+          ></iframe>
+
+          <div class="prose" style="margin-top: 28px;">
+            <h2>Quick tips before uploading to GATE</h2>
+            <ul>
+              <li>GATE GOAPS checks aspect ratio strictly (3:4 for photo, ~3.5:1 rectangular box for signature).</li>
+              <li>Do not wear spectacles with glare or dark tinted glasses.</li>
+              <li>You can freely adjust Target KB, Width, and Height using Custom Size below.</li>
+            </ul>
+          </div>
+
+          <div class="page-actions" style="margin-top: 22px;">
+            <a class="btn ghost" href="./exam-presets">← All exam presets</a>
+            <a class="btn ghost" href="./all-tools">All 71 tools</a>
+          </div>
+        </section>
+      </main>
+
+      <!-- include:footer -->
+    </div>
+    <script>
+      (function () {
+        var bar = document.getElementById('exam-preset-switch');
+        var frame = document.getElementById('exam-tool-frame');
+        if (!bar || !frame) return;
+        bar.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-exam-preset]');
+          if (!btn) return;
+          bar.querySelectorAll('button[data-exam-preset]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          var preset = btn.getAttribute('data-exam-preset');
+          frame.src = preset
+            ? './tools.html?embed=1&preset=' + encodeURIComponent(preset) + '#imgcompress'
+            : './tools.html?embed=1#imgcompress';
+        });
+      })();
+    </script>
+    <script type="module" src="./src/site.ts"></script>
+  </body>
+</html>
