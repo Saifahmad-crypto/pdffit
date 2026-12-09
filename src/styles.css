@@ -5384,16 +5384,20 @@ html[data-embed],
 
 .tools-dir-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 12px;
   margin-top: 18px;
+}
+
+.dir-subfilters {
+  margin-top: 10px;
 }
 
 .dir-card {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 14px 15px;
+  gap: 6px;
+  padding: 15px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
@@ -5408,6 +5412,31 @@ html[data-embed],
   box-shadow: var(--shadow-sm);
 }
 
+.dir-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.dir-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid var(--cat-bd, var(--border));
+  background: var(--cat-bg, var(--surface-soft));
+  color: var(--cat-fg, var(--text));
+}
+
+.dir-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
 .dir-badge {
   align-self: flex-start;
   padding: 2px 8px;
@@ -5418,7 +5447,6 @@ html[data-embed],
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  margin-bottom: 2px;
 }
 
 .dir-card strong {
@@ -5431,6 +5459,44 @@ html[data-embed],
   font-size: 12px;
   line-height: 1.45;
   color: var(--muted);
+}
+
+.dir-card[data-cat='images'] {
+  --cat-fg: #db2777;
+  --cat-bg: rgba(236, 72, 153, 0.1);
+  --cat-bd: rgba(236, 72, 153, 0.35);
+}
+
+[data-theme='dark'] .dir-card[data-cat='images'] {
+  --cat-fg: #f472b6;
+}
+
+@media (max-width: 640px) {
+  .tools-dir-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .dir-card {
+    padding: 11px 10px;
+    gap: 5px;
+  }
+  .dir-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+  .dir-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+  .dir-card strong {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .dir-card span:last-child {
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
 }
 
 .dir-card[data-cat='optimize'] {
