@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="${description}" />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="${canonicalUrl}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="${ogTitle}" />
+    <meta property="og:description" content="${ogDescription}" />
+    <meta property="og:url" content="${ogUrl}" />
+    <meta property="og:image" content="${ogImage}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": ${faqJson}
+      }
+    </script>
+    <title>${title}</title>
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="shortcut icon" href="./favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="${pageKey}">
+    <div class="site">
+      <header class="page-header">
+        <a href="./" class="logo" aria-label="Home" rel="noreferrer">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2v7m0 0-2.5-2.5M8 9 5.5 6.5M3 10.5V12a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5v-1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M3 10.5V12a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5h-7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+          <span data-i18n="nav.brand">PDFFit</span>
+        </a>
+        <div class="header-actions">
+          <button class="btn ghost small" id="faq-lang-toggle" type="button" aria-label="Switch to Hindi FAQ">हिंदी में पढ़ें</button>
+          <button class="btn theme-toggle" type="button" aria-label="Switch to dark mode">🌙</button>
+        </div>
+      </header>
+
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span data-i18n="${eyebrowKey}">${eyebrowText}</span></p>
+          <h1 class="page-title" data-i18n="${h1Key}">${h1Text}</h1>
+          <p class="tools-lede" data-i18n="${descKey}">${descText}</p>
+
+          <!-- Tool UI mounts here -->
+          ${toolUiHtml}
+
+          <!-- FAQ below tool -->
+          ${faqHtml}
+
+          <!-- Related tools -->
+          ${relatedToolsHtml}
+        </section>
+      </main>
+    </div>
+
+    <script type="module">
+      ${toolModuleImport}
+      ${toolSetupCode}
+    </script>
+
+    <script type="module" src="/src/site.ts"></script>
+  </body>
+</html>

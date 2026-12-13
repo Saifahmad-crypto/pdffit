@@ -310,6 +310,10 @@ button:disabled {
   background: var(--surface-soft);
 }
 
+.nav-dropdown-trigger.active {
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
+
 .nav-chevron {
   width: 9px;
   height: 9px;
@@ -350,6 +354,11 @@ button:disabled {
   padding: 12px 14px;
   gap: 8px 10px;
   align-items: start;
+}
+
+.nav-dropdown-menu-compact.show {
+  grid-template-columns: 1fr;
+  width: min(230px, calc(100vw - 32px));
 }
 
 .nav-dropdown-col {
@@ -4304,7 +4313,7 @@ html[data-embed],
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 767px) {
   .controls-actions,
   .result-actions {
     position: sticky;
@@ -4324,6 +4333,7 @@ html[data-embed],
   }
 
   .site-header {
+    position: sticky;
     flex-wrap: wrap;
     height: auto;
     padding: 10px 16px;
@@ -4331,31 +4341,71 @@ html[data-embed],
   }
 
   .site-nav {
-    display: none;
+    display: flex;
     order: 3;
     width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    padding-top: 8px;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
     border-top: 1px solid var(--border);
   }
 
-  .site-nav.open {
-    display: flex;
+  .site-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .nav-toggle {
-    display: grid;
+    display: none !important;
   }
 
-  .nav-link {
-    padding: 10px 12px;
+  .site-nav .nav-link,
+  .site-nav .nav-dropdown-trigger {
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
     font-size: 13px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
   }
 
-  .nav-dropdown-trigger {
-    padding: 10px 12px;
-    font-size: 13px;
+  .site-nav .nav-link.active,
+  .site-nav .nav-dropdown-trigger.active {
+    border-color: var(--primary);
+    box-shadow: inset 0 -2px 0 var(--primary);
+  }
+
+  .site-nav .nav-dropdown {
+    position: static;
+    width: auto;
+    flex: 0 0 auto;
+  }
+
+  .site-nav .nav-dropdown-trigger {
+    width: auto;
+  }
+
+  .site-nav .nav-dropdown-menu.show {
+    position: absolute;
+    top: 100%;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    margin-top: 4px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    max-height: 65vh;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
   }
 
   .nav-dropdown-item {

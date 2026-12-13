@@ -80,17 +80,29 @@ function setupActiveNav(): void {
     element.removeAttribute('aria-current');
   }
 
-  const selectors: Record<string, string> = {
-    home: '.nav-link[href="./"]',
-    tools: '.nav-dropdown-trigger',
-    about: '.nav-link[href="./about.html"]',
-    privacy: '.nav-link[href="./privacy.html"]',
-    terms: '.nav-link[href="./terms.html"]',
-    contact: '.nav-link[href="./contact.html"]',
-    faq: '.nav-link[href="./faq.html"]',
-  };
-  const selector = selectors[page];
-  const active = selector ? nav.querySelector<HTMLElement>(selector) : null;
+  const path = location.pathname.replace(/\.html$/, '');
+  const examRoutes = /\/(exam-presets|hi-exam-presets|ssc-photo-resizer|upsc-photo-resizer|neet-photo-resizer|jee-photo-resizer|cuet-photo-resizer|gate-photo-resizer)$/;
+  const imageRoutes = /\/(image-compressor|hi-image-compressor|image-editor|passport-photo-sheet|hi-passport-photo-sheet|batch-image-converter|signature-bg-remover)$/;
+
+  let active: HTMLElement | null = null;
+  if (examRoutes.test(path)) {
+    active = nav.querySelector<HTMLElement>('.nav-link[href="./exam-presets"]');
+  } else if (imageRoutes.test(path)) {
+    const triggers = nav.querySelectorAll<HTMLElement>('.nav-dropdown-trigger');
+    active = triggers[1] ?? triggers[0] ?? null;
+  } else {
+    const selectors: Record<string, string> = {
+      home: '.nav-link[href="./"]',
+      tools: '.nav-dropdown-trigger',
+      about: '.nav-link[href="./about.html"]',
+      privacy: '.nav-link[href="./privacy.html"]',
+      terms: '.nav-link[href="./terms.html"]',
+      contact: '.nav-link[href="./contact.html"]',
+      faq: '.nav-link[href="./faq.html"]',
+    };
+    const selector = selectors[page];
+    active = selector ? nav.querySelector<HTMLElement>(selector) : null;
+  }
   if (!active) return;
   active.classList.add('active');
   if (active.tagName === 'A') active.setAttribute('aria-current', 'page');
