@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="View, edit, or strip hidden metadata from PDF documents and images (EXIF/GPS) 100% locally in your browser." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/metadata-editor" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Metadata Viewer &amp; Editor for PDF &amp; Images | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Utilities · 100% browser-side</span></p>
+          <h1 class="page-title">Metadata Viewer &amp; Editor</h1>
+          <p class="tools-lede">Inspect, edit, or strip hidden metadata from PDF files and images without uploading anything.</p>
+          <div class="panel" style="padding: 20px; margin-top: 18px;">
+            <label class="tool-field-label" for="meta-file">Select PDF or Image (JPG, PNG, WebP)</label>
+            <input class="tool-input" id="meta-file" type="file" accept="application/pdf,.pdf,image/*" />
+            <div class="hidden" id="meta-fields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px;">
+              <div><label class="tool-field-label" for="meta-title">Title</label><input class="tool-input" id="meta-title" type="text" /></div>
+              <div><label class="tool-field-label" for="meta-author">Author</label><input class="tool-input" id="meta-author" type="text" /></div>
+              <div><label class="tool-field-label" for="meta-subject">Subject</label><input class="tool-input" id="meta-subject" type="text" /></div>
+              <div><label class="tool-field-label" for="meta-keywords">Keywords (comma-separated)</label><input class="tool-input" id="meta-keywords" type="text" /></div>
+            </div>
+            <div class="tool-actions" style="margin-top:16px;">
+              <button class="btn primary" id="meta-save" type="button" disabled>Save Metadata</button>
+              <button class="btn ghost" id="meta-strip" type="button" disabled>Remove All Metadata</button>
+              <span class="tool-status" id="meta-status" role="status"></span>
+            </div>
+            <div class="tool-result hidden" id="meta-result" style="margin-top:14px;">
+              <div class="tool-actions">
+                <button class="btn primary small" id="meta-dl" type="button">Download</button>
+                <button class="btn ghost small" id="meta-print" type="button">Print</button>
+                <button class="btn ghost small" id="meta-wa" type="button">WhatsApp</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/metadata-editor.ts"></script>
+  </body>
+</html>

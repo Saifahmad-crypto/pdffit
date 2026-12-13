@@ -1684,6 +1684,14 @@ againBtn.addEventListener('click', () => {
   compressBtn.focus();
   compressBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
+const printBtn = document.getElementById('print-btn') as HTMLButtonElement | null;
+printBtn?.addEventListener('click', () => {
+  if (!state.result) return;
+  const url = URL.createObjectURL(new Blob([state.result.bytes as BlobPart], { type: 'application/pdf' }));
+  const w = window.open(url, '_blank');
+  w?.addEventListener('load', () => w.print());
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+});
 const shareBtn = document.getElementById('share-btn') as HTMLButtonElement | null;
 shareBtn?.addEventListener('click', async () => {
   const shareUrl = 'https://pdffit.vercel.app/';
@@ -1697,11 +1705,11 @@ shareBtn?.addEventListener('click', async () => {
       await navigator.share(shareData);
       return;
     }
-    await navigator.clipboard.writeText(shareUrl);
-    shareBtn.textContent = 'Link copied!';
-    setTimeout(() => {
-      shareBtn.textContent = 'Share PDFFit';
-    }, 2000);
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(`${shareData.text} ${shareUrl}`)}`,
+      '_blank',
+      'noopener',
+    );
   } catch {
     // Ignore user-cancelled share sheets.
   }

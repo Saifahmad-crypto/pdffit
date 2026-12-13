@@ -29,6 +29,38 @@ export function setupQrCode() {
   const pageInput = $<HTMLInputElement>('qr-page');
   let output: Uint8Array | null = null;
 
+  document.getElementById('qr-preset-chips')?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-qr-mode]');
+    if (!btn) return;
+    document.querySelectorAll('#qr-preset-chips .chip').forEach((c) => c.classList.remove('active'));
+    btn.classList.add('active');
+    const mode = btn.dataset.qrMode;
+    if (mode === 'wifi') {
+      contentInput.value = 'WIFI:T:WPA;S:MyWiFi;P:password123;;';
+    } else if (mode === 'upi') {
+      contentInput.value = 'upi://pay?pa=name@upi&pn=Name&cu=INR';
+    } else if (!contentInput.value.trim()) {
+      contentInput.value = 'https://pdffit.vercel.app/';
+    }
+  });
+
+  document.getElementById('qr-dl-png')?.addEventListener('click', () => {
+    void (async () => {
+      const text = contentInput.value.trim() || 'https://pdffit.vercel.app/';
+      const dataUrl = await QRCode.toDataURL(text, { width: 512, margin: 2 });
+      const res = await fetch(dataUrl);
+      downloadBlob(await res.blob(), 'pdffit-qr.png');
+    })();
+  });
+
+  document.getElementById('qr-dl-svg')?.addEventListener('click', () => {
+    void (async () => {
+      const text = contentInput.value.trim() || 'https://pdffit.vercel.app/';
+      const svg = await QRCode.toString(text, { type: 'svg', margin: 2 });
+      downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), 'pdffit-qr.svg');
+    })();
+  });
+
   $('qr-btn').addEventListener('click', () => {
     void runBusy('qr-btn', async () => {
       if (!state.bytes) return;

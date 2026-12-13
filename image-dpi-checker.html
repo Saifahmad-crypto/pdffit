@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Check image DPI, pixel dimensions, file size, and format offline in your browser. Zero uploads." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/image-dpi-checker" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Image DPI, Size &amp; Dimensions Checker — Free Offline | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Utilities · 100% browser-side</span></p>
+          <h1 class="page-title">Image DPI Checker</h1>
+          <p class="tools-lede">Instantly check an image's file size, pixel dimensions, format, and embedded DPI header offline.</p>
+          <div class="panel" style="padding: 20px; margin-top: 18px;">
+            <label class="tool-field-label" for="dpi-file">Select Image (JPG, PNG, WebP)</label>
+            <input class="tool-input" id="dpi-file" type="file" accept="image/*" />
+            <div class="tool-result hidden" id="dpi-result" style="margin-top:14px;">
+              <pre id="dpi-out" style="margin:0 0 12px;padding:12px;border-radius:8px;background:var(--surface-soft);font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;"></pre>
+              <div class="tool-actions">
+                <button class="btn primary small" id="dpi-dl" type="button">Download Report</button>
+                <button class="btn ghost small" id="dpi-print" type="button">Print</button>
+                <button class="btn ghost small" id="dpi-wa" type="button">WhatsApp</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/image-dpi-checker.ts"></script>
+  </body>
+</html>

@@ -680,6 +680,41 @@ export function attachToolChain(
       });
       bar.append(btn);
     }
+
+    const printBtn = document.createElement('button');
+    printBtn.type = 'button';
+    printBtn.className = 'btn ghost small';
+    printBtn.textContent = 'Print';
+    printBtn.addEventListener('click', () => {
+      const outData = getOutput();
+      if (outData) {
+        const url = URL.createObjectURL(pdfBlob(outData.bytes));
+        const w = window.open(url, '_blank');
+        w?.addEventListener('load', () => w.print());
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      } else {
+        window.print();
+      }
+    });
+
+    const waBtn = document.createElement('button');
+    waBtn.type = 'button';
+    waBtn.className = 'btn ghost small';
+    waBtn.textContent = 'WhatsApp';
+    waBtn.addEventListener('click', async () => {
+      const text = 'Processed privately in my browser with PDFFit — https://pdffit.vercel.app/';
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'PDFFit', text, url: 'https://pdffit.vercel.app/' });
+          return;
+        } catch {
+          // Fall through to wa.me
+        }
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    });
+
+    bar.append(printBtn, waBtn);
     resultEl.append(bar);
   }
   attachPdfPreview(resultEl, getOutput, getBefore);

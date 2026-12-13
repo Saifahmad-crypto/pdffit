@@ -1715,7 +1715,14 @@
               </div>
               <div class="tool-actions">
                 <button class="btn primary" id="qr-btn" type="button" disabled>Stamp QR Code</button>
+                <button class="btn ghost small" id="qr-dl-png" type="button">Download PNG</button>
+                <button class="btn ghost small" id="qr-dl-svg" type="button">Download SVG</button>
                 <span class="tool-status" id="qr-status" role="status"></span>
+              </div>
+              <div class="chips" id="qr-preset-chips" style="margin-top: 8px;" role="group" aria-label="QR format presets">
+                <button class="chip small active" type="button" data-qr-mode="text">Text / URL</button>
+                <button class="chip small" type="button" data-qr-mode="wifi">WiFi</button>
+                <button class="chip small" type="button" data-qr-mode="upi">UPI</button>
               </div>
               <div class="error hidden" id="qr-error" role="alert"></div>
               <div class="tool-result hidden" id="qr-result">
