@@ -526,6 +526,54 @@
           </div>
         </section>
 
+        <section class="trust-section" aria-labelledby="why-pdffit-title">
+          <div class="trust-head">
+            <p class="eyebrow"><span class="dot"></span> <span>Why PDFFit</span></p>
+            <h2 id="why-pdffit-title">Built for speed, privacy, and zero friction.</h2>
+            <div
+              class="privacy-proof-badge"
+              id="privacy-proof-badge"
+              title="Your file never uploaded. Check DevTools > Network to verify."
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Network requests during processing: <strong id="privacy-proof-count">0</strong></span>
+            </div>
+          </div>
+
+          <div class="trust-grid">
+            <article class="trust-card">
+              <span class="trust-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <h3>Privacy</h3>
+              <p>Files never leave your device. Every PDF and image is processed locally inside your browser.</p>
+            </article>
+            <article class="trust-card">
+              <span class="trust-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </span>
+              <h3>Speed</h3>
+              <p>Instant processing with no upload wait or server queue — even for large multi-page PDFs.</p>
+            </article>
+            <article class="trust-card">
+              <span class="trust-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <h3>Simplicity</h3>
+              <p>No signup, no watermarks, no clutter. Drop your file, hit your exact KB limit, and download.</p>
+            </article>
+          </div>
+
+          <div class="promises-strip" aria-label="Our 3 core promises">
+            <span class="promises-label">Our 3 core promises:</span>
+            <span>Fast &amp; simple processing</span>
+            <span class="promises-sep" aria-hidden="true">|</span>
+            <span>Transparent file privacy</span>
+            <span class="promises-sep" aria-hidden="true">|</span>
+            <span>PDF, image &amp; smart utilities</span>
+          </div>
+        </section>
+
         <section class="history hidden" id="history" aria-labelledby="history-title">
           <div class="history-head">
             <div>
@@ -947,5 +995,42 @@
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
+    <script>
+      (function () {
+        var countEl = document.getElementById('privacy-proof-count');
+        if (!countEl) return;
+        var active = false;
+        var count = 0;
+
+        function resetCounter() {
+          active = true;
+          count = 0;
+          countEl.textContent = '0';
+        }
+
+        document.getElementById('file-input')?.addEventListener('change', resetCounter);
+        document.getElementById('dropzone')?.addEventListener('drop', resetCounter);
+        document.getElementById('sample-btn')?.addEventListener('click', resetCounter);
+
+        if ('PerformanceObserver' in window) {
+          try {
+            var observer = new PerformanceObserver(function (list) {
+              if (!active) return;
+              var entries = list.getEntries();
+              for (var i = 0; i < entries.length; i++) {
+                var type = entries[i].initiatorType;
+                if (type === 'fetch' || type === 'xmlhttprequest') {
+                  count++;
+                  countEl.textContent = String(count);
+                }
+              }
+            });
+            observer.observe({ entryTypes: ['resource'] });
+          } catch (e) {
+            // Ignore unsupported PerformanceObserver options.
+          }
+        }
+      })();
+    </script>
   </body>
 </html>

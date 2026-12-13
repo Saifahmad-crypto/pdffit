@@ -4536,6 +4536,136 @@ html[data-embed],
   color: var(--primary);
 }
 
+/* Why PDFFit & Core Promises Trust Section */
+.trust-section {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 40px 24px 56px;
+  border-top: 1px solid var(--border);
+}
+
+.trust-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.trust-head .eyebrow {
+  margin-bottom: 8px;
+}
+
+.trust-head h2 {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.privacy-proof-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border: 1px solid rgba(22, 163, 74, 0.35);
+  border-radius: 999px;
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+}
+
+.privacy-proof-badge svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.trust-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.trust-card {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.trust-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 12px;
+  border: 1px solid var(--primary-ring);
+  border-radius: 10px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.trust-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.trust-card h3 {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.trust-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.promises-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  margin-top: 22px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.promises-label {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.promises-sep {
+  color: var(--border-strong);
+}
+
+@media (max-width: 767px) {
+  .trust-grid {
+    grid-template-columns: 1fr;
+  }
+  .promises-sep {
+    display: none;
+  }
+  .promises-strip {
+    justify-content: flex-start;
+  }
+}
+
 .handoff-actions {
   display: inline-flex;
   flex-wrap: wrap;
