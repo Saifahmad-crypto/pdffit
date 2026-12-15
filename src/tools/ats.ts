@@ -36,15 +36,17 @@ export function setupAts() {
         const clean = fullText.replace(/\s+/g, ' ').trim();
         const words = clean ? clean.split(/\s+/).length : 0;
         const hasEmail = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(clean);
-        const hasPhone = /(?:\+?\d[\d\s()-]{7,}\d)/.test(clean);
+        const hasPhone = /(?:\+\d{1,3}[\s.-]?\(?\d{2,5}\)?[\s.-]?\d{3,5}[\s.-]?\d{3,5}|\(\d{3,5}\)[\s.-]?\d{3,5}[\s.-]?\d{3,5}|\b\d{3,5}[-.]\d{3,4}[-.]\d{4}\b|\b\d{5}\s\d{5}\b)/.test(clean);
         const hasSections = /(experience|education|skills|projects|summary)/i.test(clean);
+        const hasImpact = /(?:\d+%|\b(?:built|led|managed|developed|designed|improved|reduced|increased|achieved|launched)\b)/i.test(clean);
 
         let score = 0;
-        if (words >= 80) score += 40;
-        else if (words > 0) score += 20;
-        if (hasEmail) score += 20;
+        if (words >= 80) score += 35;
+        else if (words > 0) score += 15;
+        if (hasEmail) score += 15;
         if (hasPhone) score += 15;
         if (hasSections) score += 15;
+        if (hasImpact) score += 10;
         if (doc.numPages <= 2) score += 10;
 
         const checks = [
@@ -53,6 +55,7 @@ export function setupAts() {
           `Email Detected: ${hasEmail ? 'Yes' : 'Not detected'}`,
           `Phone Number Detected: ${hasPhone ? 'Yes' : 'Not detected'}`,
           `Standard Headings Found: ${hasSections ? 'Yes (Experience/Education/Skills)' : 'Missing standard section keywords'}`,
+          `Action Verbs / Metrics: ${hasImpact ? 'Yes' : 'Add measurable results (%, numbers, action verbs)'}`,
           `Page Count & Fonts: ${doc.numPages} page(s), ${fonts.size} embedded font(s)`,
         ];
 
