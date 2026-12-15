@@ -5376,9 +5376,15 @@ html[data-embed],
   font-size: 12px;
 }
 
+.history {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .history-list {
   display: grid;
   gap: 8px;
+  min-width: 0;
 }
 
 .history-item {
@@ -5390,10 +5396,13 @@ html[data-embed],
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--panel);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .history-info {
   min-width: 0;
+  flex: 1;
 }
 
 .history-name {
@@ -5402,6 +5411,17 @@ html[data-embed],
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+  .history-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .history-actions {
+    justify-content: flex-end;
+  }
 }
 
 .history-meta {
