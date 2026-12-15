@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Convert SVG to PNG, JPG, or PDF, and convert PNG/JPG images to SVG 100% locally in your browser." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/svg-converter" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>SVG Converter — SVG to PNG/JPG/PDF &amp; PNG/JPG to SVG | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Image Tools · Convert · 100% browser-side</span></p>
+          <h1 class="page-title">SVG Converter</h1>
+          <p class="tools-lede">Convert SVG to PNG, JPG, or PDF — or wrap PNG/JPG into a clean SVG file 100% offline.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:14px;">
+            <div>
+              <label class="tool-field-label" for="svg-file">Select SVG, PNG, or JPG file</label>
+              <input class="tool-input" id="svg-file" type="file" accept=".svg,image/svg+xml,image/png,image/jpeg" />
+            </div>
+            <div class="tool-status" id="svg-status"></div>
+            <div class="tool-result hidden" id="svg-result">
+              <div class="tool-actions" id="svg-actions"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/svg-converter.ts"></script>
+  </body>
+</html>

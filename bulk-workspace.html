@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Batch resize, compress, and convert multiple images (JPG/PNG/WebP) at once and download them as a single ZIP 100% locally." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/bulk-workspace" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Bulk File Workspace — Batch Resize, Compress &amp; Convert | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Image Tools · Batch · 100% browser-side</span></p>
+          <h1 class="page-title">Bulk File Workspace</h1>
+          <p class="tools-lede">Drop multiple images, set max width, format, and quality, then download everything as one ZIP.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:14px;">
+            <div>
+              <label class="tool-field-label" for="bw-files">Select multiple images (JPG, PNG, WebP)</label>
+              <input class="tool-input" id="bw-files" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
+              <div>
+                <label class="tool-field-label" for="bw-fmt">Output Format</label>
+                <select class="tool-input" id="bw-fmt">
+                  <option value="image/jpeg">JPG</option>
+                  <option value="image/png">PNG</option>
+                  <option value="image/webp">WebP</option>
+                </select>
+              </div>
+              <div>
+                <label class="tool-field-label" for="bw-width">Max Width (px, 0 = keep)</label>
+                <input class="tool-input" id="bw-width" type="number" min="0" value="1200" />
+              </div>
+              <div>
+                <label class="tool-field-label" for="bw-qual">Quality (10–100)</label>
+                <input class="tool-input" id="bw-qual" type="number" min="10" max="100" value="82" />
+              </div>
+            </div>
+            <div class="tool-status" id="bw-status">No files selected.</div>
+            <div class="tool-actions">
+              <button class="btn primary" id="bw-run" type="button" disabled>Process &amp; Download ZIP</button>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/bulk-workspace.ts"></script>
+  </body>
+</html>

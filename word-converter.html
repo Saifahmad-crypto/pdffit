@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Convert Word (.docx) to PDF or text, and convert PDF to editable Word (.doc) 100% locally in your browser." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/word-converter" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Word ↔ PDF Converter — DOCX to PDF &amp; PDF to Word Offline | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>PDF Tools · Convert · 100% browser-side</span></p>
+          <h1 class="page-title">Word ↔ PDF Converter</h1>
+          <p class="tools-lede">Convert .docx to PDF/Text, or extract a PDF into an editable Word (.doc) file — 100% offline.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:14px;">
+            <div>
+              <label class="tool-field-label" for="wc-file">Select a .docx or .pdf file</label>
+              <input class="tool-input" id="wc-file" type="file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+            </div>
+            <div class="tool-status" id="wc-status"></div>
+            <div class="tool-result hidden" id="wc-result">
+              <div class="tool-actions" id="wc-actions"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/word-converter.ts"></script>
+  </body>
+</html>
