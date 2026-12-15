@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Render PDF pages to PNG or JPG images, select the pages you want, and download them as a ZIP archive 100% offline in your browser." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/pdf-to-zip-images" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>PDF to ZIP Images — Export Selected Pages as PNG/JPG | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>PDF Tools · Convert · 100% browser-side</span></p>
+          <h1 class="page-title">PDF to ZIP Images</h1>
+          <p class="tools-lede">Render PDF pages to PNG or JPG, pick the pages you need, and download them together in a ZIP file.</p>
+          <div class="panel" style="padding: 20px; margin-top: 18px;">
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+              <div style="flex:1;min-width:220px;">
+                <label class="tool-field-label" for="pzi-file">Select a PDF file</label>
+                <input class="tool-input" id="pzi-file" type="file" accept=".pdf,application/pdf" />
+              </div>
+              <div style="width:140px;">
+                <label class="tool-field-label" for="pzi-fmt">Image format</label>
+                <select class="tool-input" id="pzi-fmt">
+                  <option value="png">PNG</option>
+                  <option value="jpeg">JPG</option>
+                </select>
+              </div>
+            </div>
+            <div class="tool-status" id="pzi-status" style="margin-top:10px;"></div>
+            <div class="tool-result hidden" id="pzi-result" style="margin-top:14px;">
+              <div class="tool-actions" style="margin-bottom:12px;">
+                <button class="btn ghost small" id="pzi-all" type="button">Select All</button>
+                <button class="btn ghost small" id="pzi-none" type="button">Deselect All</button>
+                <button class="btn primary small" id="pzi-dl" type="button">Download Selected as ZIP</button>
+              </div>
+              <div id="pzi-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/pdf-to-zip-images.ts"></script>
+  </body>
+</html>

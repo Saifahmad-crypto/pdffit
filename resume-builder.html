@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Build a clean resume PDF 100% locally in your browser. Choose from 2 templates, see a live preview, and download your PDF." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/resume-builder" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Resume Builder — Create Clean Resume PDF Offline | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>PDF Tools · Create · 100% browser-side</span></p>
+          <h1 class="page-title">Resume Builder</h1>
+          <p class="tools-lede">Fill in your details, pick a clean template, preview live, and download a crisp PDF — 100% offline.</p>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:18px;align-items:start;">
+            <div class="panel" style="padding:18px;display:grid;gap:12px;">
+              <div>
+                <label class="tool-field-label" for="rb-tpl">Template</label>
+                <select class="tool-input" id="rb-tpl">
+                  <option value="classic">Classic (Serif &amp; Centered)</option>
+                  <option value="modern">Modern (Sans &amp; Accent)</option>
+                </select>
+              </div>
+              <div>
+                <label class="tool-field-label" for="rb-name">Full Name</label>
+                <input class="tool-input" id="rb-name" type="text" value="Aarav Sharma" />
+              </div>
+              <div>
+                <label class="tool-field-label" for="rb-contact">Contact (Email · Phone · City)</label>
+                <input class="tool-input" id="rb-contact" type="text" value="aarav@example.com · +91 98765 43210 · New Delhi" />
+              </div>
+              <div>
+                <label class="tool-field-label" for="rb-summary">Professional Summary</label>
+                <textarea class="tool-input" id="rb-summary" rows="3">Detail-oriented software engineer with 3+ years of experience building fast, accessible web applications.</textarea>
+              </div>
+              <div>
+                <label class="tool-field-label" for="rb-exp">Experience</label>
+                <textarea class="tool-input" id="rb-exp" rows="4">Frontend Engineer — Acme Tech (2023–Present)
+• Built responsive dashboards and reduced bundle size by 35%.</textarea>
+              </div>
+              <div>
+                <label class="tool-field-label" for="rb-edu">Education</label>
+                <textarea class="tool-input" id="rb-edu" rows="2">B.Tech in Computer Science — Delhi Technological University (2019–2023)</textarea>
+              </div>
+              <div>
+                <label class="tool-field-label" for="rb-skills">Skills</label>
+                <input class="tool-input" id="rb-skills" type="text" value="TypeScript, React, Node.js, HTML/CSS, SQL, Git" />
+              </div>
+              <div class="tool-actions">
+                <button class="btn primary" id="rb-dl" type="button">Download Resume PDF</button>
+              </div>
+            </div>
+
+            <div class="panel" style="padding:22px;background:#ffffff;color:#111827;" id="rb-preview" aria-label="Live resume preview"></div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/resume-builder.ts"></script>
+  </body>
+</html>

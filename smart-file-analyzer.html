@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Analyze any PDF, image, or file locally in your browser: type, size, page count, dimensions, image count, password status, and compatibility warnings." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/smart-file-analyzer" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Smart File Analyzer — Inspect PDF, Image &amp; File Details | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Utilities · 100% browser-side</span></p>
+          <h1 class="page-title">Smart File Analyzer</h1>
+          <p class="tools-lede">Upload any PDF, image, or file to inspect type, size, pages, dimensions, embedded images, encryption, and compatibility warnings.</p>
+          <div class="panel" style="padding: 20px; margin-top: 18px;">
+            <label class="tool-field-label" for="sfa-file">Select any PDF, image, or file</label>
+            <input class="tool-input" id="sfa-file" type="file" />
+            <div class="tool-status" id="sfa-status" aria-live="polite" style="margin-top:10px;"></div>
+            <div class="tool-result hidden" id="sfa-result" style="margin-top:14px;">
+              <div class="error hidden" id="sfa-warn" role="alert" style="margin-bottom:10px;"></div>
+              <pre id="sfa-out" style="margin:0 0 12px;padding:12px;border-radius:8px;background:var(--surface-soft);font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;"></pre>
+              <div class="tool-actions">
+                <button class="btn primary small" id="sfa-dl" type="button">Download Report</button>
+                <button class="btn ghost small" id="sfa-print" type="button">Print</button>
+                <button class="btn ghost small" id="sfa-wa" type="button">WhatsApp</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/smart-file-analyzer.ts"></script>
+  </body>
+</html>

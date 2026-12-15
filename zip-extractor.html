@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Open and extract ZIP files 100% locally in your browser. Inspect contents and download individual files or all at once." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/zip-extractor" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>ZIP Extractor — Unzip &amp; Download Files Offline | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Utilities · 100% browser-side</span></p>
+          <h1 class="page-title">ZIP Extractor</h1>
+          <p class="tools-lede">List ZIP archive contents and download individual files or all files — 100% offline in your browser.</p>
+          <div class="panel" style="padding: 20px; margin-top: 18px;">
+            <label class="tool-field-label" for="ze-file">Select a .zip file</label>
+            <input class="tool-input" id="ze-file" type="file" accept=".zip,application/zip" />
+            <div class="tool-status" id="ze-status" style="margin-top:10px;"></div>
+            <div class="tool-result hidden" id="ze-result" style="margin-top:14px;">
+              <div class="tool-actions" style="margin-bottom:12px;">
+                <button class="btn primary small" id="ze-dl-all" type="button">Download All Files</button>
+              </div>
+              <ul id="ze-list" style="list-style:none;padding:0;margin:0;display:grid;gap:8px;"></ul>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/zip-extractor.ts"></script>
+  </body>
+</html>
