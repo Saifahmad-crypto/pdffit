@@ -650,7 +650,30 @@ setupDropdowns();
 setupMobileNav();
 setupShortcuts();
 setupInstallButton();
+function setupPanelDragDrop(): void {
+  document.querySelectorAll<HTMLInputElement>('.panel input[type="file"]').forEach((input) => {
+    const panel = input.closest('.panel') as HTMLElement | null;
+    if (!panel) return;
+    panel.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      panel.style.borderColor = 'var(--accent)';
+    });
+    panel.addEventListener('dragleave', () => {
+      panel.style.borderColor = '';
+    });
+    panel.addEventListener('drop', (e) => {
+      e.preventDefault();
+      panel.style.borderColor = '';
+      if (e.dataTransfer?.files?.length) {
+        input.files = e.dataTransfer.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  });
+}
+
 setupCommandPalette();
+setupPanelDragDrop();
 document.getElementById('nav-search-btn')?.addEventListener('click', () => {
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
 });

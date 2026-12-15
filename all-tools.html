@@ -71,6 +71,10 @@
             </div>
           </div>
 
+          <div id="recent-tools" class="hidden" style="margin:12px 0 16px;">
+            <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em;">Recently Used</div>
+            <div id="recent-tools-list" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+          </div>
           <div class="tools-dir-grid" id="dir-grid">
             <!-- Optimize (PDF) & Exam -->
             <a class="dir-card" href="./compress-pdf" data-group="pdf" data-cat="optimize">
@@ -544,6 +548,34 @@
         });
 
         if (search) search.addEventListener('input', apply);
+
+        try {
+          var KEY = 'pdffit-recent-tools';
+          var recBox = document.getElementById('recent-tools');
+          var recList = document.getElementById('recent-tools-list');
+          var saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+          if (Array.isArray(saved) && saved.length && recBox && recList) {
+            recBox.classList.remove('hidden');
+            saved.slice(0, 4).forEach(function (item) {
+              var a = document.createElement('a');
+              a.className = 'btn ghost small';
+              a.href = item.href;
+              a.textContent = item.title;
+              recList.appendChild(a);
+            });
+          }
+          cards.forEach(function (c) {
+            c.addEventListener('click', function () {
+              var href = c.getAttribute('href');
+              var titleEl = c.querySelector('strong');
+              if (!href || !titleEl) return;
+              var next = [{ href: href, title: titleEl.textContent }].concat(
+                saved.filter(function (x) { return x.href !== href; })
+              ).slice(0, 4);
+              localStorage.setItem(KEY, JSON.stringify(next));
+            });
+          });
+        } catch (e) {}
       })();
     </script>
   </body>
