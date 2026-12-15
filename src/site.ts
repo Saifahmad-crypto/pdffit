@@ -651,6 +651,9 @@ setupMobileNav();
 setupShortcuts();
 setupInstallButton();
 setupCommandPalette();
+document.getElementById('nav-search-btn')?.addEventListener('click', () => {
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
+});
 setupEmbedResize();
 registerServiceWorker();
 onLanguageChange(updateTitle);

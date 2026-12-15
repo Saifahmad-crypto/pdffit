@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Check if your photo, signature, or PDF meets SSC, UPSC, NEET, JEE, CUET, or GATE upload rules and fix it in 1 click." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/portal-rejection-checker" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Portal Rejection Checker &amp; 1-Click Fix — SSC, UPSC, NEET | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Exam Utilities · 100% browser-side</span></p>
+          <h1 class="page-title">Portal Rejection Checker</h1>
+          <p class="tools-lede">Verify your photo or signature against official exam limits and auto-fix size &amp; dimensions in 1 click.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:14px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+              <div>
+                <label class="tool-field-label" for="prc-exam">Exam</label>
+                <select class="tool-input" id="prc-exam">
+                  <option value="ssc">SSC (CGL / CHSL / MTS)</option>
+                  <option value="upsc">UPSC (CSE / NDA / CDS)</option>
+                  <option value="neet">NEET UG</option>
+                  <option value="jee">JEE Main</option>
+                  <option value="cuet">CUET UG</option>
+                  <option value="gate">GATE</option>
+                </select>
+              </div>
+              <div>
+                <label class="tool-field-label" for="prc-type">Document Type</label>
+                <select class="tool-input" id="prc-type">
+                  <option value="photo">Passport Photo</option>
+                  <option value="sig">Signature</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="tool-field-label" for="prc-file">Upload Photo / Signature (JPG or PNG)</label>
+              <input class="tool-input" id="prc-file" type="file" accept="image/jpeg,image/png,image/webp" />
+            </div>
+
+            <div class="tool-result hidden" id="prc-result">
+              <div id="prc-verdict" style="padding:12px 14px;border-radius:10px;font-weight:600;margin-bottom:10px;"></div>
+              <pre id="prc-details" style="margin:0 0 12px;padding:12px;border-radius:8px;background:var(--surface-soft);font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;"></pre>
+              <div class="tool-actions">
+                <button class="btn primary" id="prc-fix" type="button">1-Click Auto-Fix &amp; Download</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/portal-rejection-checker.ts"></script>
+  </body>
+</html>

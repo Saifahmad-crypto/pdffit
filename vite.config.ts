@@ -165,6 +165,8 @@ export default defineConfig({
         zipExtractor: page('zip-extractor.html'),
         pdfToZipImages: page('pdf-to-zip-images.html'),
         resumeBuilder: page('resume-builder.html'),
+        portalRejectionChecker: page('portal-rejection-checker.html'),
+        whiteBgPhoto: page('white-bg-photo.html'),
         hi: page('hi.html'),
         hiCompressPdf: page('hi-compress-pdf.html'),
         hiMergePdf: page('hi-merge-pdf.html'),
