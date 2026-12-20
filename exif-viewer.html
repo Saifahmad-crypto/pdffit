@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Inspect camera make, model, date taken, and GPS coordinates from JPEG photos 100% locally in your browser." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/exif-viewer" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Photo EXIF &amp; GPS Location Viewer — Inspect Camera Data | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Image Tools · Inspect · 100% browser-side</span></p>
+          <h1 class="page-title">Photo EXIF &amp; GPS Viewer</h1>
+          <p class="tools-lede">Check camera make/model, capture date, and embedded GPS coordinates in any JPEG photo — 100% offline.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:14px;">
+            <div>
+              <label class="tool-field-label" for="ex-file">Select a JPEG Photo</label>
+              <input class="tool-input" id="ex-file" type="file" accept="image/jpeg,.jpg,.jpeg" />
+            </div>
+            <pre id="ex-out" class="hidden" style="margin:0;padding:12px;border-radius:8px;background:var(--surface-soft);font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;"></pre>
+            <div id="ex-map-wrap" class="hidden">
+              <a class="btn primary small" id="ex-map-link" href="#" target="_blank" rel="noopener">Open Location in Google Maps</a>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/exif-viewer.ts"></script>
+  </body>
+</html>

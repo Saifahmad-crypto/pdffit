@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Generate 16x16, 32x32, 180x180, and 512x512 favicon PNGs from one logo and download as a ZIP 100% offline." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/favicon-generator" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Favicon Generator — 16×16 to 512×512 PNG Pack ZIP | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Image Tools · 100% browser-side</span></p>
+          <h1 class="page-title">Favicon Generator</h1>
+          <p class="tools-lede">Upload 1 square logo and download a ZIP with 16×16, 32×32, 180×180 (Apple Touch), and 512×512 PNG icons.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:14px;">
+            <div>
+              <label class="tool-field-label" for="fg-file">Select Logo Image (PNG/JPG/SVG)</label>
+              <input class="tool-input" id="fg-file" type="file" accept="image/*" />
+            </div>
+            <div class="tool-status" id="fg-status"></div>
+            <div class="tool-actions">
+              <button class="btn primary small" id="fg-dl" type="button" disabled>Generate &amp; Download Favicon ZIP</button>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/favicon-generator.ts"></script>
+  </body>
+</html>

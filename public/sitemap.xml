@@ -472,4 +472,9 @@
   <url><loc>https://pdffit.vercel.app/pdf-bookmarks</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pdffit.vercel.app/pdf-page-labels</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pdffit.vercel.app/flatten-anti-copy</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/color-palette</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/favicon-generator</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/aspect-cropper</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/image-blur</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/exif-viewer</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>
