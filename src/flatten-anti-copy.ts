@@ -27,8 +27,13 @@ dlBtn.addEventListener('click', async () => {
   const src = await pdfjsLib.getDocument({ data: await pdfFile.arrayBuffer() }).promise;
   const out = await PDFDocument.create();
 
+  const progEl = document.getElementById('fac-prog') as HTMLProgressElement | null;
+  if (progEl) { progEl.classList.remove('hidden'); progEl.value = 0; }
+
   for (let p = 1; p <= src.numPages; p++) {
-    statusEl.textContent = `Rendering page ${p}/${src.numPages}...`;
+    const pct = Math.round((p / src.numPages) * 100);
+    if (progEl) progEl.value = pct;
+    statusEl.textContent = `Rendering page ${p}/${src.numPages} (${pct}%)...`;
     const page = await src.getPage(p);
     const vp = page.getViewport({ scale: 1.8 });
     const canvas = document.createElement('canvas');

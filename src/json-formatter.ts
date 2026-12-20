@@ -18,6 +18,10 @@ function run(space?: number) {
 
 prettyBtn.addEventListener('click', () => run(2));
 minBtn.addEventListener('click', () => run(undefined));
+document.getElementById('jf-sample')?.addEventListener('click', () => {
+  inEl.value = '{"app":"PDFFit","privacy":"100% local","features":["compress","merge","ocr","zip"]}';
+  run(2);
+});
 copyBtn.addEventListener('click', () => {
   navigator.clipboard?.writeText(inEl.value);
   statusEl.textContent = 'Copied to clipboard.';

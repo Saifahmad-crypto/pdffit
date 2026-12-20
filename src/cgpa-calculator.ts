@@ -22,6 +22,7 @@ function calc() {
 
 [multEl, semsEl].forEach((el) => el.addEventListener('input', calc));
 calc();
+document.getElementById('cg-print')?.addEventListener('click', () => window.print());
 
 dlBtn.addEventListener('click', async () => {
   const { vals, mult, cgpa, pct } = calc();

@@ -654,6 +654,21 @@ function setupPanelDragDrop(): void {
   document.querySelectorAll<HTMLInputElement>('.panel input[type="file"]').forEach((input) => {
     const panel = input.closest('.panel') as HTMLElement | null;
     if (!panel) return;
+    panel.style.borderStyle = 'dashed';
+
+    const pill = document.createElement('div');
+    pill.style.cssText = 'font-size:12px;color:var(--muted);margin-top:6px;';
+    pill.textContent = 'Drop file here or click to browse (100% local)';
+    input.insertAdjacentElement('afterend', pill);
+
+    input.addEventListener('change', () => {
+      const f = input.files?.[0];
+      if (!f) return;
+      const count = input.files?.length || 1;
+      const size = f.size < 1024 * 1024 ? `${(f.size / 1024).toFixed(1)} KB` : `${(f.size / (1024 * 1024)).toFixed(2)} MB`;
+      pill.textContent = count > 1 ? `${count} files selected` : `${f.name} · ${size}`;
+    });
+
     panel.addEventListener('dragover', (e) => {
       e.preventDefault();
       panel.style.borderColor = 'var(--accent)';
