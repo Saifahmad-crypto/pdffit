@@ -25,7 +25,15 @@
               <div>
                 <label class="tool-field-label" for="ac2-file">Select Image</label>
                 <input class="tool-input" id="ac2-file" type="file" accept="image/*" />
+                <div>
+                <label class="tool-field-label" for="ac2-pos">Crop Position</label>
+                <select class="tool-input" id="ac2-pos">
+                  <option value="center">Center</option>
+                  <option value="start">Top / Left</option>
+                  <option value="end">Bottom / Right</option>
+                </select>
               </div>
+            </div>
               <div>
                 <label class="tool-field-label" for="ac2-ratio">Aspect Ratio</label>
                 <select class="tool-input" id="ac2-ratio">
@@ -34,12 +42,44 @@
                   <option value="4:3">4:3 (Standard)</option>
                   <option value="9:16">9:16 (Reels / Shorts)</option>
                 </select>
+                <div>
+                <label class="tool-field-label" for="ac2-pos">Crop Position</label>
+                <select class="tool-input" id="ac2-pos">
+                  <option value="center">Center</option>
+                  <option value="start">Top / Left</option>
+                  <option value="end">Bottom / Right</option>
+                </select>
+              </div>
+            </div>
+              <div>
+                <label class="tool-field-label" for="ac2-pos">Crop Position</label>
+                <select class="tool-input" id="ac2-pos">
+                  <option value="center">Center</option>
+                  <option value="start">Top / Left</option>
+                  <option value="end">Bottom / Right</option>
+                </select>
               </div>
             </div>
             <div class="tool-result hidden" id="ac2-result">
               <canvas id="ac2-canvas" style="max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block;margin-bottom:12px;"></canvas>
               <div class="tool-actions">
                 <button class="btn primary small" id="ac2-dl" type="button">Download Cropped JPG</button>
+                <div>
+                <label class="tool-field-label" for="ac2-pos">Crop Position</label>
+                <select class="tool-input" id="ac2-pos">
+                  <option value="center">Center</option>
+                  <option value="start">Top / Left</option>
+                  <option value="end">Bottom / Right</option>
+                </select>
+              </div>
+            </div>
+              <div>
+                <label class="tool-field-label" for="ac2-pos">Crop Position</label>
+                <select class="tool-input" id="ac2-pos">
+                  <option value="center">Center</option>
+                  <option value="start">Top / Left</option>
+                  <option value="end">Bottom / Right</option>
+                </select>
               </div>
             </div>
           </div>

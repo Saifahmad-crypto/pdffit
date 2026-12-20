@@ -42,16 +42,17 @@ function pos(e: PointerEvent) {
   };
 }
 
+const brushEl = document.getElementById('ib-brush') as HTMLInputElement;
 canvas.addEventListener('pointerdown', (e) => {
   drawing = true;
   const p = pos(e);
-  pixelateAt(p.x, p.y);
+  pixelateAt(p.x, p.y, Number(brushEl?.value || 24));
 });
 
 canvas.addEventListener('pointermove', (e) => {
   if (!drawing) return;
   const p = pos(e);
-  pixelateAt(p.x, p.y);
+  pixelateAt(p.x, p.y, Number(brushEl?.value || 24));
 });
 
 window.addEventListener('pointerup', () => { drawing = false; });

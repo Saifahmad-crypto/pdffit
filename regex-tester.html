@@ -21,6 +21,18 @@
           <p class="tools-lede">Test JavaScript regular expressions with live match counts and highlighted results — 100% offline.</p>
 
           <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:12px;">
+            <div>
+              <label class="tool-field-label" for="rx-preset">Common Presets</label>
+              <select class="tool-input" id="rx-preset">
+                <option value="">Custom Pattern</option>
+                <option value="\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b">Email Address</option>
+                <option value="\b(?:\+91[\s-]?)?[6-9]\d{9}\b">Indian Phone Number</option>
+                <option value="https?://[^\s]+">URL / Link</option>
+                <option value="\b[A-Z]{5}[0-9]{4}[A-Z]\b">PAN Card</option>
+                <option value="\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b">Aadhaar Number</option>
+                <option value="\b\d{2}[/-]\d{2}[/-]\d{4}\b">Date (DD/MM/YYYY)</option>
+              </select>
+            </div>
             <div style="display:grid;grid-template-columns:1fr 90px;gap:10px;">
               <input class="tool-input" id="rx-pat" type="text" value="\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b" placeholder="Pattern" style="font-family:var(--mono);" />
               <input class="tool-input" id="rx-flags" type="text" value="g" placeholder="Flags" style="font-family:var(--mono);" />

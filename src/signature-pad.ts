@@ -43,8 +43,18 @@ clearBtn.addEventListener('click', () => {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 });
 
+const whiteBgEl = document.getElementById('sp-white-bg') as HTMLInputElement;
 dlBtn.addEventListener('click', () => {
-  canvas.toBlob((blob) => {
+  const out = document.createElement('canvas');
+  out.width = canvas.width;
+  out.height = canvas.height;
+  const octx = out.getContext('2d')!;
+  if (whiteBgEl?.checked) {
+    octx.fillStyle = '#ffffff';
+    octx.fillRect(0, 0, out.width, out.height);
+  }
+  octx.drawImage(canvas, 0, 0);
+  out.toBlob((blob) => {
     if (!blob) return;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);

@@ -49,9 +49,29 @@ function renderPreview() {
   `;
 }
 
+const RB_KEY = 'pdffit-resume-draft';
+try {
+  const saved = JSON.parse(localStorage.getItem(RB_KEY) || 'null');
+  if (saved) {
+    if (saved.tpl) tplEl.value = saved.tpl;
+    if (saved.name) nameEl.value = saved.name;
+    if (saved.contact) contactEl.value = saved.contact;
+    if (saved.summary) summaryEl.value = saved.summary;
+    if (saved.exp) expEl.value = saved.exp;
+    if (saved.edu) eduEl.value = saved.edu;
+    if (saved.skills) skillsEl.value = saved.skills;
+  }
+} catch {}
+
 [tplEl, nameEl, contactEl, summaryEl, expEl, eduEl, skillsEl].forEach((el) => {
-  el.addEventListener('input', renderPreview);
-  el.addEventListener('change', renderPreview);
+  el.addEventListener('input', () => {
+    localStorage.setItem(RB_KEY, JSON.stringify(getData()));
+    renderPreview();
+  });
+  el.addEventListener('change', () => {
+    localStorage.setItem(RB_KEY, JSON.stringify(getData()));
+    renderPreview();
+  });
 });
 renderPreview();
 

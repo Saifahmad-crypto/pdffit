@@ -27,4 +27,8 @@ function run() {
 }
 
 [patEl, flagsEl, textEl].forEach((el) => el.addEventListener('input', run));
+document.getElementById('rx-preset')?.addEventListener('change', (e) => {
+  const v = (e.target as HTMLSelectElement).value;
+  if (v) { patEl.value = v; run(); }
+});
 run();

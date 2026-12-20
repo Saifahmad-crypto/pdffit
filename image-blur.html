@@ -25,6 +25,10 @@
               <label class="tool-field-label" for="ib-file">Select Image / Screenshot</label>
               <input class="tool-input" id="ib-file" type="file" accept="image/*" />
             </div>
+            <div>
+              <label class="tool-field-label" for="ib-brush">Brush Size</label>
+              <input id="ib-brush" type="range" min="10" max="60" value="24" style="width:100%;" />
+            </div>
             <div class="tool-result hidden" id="ib-result">
               <canvas id="ib-canvas" style="max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block;margin-bottom:12px;touch-action:none;cursor:crosshair;"></canvas>
               <div class="tool-actions">

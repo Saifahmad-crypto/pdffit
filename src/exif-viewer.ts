@@ -99,4 +99,28 @@ fileEl.addEventListener('change', async () => {
   if (!foundExif) lines.push('No EXIF metadata found in this photo.');
   outEl.textContent = lines.join('\n');
   outEl.classList.remove('hidden');
+  mapWrap.classList.remove('hidden');
+});
+
+document.getElementById('ex-strip')?.addEventListener('click', () => {
+  const f = fileEl.files?.[0];
+  if (!f) return;
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    c.getContext('2d')!.drawImage(img, 0, 0);
+    c.toBlob((b) => {
+      if (!b) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = `clean-${f.name}`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }, 'image/jpeg', 0.92);
+  };
+  img.src = url;
 });

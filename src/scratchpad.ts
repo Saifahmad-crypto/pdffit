@@ -5,8 +5,16 @@ const notesEl = document.getElementById('sp-notes') as HTMLTextAreaElement;
 const dlBtn = document.getElementById('sp-dl') as HTMLButtonElement;
 const clearBtn = document.getElementById('sp-clear') as HTMLButtonElement;
 
+const countEl = document.getElementById('sp-count') as HTMLElement;
+function updateCount() {
+  const t = notesEl.value;
+  const w = t.trim() ? t.trim().split(/\s+/).length : 0;
+  if (countEl) countEl.textContent = `Words: ${w} · Characters: ${t.length}`;
+}
+
 notesEl.value = localStorage.getItem(KEY) || '';
-notesEl.addEventListener('input', () => localStorage.setItem(KEY, notesEl.value));
+updateCount();
+notesEl.addEventListener('input', () => { localStorage.setItem(KEY, notesEl.value); updateCount(); });
 
 clearBtn.addEventListener('click', () => {
   notesEl.value = '';

@@ -43,4 +43,9 @@ dlBtn.addEventListener('click', async () => {
   a.click();
   URL.revokeObjectURL(a.href);
   statusEl.textContent = 'Downloaded favicons-pack.zip (16, 32, 180, 512 px).';
+  const htmlEl = document.getElementById('fg-html');
+  if (htmlEl) {
+    htmlEl.textContent = `<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">\n<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">\n<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">`;
+    htmlEl.classList.remove('hidden');
+  }
 });

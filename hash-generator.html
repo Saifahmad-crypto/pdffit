@@ -26,6 +26,11 @@
               <input class="tool-input" id="hg-file" type="file" />
             </div>
             <pre id="hg-out" class="hidden" style="margin:0;padding:12px;border-radius:8px;background:var(--surface-soft);font-family:var(--mono);font-size:12px;white-space:pre-wrap;word-break:break-all;"></pre>
+            <div>
+              <label class="tool-field-label" for="hg-cmp">Compare Expected SHA-256 (optional)</label>
+              <input class="tool-input" id="hg-cmp" type="text" placeholder="Paste expected SHA-256 hash..." style="font-family:var(--mono);font-size:12px;" />
+              <div class="tool-status" id="hg-cmp-res" style="margin-top:6px;"></div>
+            </div>
           </div>
         </section>
       </main>

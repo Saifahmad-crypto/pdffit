@@ -2,6 +2,7 @@ import './site';
 
 const fileEl = document.getElementById('ac2-file') as HTMLInputElement;
 const ratioEl = document.getElementById('ac2-ratio') as HTMLSelectElement;
+const posEl = document.getElementById('ac2-pos') as HTMLSelectElement;
 const resultEl = document.getElementById('ac2-result') as HTMLElement;
 const canvas = document.getElementById('ac2-canvas') as HTMLCanvasElement;
 const dlBtn = document.getElementById('ac2-dl') as HTMLButtonElement;
@@ -17,12 +18,13 @@ function render() {
   const imgRatio = iw / ih;
 
   let sx = 0, sy = 0, sw = iw, sh = ih;
+  const pos = posEl?.value || 'center';
   if (imgRatio > targetRatio) {
     sw = Math.round(ih * targetRatio);
-    sx = Math.round((iw - sw) / 2);
+    sx = pos === 'start' ? 0 : pos === 'end' ? iw - sw : Math.round((iw - sw) / 2);
   } else {
     sh = Math.round(iw / targetRatio);
-    sy = Math.round((ih - sh) / 2);
+    sy = pos === 'start' ? 0 : pos === 'end' ? ih - sh : Math.round((ih - sh) / 2);
   }
 
   canvas.width = sw;
@@ -44,7 +46,7 @@ fileEl.addEventListener('change', () => {
   loaded.src = url;
 });
 
-ratioEl.addEventListener('change', render);
+[ratioEl, posEl].forEach((el) => el?.addEventListener('change', render));
 
 dlBtn.addEventListener('click', () => {
   canvas.toBlob((blob) => {
