@@ -755,6 +755,23 @@ window.addEventListener('storage', (e) => {
     document.documentElement.dataset.theme = e.newValue;
   }
 });
+
+// Ensure Open Graph meta tags for SEO & social previews on all tool pages
+if (!document.querySelector('meta[property="og:title"]')) {
+  const desc = document.querySelector('meta[name="description"]')?.getAttribute('content') || '';
+  const tags: [string, string][] = [
+    ['og:title', document.title],
+    ['og:description', desc],
+    ['og:type', 'website'],
+    ['twitter:card', 'summary'],
+  ];
+  tags.forEach(([prop, val]) => {
+    const m = document.createElement('meta');
+    m.setAttribute(prop.startsWith('og:') ? 'property' : 'name', prop);
+    m.setAttribute('content', val);
+    document.head.appendChild(m);
+  });
+}
 document.getElementById('nav-search-btn')?.addEventListener('click', () => {
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
 });
