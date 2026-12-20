@@ -477,4 +477,10 @@
   <url><loc>https://pdffit.vercel.app/aspect-cropper</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pdffit.vercel.app/image-blur</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pdffit.vercel.app/exif-viewer</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/json-formatter</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/base64-tool</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/hash-generator</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/text-counter</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/regex-tester</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/scratchpad</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

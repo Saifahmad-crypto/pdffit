@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Format, minify, and validate JSON or CSV data 100% locally in your browser." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/json-formatter" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>JSON / CSV Formatter &amp; Validator — Pretty-Print &amp; Minify | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Developer Utilities · 100% browser-side</span></p>
+          <h1 class="page-title">JSON Formatter &amp; Validator</h1>
+          <p class="tools-lede">Pretty-print, minify, and catch syntax errors in JSON — 100% offline in your browser.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:12px;">
+            <textarea class="tool-input" id="jf-in" rows="8" style="font-family:var(--mono);font-size:12.5px;" placeholder='{"hello":"world"}'>{"name":"PDFFit","offline":true,"tools":90}</textarea>
+            <div class="tool-actions">
+              <button class="btn primary small" id="jf-pretty" type="button">Pretty Print (2 spaces)</button>
+              <button class="btn ghost small" id="jf-min" type="button">Minify</button>
+              <button class="btn ghost small" id="jf-copy" type="button">Copy</button>
+            </div>
+            <div class="tool-status" id="jf-status"></div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/json-formatter.ts"></script>
+  </body>
+</html>

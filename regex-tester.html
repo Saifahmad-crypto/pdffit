@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Test regular expressions with live match highlights 100% locally in your browser." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/regex-tester" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Regex Tester (Offline) — Live Pattern Matching | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Developer Utilities · 100% browser-side</span></p>
+          <h1 class="page-title">Regex Tester</h1>
+          <p class="tools-lede">Test JavaScript regular expressions with live match counts and highlighted results — 100% offline.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:12px;">
+            <div style="display:grid;grid-template-columns:1fr 90px;gap:10px;">
+              <input class="tool-input" id="rx-pat" type="text" value="\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b" placeholder="Pattern" style="font-family:var(--mono);" />
+              <input class="tool-input" id="rx-flags" type="text" value="g" placeholder="Flags" style="font-family:var(--mono);" />
+            </div>
+            <textarea class="tool-input" id="rx-text" rows="5" placeholder="Test string...">Contact us at support@pdffit.app or hello@example.com for help.</textarea>
+            <div class="tool-status" id="rx-status"></div>
+            <div id="rx-out" style="padding:12px;border-radius:8px;background:var(--surface-soft);font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;"></div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/regex-tester.ts"></script>
+  </body>
+</html>
