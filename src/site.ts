@@ -711,6 +711,27 @@ function setupShortcutsHelp(): void {
 setupCommandPalette();
 setupPanelDragDrop();
 setupShortcutsHelp();
+
+// Global Copy-to-Clipboard toast
+if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+  const origWrite = navigator.clipboard.writeText.bind(navigator.clipboard);
+  navigator.clipboard.writeText = async (text: string) => {
+    await origWrite(text);
+    showToast('Copied!');
+  };
+}
+
+// Floating Scroll-to-Top button
+const scrollBtn = document.createElement('button');
+scrollBtn.type = 'button';
+scrollBtn.className = 'scroll-top-btn';
+scrollBtn.setAttribute('aria-label', 'Scroll to top');
+scrollBtn.textContent = '↑';
+scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+document.body.appendChild(scrollBtn);
+window.addEventListener('scroll', () => {
+  scrollBtn.classList.toggle('visible', window.scrollY > 400);
+}, { passive: true });
 document.getElementById('nav-search-btn')?.addEventListener('click', () => {
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
 });

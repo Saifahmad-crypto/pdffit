@@ -71,6 +71,7 @@
             </div>
           </div>
 
+          <div id="tools-count-badge" style="font-size:12.5px;font-weight:600;color:var(--muted);margin:8px 0 4px;"></div>
           <div id="recent-tools" class="hidden" style="margin:12px 0 16px;">
             <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em;">Recently Used</div>
             <div id="recent-tools-list" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
@@ -750,6 +751,32 @@
               ).slice(0, 4);
               localStorage.setItem(KEY, JSON.stringify(next));
             });
+          });
+
+          var countBadge = document.getElementById('tools-count-badge');
+          if (countBadge) countBadge.textContent = 'Showing ' + cards.length + ' local tools';
+
+          var PIN_KEY = 'pdffit-pinned-tools';
+          var pinned = JSON.parse(localStorage.getItem(PIN_KEY) || '[]');
+          cards.forEach(function (c) {
+            var head = c.querySelector('.dir-card-head');
+            var href = c.getAttribute('href');
+            if (!head || !href) return;
+            var star = document.createElement('button');
+            star.type = 'button';
+            star.textContent = pinned.indexOf(href) >= 0 ? '★' : '☆';
+            star.title = 'Pin tool';
+            star.style.cssText = 'margin-left:auto;background:none;border:none;cursor:pointer;font-size:15px;color:var(--accent);padding:0 4px;';
+            star.addEventListener('click', function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              var idx = pinned.indexOf(href);
+              if (idx >= 0) pinned.splice(idx, 1);
+              else pinned.unshift(href);
+              localStorage.setItem(PIN_KEY, JSON.stringify(pinned.slice(0, 6)));
+              star.textContent = pinned.indexOf(href) >= 0 ? '★' : '☆';
+            });
+            head.appendChild(star);
           });
         } catch (e) {}
       })();
