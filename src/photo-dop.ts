@@ -31,11 +31,13 @@ function render() {
   ctx.lineTo(w, h - stripH);
   ctx.stroke();
 
+const fontEl = document.getElementById('dop-font') as HTMLInputElement;
+  const fs = Number(fontEl?.value || 20);
   ctx.fillStyle = '#111827';
   ctx.textAlign = 'center';
-  ctx.font = '700 20px system-ui, sans-serif';
+  ctx.font = `700 ${fs}px system-ui, sans-serif`;
   ctx.fillText((nameEl.value.trim() || 'CANDIDATE NAME').toUpperCase(), w / 2, h - stripH + 28);
-  ctx.font = '600 18px system-ui, sans-serif';
+  ctx.font = `600 ${Math.max(12, fs - 2)}px system-ui, sans-serif`;
   ctx.fillText(`DOP: ${dateEl.value.trim()}`, w / 2, h - stripH + 55);
 
   resultEl.classList.remove('hidden');
@@ -54,7 +56,7 @@ fileEl.addEventListener('change', () => {
   loaded.src = url;
 });
 
-[nameEl, dateEl].forEach((el) => el.addEventListener('input', render));
+[nameEl, dateEl, document.getElementById('dop-font')].forEach((el) => el?.addEventListener('input', render));
 
 dlBtn.addEventListener('click', () => {
   canvas.toBlob((blob) => {

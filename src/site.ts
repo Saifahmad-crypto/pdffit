@@ -771,6 +771,19 @@ if (!document.querySelector('meta[property="og:title"]')) {
     m.setAttribute('content', val);
     document.head.appendChild(m);
   });
+  if (!document.querySelector('script[type="application/ld+json"]')) {
+    const ld = document.createElement('script');
+    ld.type = 'application/ld+json';
+    ld.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: document.title,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    });
+    document.head.appendChild(ld);
+  }
 }
 document.getElementById('nav-search-btn')?.addEventListener('click', () => {
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
