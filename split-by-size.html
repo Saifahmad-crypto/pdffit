@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Automatically split a large PDF into smaller parts under a max file size limit (e.g. 2 MB) and download as ZIP 100% offline." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/split-by-size" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Split PDF by Max File Size — Auto-Chunk Offline | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>PDF Tools · Organize · 100% browser-side</span></p>
+          <h1 class="page-title">Split PDF by Max File Size</h1>
+          <p class="tools-lede">Automatically chunk a large PDF into smaller parts under your target MB limit and download as a ZIP.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:12px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+              <div>
+                <label class="tool-field-label" for="sbs-file">Select a PDF file</label>
+                <input class="tool-input" id="sbs-file" type="file" accept=".pdf,application/pdf" />
+              </div>
+              <div>
+                <label class="tool-field-label" for="sbs-mb">Max Size per Part (MB)</label>
+                <input class="tool-input" id="sbs-mb" type="number" step="0.5" min="0.5" value="2" />
+              </div>
+            </div>
+            <div class="tool-status" id="sbs-status"></div>
+            <div class="tool-actions">
+              <button class="btn primary small" id="sbs-dl" type="button" disabled>Split &amp; Download ZIP</button>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/split-by-size.ts"></script>
+  </body>
+</html>

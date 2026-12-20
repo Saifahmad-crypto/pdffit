@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Convert a text-based PDF into a clean EPUB e-book file 100% locally in your browser." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/pdf-to-epub" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>PDF to EPUB Converter — E-Book Format Offline | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>PDF Tools · Convert · 100% browser-side</span></p>
+          <h1 class="page-title">PDF to EPUB</h1>
+          <p class="tools-lede">Extract text from any PDF and package it as a clean EPUB e-book for Kindle &amp; e-readers — 100% offline.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:12px;">
+            <div>
+              <label class="tool-field-label" for="ep-file">Select a PDF file</label>
+              <input class="tool-input" id="ep-file" type="file" accept=".pdf,application/pdf" />
+            </div>
+            <div>
+              <label class="tool-field-label" for="ep-title">Book Title</label>
+              <input class="tool-input" id="ep-title" type="text" placeholder="My E-Book" />
+            </div>
+            <div class="tool-status" id="ep-status"></div>
+            <div class="tool-actions">
+              <button class="btn primary small" id="ep-dl" type="button" disabled>Convert &amp; Download EPUB</button>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/pdf-to-epub.ts"></script>
+  </body>
+</html>
