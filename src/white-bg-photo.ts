@@ -9,8 +9,10 @@ const resultEl = document.getElementById('wb-result') as HTMLElement;
 const canvas = document.getElementById('wb-canvas') as HTMLCanvasElement;
 const dlJpg = document.getElementById('wb-dl-jpg') as HTMLButtonElement;
 const dlPng = document.getElementById('wb-dl-png') as HTMLButtonElement;
+const toggleOrigBtn = document.getElementById('wb-toggle-orig') as HTMLButtonElement;
 
 let img: HTMLImageElement | null = null;
+let showOriginal = false;
 
 function render() {
   if (!img) return;
@@ -33,17 +35,19 @@ function render() {
   ctx.drawImage(img, -w / 2, -h / 2, w, h);
   ctx.restore();
 
-  const imgData = ctx.getImageData(0, 0, w, h);
-  const d = imgData.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-    if (lum >= thresh) {
-      d[i] = 255;
-      d[i + 1] = 255;
-      d[i + 2] = 255;
+  if (!showOriginal) {
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      if (lum >= thresh) {
+        d[i] = 255;
+        d[i + 1] = 255;
+        d[i + 2] = 255;
+      }
     }
+    ctx.putImageData(imgData, 0, 0);
   }
-  ctx.putImageData(imgData, 0, 0);
   resultEl.classList.remove('hidden');
 }
 
@@ -61,6 +65,12 @@ fileEl.addEventListener('change', () => {
 });
 
 [threshEl, rotEl].forEach((el) => el.addEventListener('input', render));
+
+toggleOrigBtn?.addEventListener('click', () => {
+  showOriginal = !showOriginal;
+  toggleOrigBtn.textContent = showOriginal ? 'Showing: Original (Click for Cleaned)' : 'Hold / Click: Show Original';
+  render();
+});
 
 function download(mime: 'image/jpeg' | 'image/png', ext: string) {
   canvas.toBlob((blob) => {
