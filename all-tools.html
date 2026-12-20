@@ -759,6 +759,13 @@
 
           var countBadge = document.getElementById('tools-count-badge');
           if (countBadge) countBadge.textContent = 'Showing ' + cards.length + ' local tools';
+          var pdfCount = cards.filter(function (c) { return c.dataset.group === 'pdf'; }).length;
+          var imgCount = cards.filter(function (c) { return c.dataset.group === 'image'; }).length;
+          groupChips.forEach(function (ch) {
+            if (ch.dataset.group === 'all') ch.textContent = 'All (' + cards.length + ')';
+            if (ch.dataset.group === 'pdf') ch.textContent = 'PDF Tools (' + pdfCount + ')';
+            if (ch.dataset.group === 'image') ch.textContent = 'Image Tools (' + imgCount + ')';
+          });
 
           var PIN_KEY = 'pdffit-pinned-tools';
           var pinned = JSON.parse(localStorage.getItem(PIN_KEY) || '[]');
