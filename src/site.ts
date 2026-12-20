@@ -732,6 +732,29 @@ document.body.appendChild(scrollBtn);
 window.addEventListener('scroll', () => {
   scrollBtn.classList.toggle('visible', window.scrollY > 400);
 }, { passive: true });
+
+// Tool Breadcrumbs on standalone tool pages
+const toolsSection = document.querySelector('main .tools-page');
+const h1 = toolsSection?.querySelector('h1.page-title');
+if (toolsSection && h1 && !toolsSection.querySelector('.tool-breadcrumb')) {
+  const bc = document.createElement('nav');
+  bc.className = 'tool-breadcrumb';
+  bc.setAttribute('aria-label', 'Breadcrumb');
+  bc.style.cssText = 'font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;gap:6px;align-items:center;';
+  bc.innerHTML = `<a href="./" style="color:inherit;text-decoration:none;">Home</a><span>›</span><a href="./all-tools" style="color:inherit;text-decoration:none;">Tools</a><span>›</span><span>${h1.textContent}</span>`;
+  toolsSection.prepend(bc);
+}
+
+// Auto-focus first text/search input on tool pages
+const firstInput = document.querySelector<HTMLElement>('main .tools-page input[type="text"], main .tools-page input[type="search"], main .tools-page textarea');
+if (firstInput) firstInput.focus({ preventScroll: true });
+
+// Cross-tab theme sync
+window.addEventListener('storage', (e) => {
+  if (e.key === 'pdffit-theme' && e.newValue) {
+    document.documentElement.dataset.theme = e.newValue;
+  }
+});
 document.getElementById('nav-search-btn')?.addEventListener('click', () => {
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
 });

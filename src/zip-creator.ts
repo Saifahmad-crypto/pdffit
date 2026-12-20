@@ -16,7 +16,22 @@ function renderList() {
     return;
   }
   const totalKB = (selectedFiles.reduce((s, f) => s + f.size, 0) / 1024).toFixed(1);
-  listEl.textContent = `${selectedFiles.length} file(s) selected (${totalKB} KB total): ${selectedFiles.map((f) => f.name).join(', ')}`;
+  listEl.innerHTML = `${selectedFiles.length} file(s) (${totalKB} KB): `;
+  selectedFiles.forEach((f, idx) => {
+    const chip = document.createElement('span');
+    chip.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:2px 8px;margin:2px 4px 2px 0;border-radius:999px;background:var(--surface-soft);font-size:12px;';
+    chip.textContent = f.name;
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.textContent = '×';
+    rm.style.cssText = 'background:none;border:none;cursor:pointer;color:inherit;font-weight:700;padding:0 2px;';
+    rm.addEventListener('click', () => {
+      selectedFiles.splice(idx, 1);
+      renderList();
+    });
+    chip.appendChild(rm);
+    listEl.appendChild(chip);
+  });
   buildBtn.disabled = false;
 }
 
