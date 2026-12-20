@@ -193,6 +193,8 @@ export default defineConfig({
         textCounter: page('text-counter.html'),
         regexTester: page('regex-tester.html'),
         scratchpad: page('scratchpad.html'),
+        unitConverter: page('unit-converter.html'),
+        textDiff: page('text-diff.html'),
         hi: page('hi.html'),
         hiCompressPdf: page('hi-compress-pdf.html'),
         hiMergePdf: page('hi-merge-pdf.html'),

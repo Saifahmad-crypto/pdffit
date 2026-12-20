@@ -483,4 +483,6 @@
   <url><loc>https://pdffit.vercel.app/text-counter</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pdffit.vercel.app/regex-tester</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pdffit.vercel.app/scratchpad</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/unit-converter</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/text-diff</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>
