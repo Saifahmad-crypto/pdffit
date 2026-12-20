@@ -12,9 +12,21 @@ function updateCount() {
   if (countEl) countEl.textContent = `Words: ${w} · Characters: ${t.length}`;
 }
 
-notesEl.value = localStorage.getItem(KEY) || '';
+let activeTab = '1';
+const getTabKey = () => `${KEY}-${activeTab}`;
+const tabBtns = document.querySelectorAll<HTMLButtonElement>('#sp-tabs button');
+tabBtns.forEach((b) => {
+  b.addEventListener('click', () => {
+    activeTab = b.dataset.tab || '1';
+    tabBtns.forEach((x) => { x.className = x === b ? 'btn primary small' : 'btn ghost small'; });
+    notesEl.value = localStorage.getItem(getTabKey()) || '';
+    updateCount();
+  });
+});
+
+notesEl.value = localStorage.getItem(getTabKey()) || '';
 updateCount();
-notesEl.addEventListener('input', () => { localStorage.setItem(KEY, notesEl.value); updateCount(); });
+notesEl.addEventListener('input', () => { localStorage.setItem(getTabKey(), notesEl.value); updateCount(); });
 
 clearBtn.addEventListener('click', () => {
   notesEl.value = '';

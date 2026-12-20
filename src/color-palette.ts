@@ -36,7 +36,7 @@ fileEl.addEventListener('change', () => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--panel);cursor:pointer;';
-      btn.innerHTML = `<span style="width:100%;height:48px;border-radius:6px;background:${hex};border:1px solid rgba(0,0,0,0.08);"></span><strong style="font-family:var(--mono);font-size:12.5px;">${hex.toUpperCase()}</strong>`;
+      btn.innerHTML = `<span style="width:100%;height:48px;border-radius:6px;background:${hex};border:1px solid rgba(0,0,0,0.08);"></span><strong style="font-family:var(--mono);font-size:12.5px;">${hex.toUpperCase()}</strong><span style="font-size:11px;color:var(--muted);">rgb(${parseInt(hex.slice(1,3),16)}, ${parseInt(hex.slice(3,5),16)}, ${parseInt(hex.slice(5,7),16)})</span>`;
       btn.addEventListener('click', () => {
         navigator.clipboard?.writeText(hex.toUpperCase());
         const s = btn.querySelector('strong')!;
