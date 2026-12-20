@@ -1,6 +1,4 @@
 import './site';
-import * as XLSX from 'xlsx';
-import { PDFDocument, StandardFonts, rgb } from '@cantoo/pdf-lib';
 
 const fileEl = document.getElementById('xc-file') as HTMLInputElement;
 const statusEl = document.getElementById('xc-status') as HTMLElement;
@@ -24,6 +22,7 @@ fileEl.addEventListener('change', async () => {
   const isCsv = file.name.toLowerCase().endsWith('.csv');
 
   try {
+    const XLSX = await import('xlsx');
     const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
     const firstSheet = wb.SheetNames[0];
     const ws = wb.Sheets[firstSheet];
@@ -53,6 +52,7 @@ fileEl.addEventListener('change', async () => {
       pdfBtn.className = 'btn ghost small';
       pdfBtn.textContent = 'Download PDF';
       pdfBtn.addEventListener('click', async () => {
+        const { PDFDocument, StandardFonts, rgb } = await import('@cantoo/pdf-lib');
         const csv = XLSX.utils.sheet_to_csv(ws);
         const doc = await PDFDocument.create();
         const font = await doc.embedFont(StandardFonts.Courier);
