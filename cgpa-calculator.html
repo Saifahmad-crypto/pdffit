@@ -27,7 +27,15 @@
                 <input class="tool-input" id="cg-name" type="text" placeholder="e.g. Aarav Sharma" />
               </div>
               <div>
-                <label class="tool-field-label" for="cg-mult">Multiplier (CBSE/AICTE = 9.5, VTU/AKTU = 10)</label>
+                <label class="tool-field-label" for="cg-preset">University Preset</label>
+                <select class="tool-input" id="cg-preset">
+                  <option value="9.5">CBSE / AICTE (9.5×)</option>
+                  <option value="10">VTU / AKTU /Anna Univ (10×)</option>
+                  <option value="4">US 4.0 GPA Scale (25×)</option>
+                </select>
+              </div>
+              <div>
+                <label class="tool-field-label" for="cg-mult">Multiplier</label>
                 <input class="tool-input" id="cg-mult" type="number" step="0.1" value="9.5" />
               </div>
             </div>

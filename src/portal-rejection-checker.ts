@@ -50,7 +50,9 @@ async function analyze() {
   if (!currentFile || !currentImg) return;
   const exam = examEl.value;
   const docType = typeEl.value === 'sig' ? 'sig' : 'photo';
-  const spec = SPECS[exam][docType];
+  const baseSpec = SPECS[exam][docType];
+  const customKB = Number((document.getElementById('prc-custom-kb') as HTMLInputElement)?.value || 0);
+  const spec = customKB > 0 ? { ...baseSpec, maxKB: customKB } : baseSpec;
   const kb = currentFile.size / 1024;
   const issues: string[] = [];
 
@@ -99,7 +101,9 @@ fixBtn.addEventListener('click', async () => {
   if (!currentImg) return;
   const exam = examEl.value;
   const docType = typeEl.value === 'sig' ? 'sig' : 'photo';
-  const spec = SPECS[exam][docType];
+  const baseSpec = SPECS[exam][docType];
+  const customKB = Number((document.getElementById('prc-custom-kb') as HTMLInputElement)?.value || 0);
+  const spec = customKB > 0 ? { ...baseSpec, maxKB: customKB } : baseSpec;
 
   const canvas = document.createElement('canvas');
   canvas.width = spec.w;

@@ -21,6 +21,10 @@ function calc() {
 }
 
 [multEl, semsEl].forEach((el) => el.addEventListener('input', calc));
+document.getElementById('cg-preset')?.addEventListener('change', (e) => {
+  multEl.value = (e.target as HTMLSelectElement).value;
+  calc();
+});
 calc();
 document.getElementById('cg-print')?.addEventListener('click', () => window.print());
 

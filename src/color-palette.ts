@@ -45,6 +45,14 @@ fileEl.addEventListener('change', () => {
       });
       swatchesEl.appendChild(btn);
     }
+    const cssBtn = document.getElementById('cp-css');
+    if (cssBtn) {
+      cssBtn.classList.remove('hidden');
+      cssBtn.onclick = () => {
+        const css = `:root {\n${top6.map((h, i) => `  --color-${i + 1}: ${h.toUpperCase()};`).join('\n')}\n}`;
+        navigator.clipboard?.writeText(css);
+      };
+    }
   };
   img.src = url;
 });

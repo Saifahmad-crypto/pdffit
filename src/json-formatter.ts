@@ -26,3 +26,15 @@ copyBtn.addEventListener('click', () => {
   navigator.clipboard?.writeText(inEl.value);
   statusEl.textContent = 'Copied to clipboard.';
 });
+document.getElementById('jf-csv')?.addEventListener('click', () => {
+  try {
+    const arr = JSON.parse(inEl.value);
+    if (!Array.isArray(arr) || !arr.length) throw new Error('Provide a JSON array of objects');
+    const keys = Object.keys(arr[0]);
+    const csv = [keys.join(','), ...arr.map((row) => keys.map((k) => JSON.stringify(row[k] ?? '')).join(','))].join('\n');
+    inEl.value = csv;
+    statusEl.textContent = 'Converted JSON array to CSV.';
+  } catch (err: unknown) {
+    statusEl.textContent = `CSV Error: ${err instanceof Error ? err.message : String(err)}`;
+  }
+});
