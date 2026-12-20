@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Add a Self Attested stamp with your name and date onto any document photo or scan 100% locally in your browser." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/self-attested" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Self-Attested Document Stamp — Add Stamp &amp; Date Offline | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Student Tools · 100% browser-side</span></p>
+          <h1 class="page-title">Self-Attested Document Stamp</h1>
+          <p class="tools-lede">Stamp "Self Attested" with your name and date onto any document image — 100% offline.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:12px;">
+            <div>
+              <label class="tool-field-label" for="sa-file">Select Document Image (JPG/PNG)</label>
+              <input class="tool-input" id="sa-file" type="file" accept="image/*" />
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+              <div>
+                <label class="tool-field-label" for="sa-name">Your Name / Sign Text</label>
+                <input class="tool-input" id="sa-name" type="text" value="Aarav Sharma" />
+              </div>
+              <div>
+                <label class="tool-field-label" for="sa-date">Date</label>
+                <input class="tool-input" id="sa-date" type="text" />
+              </div>
+            </div>
+            <div class="tool-result hidden" id="sa-result">
+              <canvas id="sa-canvas" style="max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block;margin-bottom:12px;"></canvas>
+              <div class="tool-actions">
+                <button class="btn primary small" id="sa-dl" type="button">Download Stamped JPG</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/self-attested.ts"></script>
+  </body>
+</html>

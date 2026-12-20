@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Add Name and Date of Photo (DOP) white strip on passport photos for SSC, Railway, and government exam forms 100% offline." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/photo-dop" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Exam Photo Name &amp; Date (DOP) Overlay — SSC / Railway | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Exam Utilities · 100% browser-side</span></p>
+          <h1 class="page-title">Exam Photo Name &amp; Date (DOP)</h1>
+          <p class="tools-lede">Add a clean white Name + Date of Photo (DOP) strip at the bottom of your passport photo for SSC/Railway forms.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:12px;">
+            <div>
+              <label class="tool-field-label" for="dop-file">Select Passport Photo (JPG/PNG)</label>
+              <input class="tool-input" id="dop-file" type="file" accept="image/*" />
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+              <div>
+                <label class="tool-field-label" for="dop-name">Candidate Name</label>
+                <input class="tool-input" id="dop-name" type="text" value="AARAV SHARMA" />
+              </div>
+              <div>
+                <label class="tool-field-label" for="dop-date">Date of Photo (DOP)</label>
+                <input class="tool-input" id="dop-date" type="text" />
+              </div>
+            </div>
+            <div class="tool-result hidden" id="dop-result">
+              <canvas id="dop-canvas" style="max-width:260px;height:auto;border-radius:8px;border:1px solid var(--line);display:block;margin-bottom:12px;"></canvas>
+              <div class="tool-actions">
+                <button class="btn primary small" id="dop-dl" type="button">Download Photo with DOP (JPG)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/photo-dop.ts"></script>
+  </body>
+</html>

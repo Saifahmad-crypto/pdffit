@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Crop an A4 Admit Card / Hall Ticket PDF to the top half or custom area and download a print-ready PDF 100% locally." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/admit-card-cropper" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Admit Card / Hall Ticket Cropper — Print-Ready PDF | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Student Tools · 100% browser-side</span></p>
+          <h1 class="page-title">Admit Card Cropper</h1>
+          <p class="tools-lede">Trim away instructions from an A4 Admit Card / Hall Ticket PDF in 1 click and download a clean print-ready PDF.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:14px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+              <div>
+                <label class="tool-field-label" for="ac-file">Select Admit Card PDF</label>
+                <input class="tool-input" id="ac-file" type="file" accept=".pdf,application/pdf" />
+              </div>
+              <div>
+                <label class="tool-field-label" for="ac-keep">Keep Area (Page 1)</label>
+                <select class="tool-input" id="ac-keep">
+                  <option value="0.5">Top 50% (Standard Hall Ticket)</option>
+                  <option value="0.6">Top 60%</option>
+                  <option value="0.4">Top 40% (Compact Card)</option>
+                  <option value="0.75">Top 75%</option>
+                </select>
+              </div>
+            </div>
+            <div class="tool-status" id="ac-status"></div>
+            <div class="tool-actions">
+              <button class="btn primary small" id="ac-dl" type="button" disabled>Crop &amp; Download PDF</button>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/admit-card-cropper.ts"></script>
+  </body>
+</html>
