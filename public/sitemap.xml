@@ -461,4 +461,6 @@
   <url><loc>https://pdffit.vercel.app/word-converter</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pdffit.vercel.app/excel-converter</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pdffit.vercel.app/bulk-workspace</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/signature-pad</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/image-diff</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

@@ -1,10 +1,4 @@
 import './site';
-import mammoth from 'mammoth';
-import { PDFDocument, StandardFonts, rgb } from '@cantoo/pdf-lib';
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
 const fileEl = document.getElementById('wc-file') as HTMLInputElement;
 const statusEl = document.getElementById('wc-status') as HTMLElement;
@@ -20,6 +14,7 @@ function dlBlob(blob: Blob, name: string) {
 }
 
 async function textToPdf(text: string): Promise<Uint8Array> {
+  const { PDFDocument, StandardFonts, rgb } = await import('@cantoo/pdf-lib');
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const size = 11;
@@ -72,6 +67,9 @@ fileEl.addEventListener('change', async () => {
 
   try {
     if (isPdf) {
+      const pdfjsLib = await import('pdfjs-dist');
+      const { default: pdfjsWorker } = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
       const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
       let fullText = '';
       for (let p = 1; p <= pdf.numPages; p++) {
@@ -92,6 +90,7 @@ fileEl.addEventListener('change', async () => {
       statusEl.textContent = `Extracted ${pdf.numPages} PDF page(s). Ready to download as Word (.doc).`;
       resultEl.classList.remove('hidden');
     } else {
+      const mammoth = (await import('mammoth')).default;
       const res = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
       const text = res.value || '';
 

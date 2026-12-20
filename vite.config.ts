@@ -171,6 +171,8 @@ export default defineConfig({
         wordConverter: page('word-converter.html'),
         excelConverter: page('excel-converter.html'),
         bulkWorkspace: page('bulk-workspace.html'),
+        signaturePad: page('signature-pad.html'),
+        imageDiff: page('image-diff.html'),
         hi: page('hi.html'),
         hiCompressPdf: page('hi-compress-pdf.html'),
         hiMergePdf: page('hi-merge-pdf.html'),

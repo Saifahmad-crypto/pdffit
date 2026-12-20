@@ -672,10 +672,41 @@ function setupPanelDragDrop(): void {
   });
 }
 
+function showToast(msg: string): void {
+  const existing = document.querySelector('.pdffit-toast');
+  if (existing) existing.remove();
+  const el = document.createElement('div');
+  el.className = 'pdffit-toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2400);
+}
+
+function setupShortcutsHelp(): void {
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === '?') {
+      e.preventDefault();
+      showToast('Shortcuts: Ctrl+K (Search Tools) · Ctrl+O (Open File) · Esc (Close)');
+    }
+  });
+}
+
 setupCommandPalette();
 setupPanelDragDrop();
+setupShortcutsHelp();
 document.getElementById('nav-search-btn')?.addEventListener('click', () => {
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
+});
+document.getElementById('clear-local-cache')?.addEventListener('click', async () => {
+  localStorage.removeItem('pdffit-recent-tools');
+  localStorage.removeItem('pdffit-history');
+  if ('caches' in window) {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((k) => caches.delete(k)));
+  }
+  showToast('Local history & offline cache cleared.');
 });
 setupEmbedResize();
 registerServiceWorker();

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Draw your signature with mouse or touch and download a crisp transparent PNG 100% locally in your browser." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/signature-pad" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Signature Pad — Draw &amp; Download Transparent PNG | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Image Tools · Create · 100% browser-side</span></p>
+          <h1 class="page-title">Signature Pad</h1>
+          <p class="tools-lede">Draw your signature with mouse or finger and export as a transparent PNG — 100% offline.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:12px;">
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+              <label class="tool-field-label" style="margin:0;">Ink Color: <input id="sp-color" type="color" value="#111827" /></label>
+              <label class="tool-field-label" style="margin:0;">Thickness: <input id="sp-size" type="range" min="1" max="8" value="3" /></label>
+            </div>
+            <canvas id="sp-canvas" width="640" height="220" style="width:100%;max-width:640px;height:220px;border:1px dashed var(--line);border-radius:10px;background:#ffffff;touch-action:none;cursor:crosshair;"></canvas>
+            <div class="tool-actions">
+              <button class="btn primary small" id="sp-dl" type="button">Download Transparent PNG</button>
+              <button class="btn ghost small" id="sp-clear" type="button">Clear</button>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/signature-pad.ts"></script>
+  </body>
+</html>
