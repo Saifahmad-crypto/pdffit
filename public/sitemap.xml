@@ -485,4 +485,8 @@
   <url><loc>https://pdffit.vercel.app/scratchpad</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pdffit.vercel.app/unit-converter</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pdffit.vercel.app/text-diff</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/qr-scanner</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/age-calculator</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/password-generator</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pdffit.vercel.app/pdf-page-sizes</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

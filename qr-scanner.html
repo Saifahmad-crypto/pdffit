@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Scan and decode QR codes from any image 100% locally in your browser." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/qr-scanner" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>QR Code Scanner — Decode QR from Image Offline | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Utilities · 100% browser-side</span></p>
+          <h1 class="page-title">QR Code Scanner</h1>
+          <p class="tools-lede">Upload any image containing a QR code to decode its text, URL, or UPI link — 100% offline.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:12px;">
+            <div>
+              <label class="tool-field-label" for="qs-file">Select QR Image</label>
+              <input class="tool-input" id="qs-file" type="file" accept="image/*" />
+            </div>
+            <pre id="qs-out" class="hidden" style="margin:0;padding:12px;border-radius:8px;background:var(--surface-soft);font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;"></pre>
+            <div class="tool-actions">
+              <button class="btn primary small hidden" id="qs-copy" type="button">Copy Result</button>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/qr-scanner.ts"></script>
+  </body>
+</html>

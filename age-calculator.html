@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Calculate your exact age in years, months, and days on any exam cutoff date for SSC, UPSC, NEET, and JEE forms." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/age-calculator" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Exam Age &amp; Eligibility Calculator — Exact Age on Cutoff Date | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Student Tools · 100% browser-side</span></p>
+          <h1 class="page-title">Exam Age Calculator</h1>
+          <p class="tools-lede">Find your exact age in Years, Months, and Days on any exam cutoff date — 100% offline.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:12px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+              <div>
+                <label class="tool-field-label" for="ag-dob">Date of Birth</label>
+                <input class="tool-input" id="ag-dob" type="date" value="2002-05-15" />
+              </div>
+              <div>
+                <label class="tool-field-label" for="ag-cut">Cutoff Date</label>
+                <input class="tool-input" id="ag-cut" type="date" />
+              </div>
+            </div>
+            <div id="ag-out" style="padding:12px;border-radius:8px;background:var(--surface-soft);font-weight:600;"></div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/age-calculator.ts"></script>
+  </body>
+</html>
