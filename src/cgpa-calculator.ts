@@ -7,16 +7,17 @@ const outEl = document.getElementById('cg-out') as HTMLElement;
 const dlBtn = document.getElementById('cg-dl') as HTMLButtonElement;
 
 function calc() {
-  const vals = semsEl.value
-    .split(/[\s,;]+/)
-    .map(Number)
-    .filter((n) => !Number.isNaN(n) && n >= 0 && n <= 10);
+  const rawTokens = semsEl.value.split(/[\s,;|/]+/).filter(Boolean);
+  const invalid = rawTokens.filter((t) => Number.isNaN(Number(t)) || Number(t) < 0 || Number(t) > 10);
+  const vals = rawTokens.map(Number).filter((n) => !Number.isNaN(n) && n >= 0 && n <= 10);
   const mult = Number(multEl.value) || 9.5;
   const cgpa = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
   const pct = Math.min(100, cgpa * mult);
-  outEl.textContent = vals.length
-    ? `Semesters: ${vals.length} · CGPA: ${cgpa.toFixed(2)} · Percentage (${mult}×): ${pct.toFixed(2)}%`
-    : 'Enter valid SGPA values (0–10).';
+  outEl.textContent = invalid.length
+    ? `Ignored invalid value(s): ${invalid.join(', ')} (enter 0–10). ` + (vals.length ? `CGPA: ${cgpa.toFixed(2)} · ${pct.toFixed(2)}%` : '')
+    : vals.length
+      ? `Semesters: ${vals.length} · CGPA: ${cgpa.toFixed(2)} · Percentage (${mult}×): ${pct.toFixed(2)}%`
+      : 'Enter valid SGPA values (0–10).';
   return { vals, mult, cgpa, pct };
 }
 
