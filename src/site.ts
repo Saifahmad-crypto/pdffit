@@ -749,6 +749,10 @@ if (toolsSection && h1 && !toolsSection.querySelector('.tool-breadcrumb')) {
 const firstInput = document.querySelector<HTMLElement>('main .tools-page input[type="text"], main .tools-page input[type="search"], main .tools-page textarea');
 if (firstInput) firstInput.focus({ preventScroll: true });
 
+// Auto-update footer copyright year
+const yearEl = document.getElementById('footer-year');
+if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
 // Cross-tab theme sync
 window.addEventListener('storage', (e) => {
   if (e.key === 'pdffit-theme' && e.newValue) {
