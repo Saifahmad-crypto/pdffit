@@ -126,8 +126,8 @@ try {
   check((await page.locator('#pdf2img-list img').count()) >= 1, 'PDF to images exported page');
 
   // 6. Dropdown clean URL navigation + hash navigation + Image Compressor (JPG transparency warning -> WebP)
-  await page.locator('.nav-dropdown-trigger').click();
-  check(await page.locator('.nav-dropdown-menu.show').isVisible(), 'tools dropdown opens');
+  await page.getByRole('button', { name: 'Image Tools' }).click();
+  check(await page.locator('.nav-dropdown-menu.show').first().isVisible(), 'tools dropdown opens');
   await page.locator('.nav-dropdown-item[href="./image-compressor"]').click();
   await page.locator('iframe.compress-embed[src="./tools.html#imgcompress"]').waitFor({ state: 'visible', timeout: 15000 });
   check(page.url().endsWith('/image-compressor'), 'dropdown navigates to clean tool URL');
