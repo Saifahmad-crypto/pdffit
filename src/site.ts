@@ -767,7 +767,8 @@ if (!document.querySelector('meta[property="og:title"]')) {
     ['og:title', document.title],
     ['og:description', desc],
     ['og:type', 'website'],
-    ['twitter:card', 'summary'],
+    ['og:image', 'https://pdffit.vercel.app/og-image.png'],
+    ['twitter:card', 'summary_large_image'],
   ];
   tags.forEach(([prop, val]) => {
     const m = document.createElement('meta');
