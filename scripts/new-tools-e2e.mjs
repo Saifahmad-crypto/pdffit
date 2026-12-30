@@ -47,6 +47,7 @@ const check = (condition, label) => {
 };
 
 const loadPdf = async (prefix, file = 'sample.pdf') => {
+  await page.locator('.tools-cat-chip[data-cat="all"]').click().catch(() => {});
   await page.locator(`#tab-${prefix}`).click();
   await page.setInputFiles(`#${prefix}-input`, path.join(fixtures, file));
   await page.waitForFunction(
