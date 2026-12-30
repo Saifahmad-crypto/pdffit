@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Generate Code-39 barcodes for roll numbers, IDs, or inventory and download as PNG or SVG 100% offline." />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="canonical" href="https://pdffit.vercel.app/barcode-generator" />
+    <script>(function(){try{var t=localStorage.getItem('pdffit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <title>Barcode Generator — Download PNG &amp; SVG Offline | PDFFit</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body data-page="tools">
+    <div class="site">
+      <!-- include:header -->
+      <main id="main-content">
+        <section class="page tools-page">
+          <p class="eyebrow"><span class="dot"></span> <span>Utilities · 100% browser-side</span></p>
+          <h1 class="page-title">Barcode Generator</h1>
+          <p class="tools-lede">Enter any alphanumeric code (A–Z, 0–9, -) to generate a crisp Code-39 barcode — 100% offline.</p>
+
+          <div class="panel" style="padding:20px;margin-top:18px;display:grid;gap:12px;">
+            <div>
+              <label class="tool-field-label" for="bc-text">Barcode Value</label>
+              <input class="tool-input" id="bc-text" type="text" value="PDFFIT-2026" />
+            </div>
+            <canvas id="bc-canvas" style="max-width:100%;height:auto;background:#ffffff;border-radius:8px;border:1px solid var(--line);"></canvas>
+            <div class="tool-actions">
+              <button class="btn primary small" id="bc-dl" type="button">Download PNG</button>
+            </div>
+          </div>
+        </section>
+      </main>
+      <!-- include:footer -->
+    </div>
+    <script type="module" src="./src/barcode-generator.ts"></script>
+  </body>
+</html>
